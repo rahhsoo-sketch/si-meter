@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전자기 유도 실험실</title>
+<meta name="claude:search" content="유도 전류의 방향을 원리로 이해하는 쉬운 한국어 물리 시뮬레이션. 자석의 자기력선이 N극에서 나와 코일을 지나는 모습, 렌츠 법칙에 따라 코일이 만드는 자기장, 오른손 법칙과 전류 방향이 움직임으로 나온다. N극과 S극이 가까워지고 멀어지는 네 경우를 풀고, 자석을 끌어 검류계를 움직이고, 빠르기·세기·감은 수를 비교한다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--b);color:var(--i);--b:#0c5a78;--i:#fff;font:17px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;transition:background .3s}
+h1,h2,h3,p{margin:0}h1{font-size:18px;font-weight:700}h2{font-size:clamp(25px,6vw,36px);line-height:1.2}
+.in{max-width:760px;margin:auto;padding:16px max(5vw,16px) 40px;display:grid;gap:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#dots{display:flex;gap:8px}#dots button{width:44px;min-height:44px;padding:0;border-radius:50%;font-size:17px}
+button{font:inherit;font-weight:700;line-height:1.25;min-height:52px;padding:10px 18px;border:2px solid var(--i);border-radius:12px;background:none;color:var(--i);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--i);color:var(--b)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ff7a00;outline-offset:2px}
+canvas{display:block;width:100%;border-radius:16px;background:#fff}
+.say{font-size:18px;font-weight:500;min-height:56px}
+[hidden]{display:none!important}
+#go{width:100%;font-size:20px;min-height:60px}
+.step{display:grid;gap:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.big button{padding:10px 4px;font-size:17px}.big small{display:block;font-size:14px;font-weight:500}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{border:2px solid var(--i);border-radius:12px;padding:12px}.card b{display:block;font-size:21px;line-height:1.3}
+#cap{font-size:18px;line-height:1.6;min-height:150px}#cap b.t{display:block;font-size:22px;line-height:1.35;margin-bottom:4px}
+.pips{display:flex;gap:6px}.pips i{flex:1;height:8px;border-radius:4px;background:var(--i);opacity:.28}.pips i.on{opacity:1}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:10px}
+#dots{gap:4px}#dots button{width:40px;min-height:40px}
+#opt{display:grid;gap:10px}#opt button{text-align:left}#qb{line-height:1.8}
+.key{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:15px}.key span::before{content:"";display:inline-block;width:20px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle;background:var(--c);outline:1.5px solid #fff}
+.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chain{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:16px}.chain li{border-left:5px solid var(--i);padding:2px 0 2px 10px}
+.set{display:grid;grid-template-columns:86px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.bars{display:grid;gap:7px;font-size:15px}.bars i{display:block;height:14px;border-radius:7px;background:var(--i);margin-top:3px}
+#c3{touch-action:none;cursor:grab}canvas{border-radius:14px}
+</style>
+</head>
+<body>
+<div class="in">
+<header><h1>전자기 유도</h1><nav id="dots" aria-label="단계"></nav></header>
+<section class="step" id="s0">
+<h2>자기장은 어디로 나갈까?</h2>
+<canvas id="c0" style="height:400px" role="img" aria-label="자석에서 나온 자기력선이 코일을 지나는 모습"></canvas>
+<div class="two" id="fl"></div>
+<div class="big" id="ds"></div>
+<p id="m0" class="say" role="status"></p>
+</section>
+<section class="step" id="s1" hidden>
+<h2>전류는 왜 생길까?</h2>
+<canvas id="c1" style="height:400px" role="img" aria-label="자석과 코일의 자기장, 유도 전류"></canvas>
+<div class="pips" id="pips"></div>
+<div id="cap" role="status"></div>
+<div class="ctl"><button id="bk">이전</button><button id="fw" class="main">다음 장면</button></div>
+</section>
+<section class="step" id="s2" hidden>
+<h2>세 번만 생각하면 방향이 나옵니다</h2>
+<div class="four" id="cs"></div>
+<canvas id="c2" style="height:400px" role="img" aria-label="고른 경우의 자석과 코일"></canvas>
+<ol class="chain" id="ch"></ol>
+<p id="q2" style="font-weight:700;font-size:19px"></p>
+<div class="two" id="a2"></div>
+<p id="m2" class="say" role="status"></p>
+</section>
+<section class="step" id="s3" hidden>
+<h2>자석을 직접 움직여 보세요</h2>
+<p>그림 속 자석을 손가락으로 위아래로 끌거나 버튼을 누르세요.</p>
+<canvas id="c3" style="height:400px" role="img" aria-label="손으로 움직이는 자석과 코일"></canvas>
+<div class="big" id="mv"></div>
+<p id="m3" class="say" style="min-height:104px"></p>
+</section>
+<section class="step" id="s4" hidden>
+<h2>전류를 더 세게 하려면?</h2>
+<div id="st" style="display:grid;gap:8px"></div>
+<canvas id="c4" style="height:400px" role="img" aria-label="조건을 바꾼 자석과 코일"></canvas>
+<button id="in" class="main">자석 넣기</button>
+<p id="m4" class="say" role="status"></p>
+<div class="bars" id="br"></div>
+</section>
+<section class="step" id="s5" hidden>
+<h2 id="qt"></h2>
+<p id="qb"></p>
+<div id="opt"></div>
+<p id="m5" class="say" role="status"></p>
+<button id="nq">다음 문제</button>
+<p style="border-top:1px solid;padding-top:14px;font-size:15px">자기력선은 자기장의 방향과 세기를 나타내려고 그린 선이며, 선의 수는 비교하기 쉽게 정했습니다. 빨간 선도 알아보기 쉽게 크게 그렸습니다. 전류의 방향은 (+)전하가 움직이는 방향이고, 전자는 그 반대로 움직입니다.</p>
+</section>
+<button id="go"></button>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mx=(a,b,t)=>a+(b-a)*t,PI=Math.PI,R=Math.random,ez=v=>v*v*(3-2*v);
+const gs=()=>Math.sqrt(-2*Math.log(R()+1e-9))*Math.cos(6.283*R());
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+const msg=(id,h,ok)=>{$(id).className='msg'+(ok?' ok':'');$(id).innerHTML=h};
+const out=(id,r)=>$(id).innerHTML=r.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),V=[],redraw=()=>{if(calm.matches)V.forEach(v=>v.draw(1,0))};
+const view=(id,draw)=>{const c=$(id),g=c.getContext('2d'),v={on:true,W:0,H:0,draw:(t,d)=>{if(v.W){g.globalAlpha=1;g.setLineDash([]);g.fillStyle='#fff';g.fillRect(0,0,v.W,v.H);draw(g,v.W,v.H,t,d)}}};
+ v.ro=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);v.W=c.clientWidth;v.H=c.clientHeight;c.width=v.W*d;c.height=v.H*d;g.setTransform(d,0,0,d,0,0);v.draw(performance.now()/1000,0)});v.ro.observe(c);v.io=new IntersectionObserver(e=>v.on=e[0].isIntersecting);v.io.observe(c);V.push(v)};
+const INK='#14202b';
+const txt=(g,s,x,y,z=15,c=INK,a='center')=>{g.font=`700 ${z}px "IBM Plex Sans KR","Noto Sans KR",sans-serif`;g.textAlign=a;g.fillStyle=c;g.fillText(s,x,y)};
+const line=(g,p,c=INK,w=3,ds=[])=>{g.setLineDash(ds);g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();g.setLineDash([])};
+
+
+
+
+const arr=(g,x,y,u,v,col,w)=>{const L=Math.hypot(u-x,v-y);if(L<5)return;const a=Math.atan2(v-y,u-x),h=Math.min(w*2.4,L*.75);line(g,[[x,y],[u,v]],col,w);line(g,[[u+Math.cos(a+2.5)*h,v+Math.sin(a+2.5)*h],[u,v],[u+Math.cos(a-2.5)*h,v+Math.sin(a-2.5)*h]],col,w)};
+const hal=(g,s,x,y,z,col,al='center')=>{g.font=`700 ${z}px "IBM Plex Sans KR","Noto Sans KR",sans-serif`;g.textAlign=al;g.lineJoin='round';g.lineWidth=4;g.strokeStyle='rgba(255,255,255,.88)';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)};
+
+const say=(i,h)=>{const e=$('m'+i);if(e.innerHTML!==h)e.innerHTML=h};
+const BG=[['#14507a','#fff'],['#6a2a86','#fff'],['#ffd75e','#2b2106'],['#0d6151','#fff'],['#a83a1a','#fff'],['#16283a','#fff']];let pg=0;const ok=[0,0,0,0,0,0];
+const page=(i,mv)=>{pg=i;for(let k=0;k<6;k++)$('s'+k).hidden=k!==i;document.body.style.setProperty('--b',BG[i][0]);document.body.style.setProperty('--i',BG[i][1]);nav();if(mv)scrollTo(0,0)};
+const nav=()=>{press($('dots'),i=>i===pg);const g=$('go');g.hidden=pg===5;g.textContent=ok[pg]?'다음으로':'건너뛰고 다음으로';g.className=ok[pg]?'main':''};
+const done=i=>{if(!ok[i]){ok[i]=1;nav()}};
+
+/* 물리: 자석을 두 극(점)으로 보고 자기력선을 실제로 따라 그린다.
+   p: 0 멀리 ~ 1 가까이, pole: 아래쪽이 N이면 1, S면 -1.
+   아래로 지나는 자기선속 F가 변하면 코일은 그 변화를 막는 쪽으로 자기장을 만든다.
+   cur>0: 코일 자기장이 위쪽, 위에서 볼 때 시계 반대 방향, 윗도선에서 왼쪽으로 흐름 */
+const YT=258,YB=340,CR=68,RY=15,YM=299,ML=124,yOf=p=>92+p*132;
+const cap=d=>1-d/Math.hypot(d,CR),flux=p=>{const d=YM-(yOf(p)-10);return cap(d)-cap(d+ML-20)};
+const COL={b:'#1c62d6',r:'#e01e5a',c:'#0c8a3e'};
+const head=(g,x,y,a,z,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(x+Math.cos(a)*z,y+Math.sin(a)*z);g.lineTo(x+Math.cos(a+2.5)*z,y+Math.sin(a+2.5)*z);g.lineTo(x+Math.cos(a-2.5)*z,y+Math.sin(a-2.5)*z);g.fill()};
+const flow=(g,P,dir,off,gap,z,col,w)=>{if(P.length<2)return;g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();let s=0,next=((dir*off)%gap+gap)%gap;for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[u,v]=P[i],l=Math.hypot(u-a,v-b);while(l>0&&s+l>=next){const k=(next-s)/l;head(g,a+(u-a)*k,b+(v-b)*k,Math.atan2(v-b,u-a)+(dir<0?Math.PI:0),z,col);next+=gap}s+=l}};
+const lab=(g,s,x,y,col,z=15)=>{g.font=`700 ${z}px "IBM Plex Sans KR","Noto Sans KR",sans-serif`;const w=g.measureText(s).width+14;g.fillStyle=col;g.beginPath();g.roundRect(x-w/2,y-13,w,25,8);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(s,x,y+5)};
+const wire=(cx,W,n)=>{const gx=W-36,P=[[gx,YM-26],[gx,YT],[cx+CR,YT]];const m=n*28;for(let i=1;i<=m;i++){const a=i/28*2*Math.PI;P.push([cx+CR*Math.cos(a),YT+(YB-YT)*i/m-RY*Math.sin(a),Math.sin(a)>.02?1:0])}P.push([gx,YB],[gx,YM+26]);return P};
+/* o: p, pole, cur(-1~1), n, str, b 자석 자기장, r 코일 자기장, c 전류, tag 극 이름, ask 물음표, cnt 선의 수, hand 오른손 */
+const scene=(g,W,H,t,o)=>{const cx=W*.4,gx=W-36,yb=yOf(o.p),n=o.n||4,mag=Math.min(1,Math.abs(o.cur)),dr=Math.sign(o.cur)||1,vis=Math.min(1,mag*6);g.fillStyle='#eef4fa';g.fillRect(0,0,W,H);
+ const P=wire(cx,W,n),seg=(back)=>{g.strokeStyle=back?'#b98a2c':'#e0a92e';g.lineWidth=back?4:6;g.lineCap='round';g.beginPath();let on=false;for(let i=2;i<P.length;i++){const isB=!!P[i][2],q=P[i-1],e=P[i];const lead=i===P.length-2||i===P.length-1;if(lead?back:isB!==back){on=false;continue}if(!on)g.moveTo(q[0],q[1]);g.lineTo(e[0],e[1]);on=true}if(!back){g.moveTo(P[0][0],P[0][1]);g.lineTo(P[1][0],P[1][1]);g.lineTo(P[2][0],P[2][1])}g.stroke()};
+ seg(true);let num=0;
+ const y1=yb-10,y2=yb-ML+10,M=o.str>1?36:24;if(o.b!==0)for(let k=0;k<M;k++){const a=(k+.5)/M*2*Math.PI;let x=cx+Math.sin(a)*6,y=y1+Math.cos(a)*6;let hit=0;const L=[[x,y]];for(let i=0;i<110;i++){const ax=x-cx,r1=Math.hypot(ax,y-y1)**3,r2=Math.hypot(ax,y-y2)**3;let ux=ax/r1-ax/r2,uy=(y-y1)/r1-(y-y2)/r2;const l=Math.hypot(ux,uy);x+=ux/l*7;y+=uy/l*7;const q=L[L.length-1];if((q[1]-YM)*(y-YM)<=0&&y>q[1]&&Math.abs(x-cx)<CR){num++;hit=1}L.push([x,y]);if(Math.hypot(x-cx,y-y2)<9||x<-50||x>W+50||y>H+30||y<-60)break}g.globalAlpha=hit?1:.3;flow(g,L,o.pole,t*26,64,hit?8:6,COL.b,hit?3:1.6);g.globalAlpha=1}
+ if(o.r&&vis>.03){g.globalAlpha=vis;[-44,-22,0,22,44].forEach(q=>{const L=[];for(let i=0;i<=40;i++){const y=mx(YB+48,YT-78,i/40),e=Math.max(0,YT-6-y,y-YB-6)/70;L.push([cx+q*(1+e*e*1.5),y])}flow(g,L,dr,t*34,58,8,COL.r,3)});g.globalAlpha=1}
+ /* 자석 */
+ const up=o.pole>0?['S','#2874d8']:['N','#d8432b'],lo=o.pole>0?['N','#d8432b']:['S','#2874d8'],mw=46;g.fillStyle=up[1];g.fillRect(cx-mw/2,yb-ML,mw,ML/2);g.fillStyle=lo[1];g.fillRect(cx-mw/2,yb-ML/2,mw,ML/2);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(cx-mw/2,yb-ML,9,ML);g.fillStyle='#fff';g.font='700 26px "IBM Plex Sans KR",sans-serif';g.textAlign='center';g.fillText(lo[0],cx,yb-16);if(yb-ML+30>8)g.fillText(up[0],cx,yb-ML+31);if(o.str>1){g.strokeStyle='#ffd75e';g.lineWidth=4;g.strokeRect(cx-mw/2-2,yb-ML-2,mw+4,ML+4)}
+ if(o.go){const x=cx-56,m=yb-ML/2+6,d=o.go*20;arr(g,x,m-d,x,m+d,'#3d4a57',7);hal(g,o.go>0?'가까이':'멀리',x-26<26?x:x-6,o.go>0?m-32:m+44,14,'#26323d')}
+ seg(false);
+ /* 전류 */
+ if(o.c&&vis>.03){let T=0;const S=[0];for(let i=1;i<P.length;i++){T+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);S.push(T)}g.globalAlpha=vis;const k0=((o.ph||0)%26+26)%26;let j=1;for(let s=k0;s<T;s+=26){while(S[j]<s)j++;const u=(s-S[j-1])/(S[j]-S[j-1]),x=mx(P[j-1][0],P[j][0],u),y=mx(P[j-1][1],P[j][1],u);g.fillStyle=P[j][2]?'rgba(12,138,62,.45)':COL.c;g.beginPath();g.arc(x,y,P[j][2]?3:4.2,0,7);g.fill()}
+  const x=(cx+CR+gx)/2+2;arr(g,x+dr*17,YT-14,x-dr*17,YT-14,COL.c,5);hal(g,'전류',x,YT-26,15,COL.c);const fy=YT+(YB-YT)*(Math.floor(n/2)+.75)/n+RY;arr(g,cx-dr*30,fy,cx+dr*30,fy,COL.c,7);g.globalAlpha=1}
+ if(o.tag&&vis>.03){g.globalAlpha=vis;const a=dr>0;lab(g,a?'N극':'S극',cx-CR-20,YT-2,a?'#d8432b':'#2874d8');lab(g,a?'S극':'N극',cx-CR-20,YB+4,a?'#2874d8':'#d8432b');const rep=(o.pole>0)===a;lab(g,rep?'밀어냄':'끌어당김',cx+72,yb-14,'#3d4a57',14);g.globalAlpha=1}
+ if(o.hand&&vis>.03){g.globalAlpha=vis;arr(g,cx,YT+30,cx,YT-46,COL.r,9);hal(g,'엄지',cx+30,YT-24,15,COL.r);hal(g,'네 손가락',cx,YB+42,15,COL.c);g.globalAlpha=1}
+ /* 검류계 */
+ g.fillStyle='#fff';g.strokeStyle='#3d4a57';g.lineWidth=3;g.beginPath();g.arc(gx,YM,27,0,7);g.fill();g.stroke();if(o.ask){g.fillStyle='#3d4a57';g.font='700 26px "IBM Plex Sans KR",sans-serif';g.textAlign='center';g.fillText('?',gx,YM+9)}else{[-1,0,1].forEach(k=>{const a=-Math.PI/2+k*.85;line(g,[[gx+Math.cos(a)*19,YM+8+Math.sin(a)*19],[gx+Math.cos(a)*24,YM+8+Math.sin(a)*24]],'#8a97a3',2)});const a=-Math.PI/2-cl(o.cur,-1,1)*.95;line(g,[[gx,YM+13],[gx+Math.cos(a)*27,YM+13+Math.sin(a)*27]],'#d4145a',3);g.fillStyle='#3d4a57';g.beginPath();g.arc(gx,YM+13,4,0,7);g.fill()}
+ if(o.cnt!==0)lab(g,`코일을 지나는 파란 선 ${num}개`,W/2,H-18,COL.b,15);return num};
+
+/* 자석 하나의 움직임과 전류 */
+const S=()=>({p:0,cur:0,pole:1,ph:0,k:5});
+const step=(o,p,d,jump)=>{const f=(flux(p)-flux(o.p))*o.pole;o.p=p;const w=jump||d<=0?0:cl(f/d*o.k,-1.25,1.25);o.cur=jump?0:o.cur+(w-o.cur)*(1-Math.exp(-d*12));if(Math.abs(o.cur)<.004)o.cur=0;o.ph+=d*o.cur*70};
+const ease=u=>u*u*(3-2*u);
+/* 반복 움직임: 2.6초 동안 움직이고 0.9초 쉰 뒤 처음부터 */
+const run=(o,dir,t,d)=>{const T=3.5,u=(t-o.t0)%T,k=ease(cl(u/2.6)),p=dir>0?mx(.05,1,k):mx(1,.05,k),j=u<o.u||o.u===undefined;o.u=u;o.go=u<2.6?dir:0;step(o,p,d,j)};
+const fixed=(o,dir)=>{o.p=.6;o.cur=dir*o.pole*.7;o.go=dir};
+
+/* 1. 자석의 자기장 */
+const A=S();let da=1,seen={};view('c0',(g,W,H,t,d)=>{const T=[.05,.55,1][da];A.p=calm.matches?T:A.p+(T-A.p)*(1-Math.exp(-d*4));scene(g,W,H,t,{...A,cur:0,c:0,r:0})});
+const s0=()=>{press($('fl'),i=>i===(A.pole>0?0:1));press($('ds'),i=>i===da);say(0,(A.pole>0?'자기장은 <b>N극에서 나옵니다.</b> 그래서 파란 선이 코일을 <b>아래로</b> 지나갑니다.':'자기장은 <b>S극으로 들어갑니다.</b> 그래서 파란 선이 코일을 <b>위로</b> 지나갑니다.')+' '+['멀리 있으면 코일을 지나는 선이 적습니다.','거리를 바꾸며 코일을 지나는 선의 수를 세어 보세요.','가까이 오면 코일을 지나는 선(진한 선)이 많아집니다.'][da]);seen[A.pole+'/'+da]=1;if([1,-1].every(k=>seen[k+'/2']||seen[k+'/0']))done(0);redraw()};
+chips($('fl'),['N극을 아래로','S극을 아래로'],i=>{A.pole=i?-1:1;s0()});chips($('ds'),['멀리','중간','가까이'],i=>{da=i;s0()});
+
+/* 2. 원리 장면 */
+const ST=[
+[{still:1},'가만히 있으면 전류가 없습니다','파란 선이 코일을 지나고 있어도, <b>선의 수가 변하지 않으면</b> 전류는 0입니다. 검류계 바늘이 가운데에 멈춰 있습니다.'],
+[{dir:1,c:1},'움직이면 선의 수가 변합니다','N극이 다가오면 코일을 <b>아래로</b> 지나는 선이 늘어납니다. 이렇게 선의 수가 변하는 <b>동안에만</b> 전류가 흐릅니다. 이것이 전자기 유도입니다.'],
+[{dir:1,r:1},'코일은 변화를 막으려 합니다','아래로 가는 선이 늘어나니, 코일은 <b>위로</b> 향하는 자기장(빨간 선)을 만들어 늘어나는 것을 막습니다. 코일이 싫어하는 것은 자석이 아니라 <b>변화</b>입니다.'],
+[{dir:1,r:1,tag:1},'그래서 코일이 자석을 밀어냅니다','빨간 선이 위로 나가니 코일의 <b>위쪽이 N극</b>이 됩니다. 다가오는 N극과 같은 극이라 서로 밀어냅니다. 못 오게 막는 셈입니다.'],
+[{dir:1,c:1,hand:1},'오른손으로 전류 방향을 찾습니다','<b>엄지</b>를 코일이 만든 빨간 선 방향(위)으로 세우고 <b>네 손가락</b>을 감아쥡니다. 손가락이 감기는 방향이 <b>전류의 방향</b>입니다. 코일 앞쪽에서는 오른쪽으로 흐릅니다.'],
+[{dir:-1,c:1,r:1,tag:1},'멀어질 때는 반대로 채웁니다','N극이 멀어지면 아래로 가는 선이 줄어듭니다. 코일은 줄어든 만큼 채우려고 <b>같은 아래쪽</b>으로 자기장을 만듭니다. 위쪽이 S극이 되어 자석을 끌어당기고, 전류는 <b>반대로</b> 흐릅니다.'],
+[{dir:1,c:1,r:1,tag:1},'왜 꼭 방해할까요?','코일이 자석을 도와 끌어당긴다면, 자석이 저절로 빨려 들어가며 전기가 <b>공짜로</b> 생깁니다. 그런 일은 없습니다. 밀어내는 힘을 이기고 <b>손이 한 일</b>이 전기 에너지로 바뀝니다.']];
+let n=0;const C=S();C.t0=0;view('c1',(g,W,H,t,d)=>{const x=ST[n][0];if(x.still){step(C,.6,d,true);C.go=0}else if(calm.matches)fixed(C,x.dir);else run(C,x.dir,t,d);scene(g,W,H,t,{...C,c:x.c,r:x.r,tag:x.tag,hand:x.hand})});
+const s1=()=>{C.t0=performance.now()/1000;C.u=undefined;$('pips').innerHTML=ST.map((_,i)=>`<i class="${i<=n?'on':''}"></i>`).join('');$('cap').innerHTML=`<b class="t">${n+1}. ${ST[n][1]}</b>${ST[n][2]}`;$('bk').disabled=n===0;const e=n===ST.length-1;$('fw').textContent=e?'처음부터 다시 보기':'다음 장면';$('fw').className=e?'':'main';if(e)done(1);redraw()};
+$('fw').onclick=()=>{n=(n+1)%ST.length;s1()};$('bk').onclick=()=>{if(n)n--;s1()};
+
+/* 3. 네 경우 */
+const CS=[['N극 가까이',1,1],['N극 멀리',1,-1],['S극 가까이',-1,1],['S극 멀리',-1,-1]],fin=[0,0,0,0];let ci=0,qk=0;const D=S();D.t0=0;
+view('c2',(g,W,H,t,d)=>{if(calm.matches)fixed(D,CS[ci][2]);else run(D,CS[ci][2],t,d);const y=qk>2;scene(g,W,H,t,{...D,c:y,r:y,tag:y,ask:!y})});
+const an=()=>{const[,po,di]=CS[ci];return[po>0?0:1,di>0?0:1,po*di>0?0:1]};
+const s2=()=>{const[nm,po,di]=CS[ci],a=an(),dn=po>0?'아래':'위',u=po*di>0;$('cs').innerHTML=CS.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===ci}">${x[0]}${fin[i]?' ✓':''}</button>`).join('');
+ $('ch').innerHTML=[`파란 선은 코일을 <b>${dn}로</b> 지난다.`,`그 선이 <b>${di>0?'늘어난다':'줄어든다'}</b>.`,`코일은 <b>${u?'위':'아래'}로</b> 자기장을 만든다. (${di>0?'막기':'채우기'})`].slice(0,qk).map(x=>`<li>${x}</li>`).join('');
+ const Q=[['① 파란 선은 코일을 어느 쪽으로 지날까?',['아래로','위로']],['② 그 선의 수는 어떻게 변할까?',['늘어난다','줄어든다']],['③ 코일은 어느 쪽으로 자기장을 만들까?',['위로','아래로']]];
+ if(qk<3){$('q2').textContent=Q[qk][0];$('a2').hidden=false;chips($('a2'),Q[qk][1],i=>{if(i===a[qk]){qk++;if(qk===3){fin[ci]=1;D.t0=performance.now()/1000;D.u=undefined;if(fin.every(Boolean))done(2)}s2()}else say(2,['<b>다시!</b> 자기장은 N극에서 나와 S극으로 들어갑니다. 파란 화살표를 보세요.','<b>다시!</b> 그림 아래에 있는 파란 선의 수를 보세요.',di>0?`<b>다시!</b> ${dn}로 가는 선이 <b>늘어나고</b> 있습니다. 막으려면 어느 쪽이어야 할까요?`:`<b>다시!</b> ${dn}로 가는 선이 <b>줄어들고</b> 있습니다. 채우려면 어느 쪽이어야 할까요?`][qk])});say(2,'')}
+ else{$('q2').textContent='방향이 나왔습니다!';$('a2').hidden=true;say(2,`코일 위쪽은 <b>${u?'N':'S'}극</b>이 되어 자석을 ${di>0?'<b>밀어냅니다</b>':'<b>끌어당깁니다</b>'}. 오른손 엄지를 ${u?'위':'아래'}로 하면 윗도선의 전류는 <b>${u?'왼쪽(←)':'오른쪽(→)'}</b>입니다.${fin.every(Boolean)?'<br>네 경우를 모두 풀었어요!':' 다른 경우도 눌러 보세요.'}`)}redraw()};
+$('cs').onclick=e=>{const b=e.target.closest('button');if(!b)return;ci=+b.dataset.i;D.pole=CS[ci][1];qk=0;D.t0=performance.now()/1000;D.u=undefined;s2()};
+
+/* 4. 손으로 움직이기 */
+const G=S();G.p=.2;let tg=.2,auto=0,rest=9,did={};
+view('c3',(g,W,H,t,d)=>{let p=G.p;if(auto){p=cl(p+auto*d*.55);if(p===0||p===1)auto=0;tg=p}else p+=(tg-p)*(1-Math.exp(-d*14));if(Math.abs(p-tg)<.0005)p=tg;const v=d>0?(p-G.p)/d:0;step(G,p,d,false);const mvg=Math.abs(v)>.06;rest=mvg?0:rest+d;G.go=mvg?Math.sign(v):0;scene(g,W,H,t,{...G,c:1,r:1,tag:1});
+ if(mvg&&Math.abs(G.cur)>.05){const di=G.go,dn=G.pole>0?'아래로':'위로',u=G.pole*di>0;did[G.pole+'/'+di]=1;if(Object.keys(did).length>1)done(3);say(3,`<b>${G.pole>0?'N':'S'}극이 ${di>0?'가까워지는':'멀어지는'} 중</b><br>${dn} 가는 파란 선이 ${di>0?'늘어남':'줄어듦'} → 코일은 <b>${u?'위로':'아래로'}</b> 자기장을 만듦 → 윗도선의 전류 <b>${u?'←':'→'}</b>`)}else if(rest>1.6)say(3,'<b>멈춤</b><br>파란 선의 수가 변하지 않아 전류가 0입니다. 자석이 코일 바로 앞에 있어도 마찬가지입니다.')});
+const near=()=>{auto=1},far=()=>{auto=-1};chips($('mv'),['가까이','멀리','극 뒤집기'],i=>{if(i===0)near();else if(i===1)far();else{G.pole*=-1;G.cur=0;did={...did}}if(calm.matches){if(i<2){G.p=tg=i?0.1:1;auto=0}redraw()}});
+const cv=$('c3');let hold=null;cv.addEventListener('pointerdown',e=>{hold=[e.clientY,G.p];auto=0;tg=G.p;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(hold)tg=cl(hold[1]+(e.clientY-hold[0])/132)});['pointerup','pointercancel'].forEach(k=>cv.addEventListener(k,()=>hold=null));
+
+/* 5. 세기: 전류는 감은 수, 자석의 세기, 빠르기에 비례하게 계산 */
+const E=S();E.k=.95;const set=[0,0,0],SN=[['빠르기','천천히','빠르게'],['자석','보통','강한 것'],['감은 수','3번','6번']];let t4=-1,log=[];
+view('c4',(g,W,H,t,d)=>{const T=set[0]?1.2:2.4,nn=set[2]?6:3,sr=set[1]?2:1;E.k=.95*(nn/3)*sr;if(t4>=0){t4+=d;const u=cl(t4/T);step(E,mx(.05,1,ease(u)),d,false);E.go=u<1?1:0;if(u>=1&&E.cur===0)t4=-1}scene(g,W,H,t,{...E,n:nn,str:sr,c:1,r:1})});
+const s4=()=>{$('st').innerHTML=SN.map((r,i)=>`<div class="set"><b>${r[0]}</b>${[1,2].map(j=>`<button data-r="${i}" data-j="${j-1}" aria-pressed="${set[i]===j-1}">${r[j]}</button>`).join('')}</div>`).join('');E.n=set[2]?6:3;redraw()};
+$('st').onclick=e=>{const b=e.target.closest('button');if(!b)return;set[+b.dataset.r]=+b.dataset.j;t4=-1;E.p=.05;E.cur=0;E.go=0;s4();say(4,'바꿨으면 <b>자석 넣기</b>를 누르고 바늘을 보세요.')};
+$('in').onclick=()=>{E.p=.05;E.cur=0;t4=calm.matches?-1:0;const x=2**(set[0]+set[1]+set[2]),nm=SN.map((r,i)=>r[set[i]+1]).join(', ');log=log.filter(l=>l[0]!==nm);log.push([nm,x]);log=log.slice(-4);if(log.length>1)done(4);if(calm.matches){E.p=.6;E.cur=Math.min(1,.12*x)}
+ say(4,x===1?'가장 약한 조건입니다. <b>한 가지만</b> 바꾸고 다시 넣어 보세요.':x===8?'세 가지를 모두 키우니 가장 셉니다. 파란 선이 <b>더 많이, 더 빨리</b> 변하고 감은 수도 많기 때문입니다.':['',`가장 약한 조건보다 약 <b>${x}배</b> 셉니다. `][1]+(set[0]?'빨리 움직이면 같은 변화가 짧은 시간에 일어납니다. ':'')+(set[1]?'강한 자석은 파란 선이 많아 변하는 양도 큽니다. ':'')+(set[2]?'많이 감으면 한 바퀴마다 생긴 효과가 더해집니다.':''));
+ $('br').innerHTML='<b>전류의 최대 세기</b>'+log.map(l=>`<div>${l[0]}<i style="width:${l[1]/8*100}%"></i></div>`).join('');redraw()};
+
+let last=0;const loop=q=>{const t=q/1000,d=Math.min(.05,t-last);last=t;if(!calm.matches)V.forEach(v=>v.on&&v.draw(t,d));requestAnimationFrame(loop)};requestAnimationFrame(loop);
+
+/* 6. 확인 */
+const Q=[
+{q:'강한 자석을 코일 속에 넣고 가만히 두었습니다. 전류는?',o:['강한 자석이므로 센 전류가 계속 흐른다','약한 전류가 계속 흐른다','흐르지 않는다'],a:2,w:'코일을 지나는 선이 아무리 많아도, 변하지 않으면 유도 전류는 없습니다.'},
+{q:'S극이 코일에 가까워질 때 코일의 위쪽은 무슨 극이 될까요?',o:['N극이 되어 끌어당긴다','S극이 되어 밀어낸다','극이 생기지 않는다'],a:1,w:'다가오는 것을 막아야 하니 같은 극인 S극이 됩니다.'},
+{q:'유도 전류의 방향이 서로 같은 것끼리 묶은 것은?',o:['N극이 가까워질 때, S극이 멀어질 때','N극이 가까워질 때, N극이 멀어질 때','N극이 가까워질 때, S극이 가까워질 때'],a:0,w:'두 경우 모두 코일이 위로 자기장을 만듭니다. 극과 움직임을 둘 다 바꾸면 방향이 다시 같아집니다.'}];let qi=0;
+const ask=()=>{const q=Q[qi];$('qt').textContent=`확인 ${qi+1}. ${q.q}`;$('qb').hidden=true;chips($('opt'),q.o,k=>{press($('opt'),i=>i===k);const y=k===q.a;say(5,y?`<b>맞았어요!</b> ${q.w}`:'<b>다시 생각해 보세요.</b> 파란 선이 어느 쪽으로, 어떻게 변하는지부터 따져 보세요.');$('nq').hidden=!y});say(5,'');$('nq').hidden=true;$('nq').textContent=qi<Q.length-1?'다음 문제':'처음 문제로'};$('nq').onclick=()=>{qi=(qi+1)%Q.length;ask()};ask();
+chips($('dots'),['1','2','3','4','5','6'],i=>page(i,true));$('go').onclick=()=>page(Math.min(5,pg+1),true);s0();s1();s2();s4();say(4,'먼저 이대로 <b>자석 넣기</b>를 눌러 보세요.');say(3,'자석을 위아래로 끌어 보세요.');page(0);
+}
+</script>
+</body>
+</html>
