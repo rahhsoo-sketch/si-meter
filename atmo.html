@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기권 탐험</title>
+<meta name="claude:search" content="기권의 층상 구조를 체험하는 한국어 지구과학 페이지. 탐사선을 띄워 높이에 따른 기온 그래프를 그리고, 기온 분포와 수증기를 바꿔 대류와 구름을 만들고, 오존층을 없애 보고, 현상 카드를 대류권, 성층권, 중간권, 열권에 놓는다. 하늘색, 구름색, 살구색, 보라 화면의 대기 시뮬레이션.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#16183d;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.1}h2{font-size:clamp(26px,5vw,36px);line-height:1.2}h3{font-size:19px}
+section{--b:#9ad6ff;--i:#12263f;background:var(--b);color:var(--i);padding:clamp(28px,4.5vw,56px) 0}
+.in{max-width:1000px;margin:auto;padding:0 max(5vw,16px);display:grid;gap:18px}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:46px;padding:9px 16px;border:2px solid var(--i);border-radius:10px;background:none;color:var(--i);cursor:pointer}
+button[aria-pressed=true]{background:var(--i);color:var(--b)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ff7a00;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{border:2px solid var(--i);border-radius:12px;padding:14px 16px}.msg.ok{background:var(--i);color:var(--b)}
+canvas{display:block;width:100%;border-radius:16px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--i);cursor:pointer}
+label{display:grid;font-weight:500}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.out b{display:block;font-size:clamp(19px,4.8vw,27px);line-height:1.3}.out span{font-size:14px}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.sw h3{margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section><div class="in">
+<div><h1>기권 탐험</h1><p style="margin-top:8px">탐사선을 띄워 올라가며 기온을 재 보세요. 탐사선이 지나간 자리에 기온 그래프가 그려집니다.</p></div>
+<h3>먼저 예측하기: 높이 올라갈수록 기온은?</h3>
+<div id="pre" class="row"></div>
+<canvas id="c1" style="height:clamp(440px,60vw,560px)" role="img" aria-label="높이에 따른 기권의 모습과 기온 그래프"></canvas>
+<label><span>탐사선 높이 올리기</span><input type="range" id="hh" min="0" max="110" value="0"></label>
+<div id="o1" class="out"></div>
+<p id="m1" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#eef2f0"><div class="in">
+<h2>2. 구름은 왜 대류권에만 생길까?</h2>
+<p>따뜻한 공기는 가벼워서 올라가고, 찬 공기는 무거워서 내려갑니다. 기온 분포와 수증기의 양을 바꿔, 어떤 조건에서 대류가 일어나고 구름이 생기는지 찾아보세요.</p>
+<div class="sw"><div><h3>위로 올라갈수록 기온이</h3><div id="tg" class="row"></div></div><div><h3>수증기</h3><div id="wv" class="row"></div></div></div>
+<canvas id="c2" style="height:310px" role="img" aria-label="상자 속 공기의 움직임"></canvas>
+<div id="o2" class="out"></div>
+<p id="m2" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#ffcf96;--i:#35200c"><div class="in">
+<h2>3. 기온이 오르는 층은 무엇이 데울까?</h2>
+<p>성층권과 열권에서는 위로 갈수록 기온이 오릅니다. 데우는 원인을 하나씩 없애 보며 그래프가 어떻게 바뀌는지 보세요.</p>
+<div id="sr" class="row"></div>
+<canvas id="c3" style="height:clamp(380px,50vw,460px)" role="img" aria-label="열원을 바꿨을 때의 기온 그래프"></canvas>
+<p id="m3" class="msg" role="status"></p>
+</div></section>
+<style>
+#cards{display:flex;flex-wrap:wrap;gap:8px}
+#lay{display:grid;gap:6px}#lay button{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;text-align:left;min-height:74px;border:0;color:#fff;padding:10px 14px;font-size:17px;font-weight:700}
+#lay small{display:block;font-size:15px;font-weight:400;line-height:1.5}
+</style>
+<section style="--b:#43318f;--i:#fff"><div class="in">
+<h2>4. 어느 층에서 일어나는 일일까?</h2>
+<p>카드를 하나 누른 다음, 그 일이 일어나는 층을 누르세요.</p>
+<div id="cards"></div>
+<div id="lay"></div>
+<p id="m4" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#16183d;--i:#fff"><div class="in">
+<h2>확인 문제</h2>
+<div id="quiz" style="display:grid;gap:32px"></div>
+<p style="border-top:1px solid #585b8c;padding-top:18px">기온은 표준 대기를 바탕으로 한 대략적인 값입니다. 층의 경계 높이와 기온은 위도와 계절에 따라 달라집니다. 유성은 주로 중간권에서 타지만 열권 아래쪽에서 보이기 시작합니다. 3번에서 원인을 없앤 그래프는 이해를 돕기 위해 단순하게 나타낸 것입니다.</p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mx=(a,b,t)=>a+(b-a)*t,md=(a,n)=>((a%n)+n)%n;
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+const msg=(id,h,ok)=>{$(id).className='msg'+(ok?' ok':'');$(id).innerHTML=h};
+const out=(id,r)=>$(id).innerHTML=r.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),V=[],redraw=()=>{if(calm.matches)V.forEach(v=>v.draw(1,0))};
+const view=(id,draw)=>{const c=$(id),g=c.getContext('2d'),v={on:true,W:0,H:0,draw:(t,d)=>{if(v.W){g.globalAlpha=1;g.setLineDash([]);draw(g,v.W,v.H,calm.matches?1:t,d)}}};
+ v.ro=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);v.W=c.clientWidth;v.H=c.clientHeight;c.width=v.W*d;c.height=v.H*d;g.setTransform(d,0,0,d,0,0);v.draw(performance.now()/1000,0)});v.ro.observe(c);v.io=new IntersectionObserver(e=>v.on=e[0].isIntersecting);v.io.observe(c);V.push(v)};
+const txt=(g,s,x,y,z=15,c='#fff',a='center')=>{g.font=`700 ${z}px "IBM Plex Sans KR","Noto Sans KR",sans-serif`;g.textAlign=a;g.fillStyle=c;g.fillText(s,x,y)};
+const line=(g,p,c,w=3,ds=[])=>{g.setLineDash(ds);g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();g.setLineDash([])};
+const cloud=(g,x,y,s,c='#fff')=>{g.fillStyle=c;g.beginPath();[[-1.1,.1,.6],[-.4,-.3,.75],[.45,-.2,.7],[1.1,.15,.55]].forEach(([a,b,r])=>{g.moveTo(x+(a+r)*s,y+b*s);g.arc(x+a*s,y+b*s,r*s,0,7)});g.fill();g.fillRect(x-1.2*s,y+.1*s,2.4*s,.55*s)};
+const STD=[[0,15],[11,-56],[20,-56],[32,-44],[47,-3],[51,-3],[71,-58],[80,-76],[86,-86],[91,-86],[100,-78],[106,-55],[110,-33]];
+const at=(P,h)=>{for(let i=1;i<P.length;i++)if(h<=P[i][0])return mx(P[i-1][1],P[i][1],(h-P[i-1][0])/(P[i][0]-P[i-1][0]));return P[P.length-1][1]};
+const LY=[['대류권',0,11],['성층권',11,50],['중간권',50,80],['열권',80,115]],inL=h=>h<11?0:h<50?1:h<80?2:3;
+const Z=Array.from({length:46},(_,i)=>({x:Math.abs(Math.sin(i*12.9898+1)*43758.5)%1,y:Math.abs(Math.sin(i*78.233+2)*24634.6)%1,f:i*2.4,w:.7+(i*7%10)/14}));
+// 교재 그림과 같은 틀: 세로 높이, 가로 기온
+const frame=(g,W,H,t,o={})=>{const x0=46,x1=W-14,y0=H-46,y1=14,Y=h=>y0-h/115*(y0-y1),X=T=>x0+(T+100)/130*(x1-x0);
+ g.fillStyle='#fff6e6';g.fillRect(0,0,W,H);const q=g.createLinearGradient(0,y0,0,y1);[[0,'#8fd3ff'],[.1,'#4fa6ea'],[.43,'#1f62b4'],[.7,'#123a7d'],[1,'#0a1642']].forEach(([a,c])=>q.addColorStop(a,c));g.save();g.beginPath();g.rect(x0,y1,x1-x0,y0-y1);g.clip();g.fillStyle=q;g.fillRect(x0,y1,x1-x0,y0-y1);
+ Z.forEach(p=>{const y=mx(y1,Y(62),p.y);g.globalAlpha=cl((Y(55)-y)/90)*(.5+.5*Math.sin(t*p.w*2+p.f));g.fillStyle='#fff';g.beginPath();g.arc(x0+p.x*(x1-x0),y,1.3,0,7);g.fill()});g.globalAlpha=1;
+ if(!o.noO3){g.fillStyle='rgba(214,240,255,.5)';g.fillRect(x0,Y(30),x1-x0,Y(20)-Y(30))}
+ if(o.decor){const h=o.h;[[.12,1],[.2,.6],[.28,.8]].forEach(([p,s])=>{const x=x0+p*(x1-x0);g.fillStyle='#4e8a4a';g.beginPath();g.moveTo(x-34,y0);g.lineTo(x,y0-22*s);g.lineTo(x+34,y0);g.fill()});cloud(g,X(-83)+Math.sin(t*.3)*6,Y(5.5),9);cloud(g,X(-28)+Math.sin(t*.25+1)*6,Y(3.6),8);
+  if(h>=50){for(let i=0;i<4;i++){const u=md(t*.35+i*.27,1),x=mx(x1+10,x1-90,u)-i*14,y=mx(Y(78),Y(56),u)+i*3;g.globalAlpha=Math.sin(u*Math.PI);line(g,[[x+26,y-20],[x,y]],'#ffe9a8',3);g.fillStyle='#fff';g.beginPath();g.arc(x,y,3,0,7);g.fill()}g.globalAlpha=1}
+  if(h>=80)[['#6dffb8',0],['#b48cff',16]].forEach(([c,k])=>{for(let i=0;i<26;i++){const x=X(-22)+i*(x1-X(-22))/26,b=Y(97)+Math.sin(i*.5+t+k)*8-k*.6;g.globalAlpha=.16+.14*Math.sin(i*.9+t*1.7+k);g.fillStyle=c;g.fillRect(x,b-34,(x1-X(-22))/26+1,40)}g.globalAlpha=1})}
+ g.restore();LY.forEach(([n,a,b],i)=>{if(i)line(g,[[x0,Y(a)],[x1,Y(a)]],'rgba(255,255,255,.75)',1.5,[5,5]);const s=i?17:15;g.lineWidth=4;g.strokeStyle='rgba(10,22,66,.55)';g.lineJoin='round';g.font=`700 ${s}px "IBM Plex Sans KR","Noto Sans KR",sans-serif`;g.textAlign='right';const y=(Y(a)+Y(b))/2+6-(i===1?26:0);g.strokeText(n,x1-8,y);txt(g,n,x1-8,y,s,'#fff','right')});
+ for(let h=0;h<=110;h+=10)txt(g,h,x0-7,Y(h)+5,13,'#35200c','right');txt(g,'km',x0-7,Y(115)+5,13,'#35200c','right');for(let T=-80;T<=20;T+=20)txt(g,String(T).replace('-','−'),X(T),y0+18,13,'#35200c');txt(g,'기온 (°C)',(x0+x1)/2,H-8,14,'#35200c');return{X,Y,x0,x1,y0,y1}};
+
+/* 1. 탐사 */
+let h=0,top=0,guess=null;const seen={};
+const LT=['위로 갈수록 기온이 <b>내려갑니다</b>. 땅이 공기를 데우기 때문에 땅에서 멀어질수록 춥습니다. 대류가 일어나고 비, 눈, 구름 같은 기상 현상이 나타납니다.','위로 갈수록 기온이 <b>올라갑니다</b>. 오존층이 자외선을 흡수해 공기를 데웁니다. 대류가 없어 안정합니다. 아래쪽 일부는 기온이 거의 일정합니다.','위로 갈수록 기온이 <b>내려갑니다</b>. 대류는 일어나지만 수증기가 거의 없어 기상 현상은 없습니다. 유성이 타는 모습이 보입니다.','위로 갈수록 기온이 <b>올라갑니다</b>. 공기가 태양 에너지를 직접 흡수합니다. 오로라가 나타나고, 공기가 매우 적어 낮과 밤의 기온 차가 큽니다.'];
+view('c1',(g,W,H,t)=>{const f=frame(g,W,H,t,{decor:1,h:Math.max(h,top)}),{X,Y}=f;const p=[];for(let k=0;k<=top;k+=.5)p.push([X(at(STD,k)),Y(k)]);if(top>0)line(g,p,'#ff9a2e',4);if(top>=30||h>=20)txt(g,'오존층',X(-84),Y(25)+5,14,'#12263f');
+ const x=X(at(STD,h)),y=Y(h);line(g,[[f.x0,y],[x,y]],'rgba(255,255,255,.7)',1.5,[3,4]);g.save();g.translate(x,y);g.fillStyle='#fff';g.beginPath();g.moveTo(0,-19);g.quadraticCurveTo(9,-6,7,9);g.lineTo(-7,9);g.quadraticCurveTo(-9,-6,0,-19);g.fill();g.fillStyle='#e2452b';g.beginPath();g.moveTo(-7,3);g.lineTo(-13,13);g.lineTo(-6,9);g.moveTo(7,3);g.lineTo(13,13);g.lineTo(6,9);g.fill();g.fillStyle='#1f62b4';g.beginPath();g.arc(0,-4,3.4,0,7);g.fill();if(h>0&&h<110){g.fillStyle='#ffc23d';g.beginPath();g.moveTo(-4,10);g.lineTo(0,18+Math.sin(t*20)*3);g.lineTo(4,10);g.fill()}g.restore()});
+const one=()=>{h=+$('hh').value;top=Math.max(top,h);const L=inL(h);for(let i=0;i<=inL(top);i++)seen[i]=1;const T=Math.round(at(STD,h)),done=top>=110;out('o1',[['높이',h+' km'],['기온','약 '+String(T).replace('-','−')+' °C'],['지금 있는 층',LY[L][0]]]);
+ msg('m1',`<b>${LY[L][0]}:</b> ${LT[L]}`+(done?`<br><b>그래프 완성!${guess==null?'':guess===2?' 예측이 맞았어요.':' 예측과 결과가 달랐네요.'}</b> 기온이 내려가다 올라가기를 되풀이합니다. 기온이 꺾이는 높이가 층의 경계입니다.`:'<br><b>미션</b> 110 km까지 올라가며 기온이 어디에서 꺾이는지 찾으세요.'),done);redraw()};
+chips($('pre'),['계속 내려간다','계속 올라간다','내려가다 올라가기를 되풀이한다'],i=>{guess=i;press($('pre'),j=>j===i);one()});$('hh').oninput=one;one();
+
+/* 2. 대류 */
+let up=0,wet=0,mz=0,cz=0;const S2={};
+const tc=u=>{const a=[229,83,45],b=[47,128,214];return `rgb(${a.map((v,i)=>Math.round(mx(b[i],v,u)))})`};
+view('c2',(g,W,H,t,d)=>{const k=calm.matches?1:1-Math.exp(-d*2);mz+=((up?0:1)-mz)*k;cz+=((!up&&wet?1:0)-cz)*k*.7;const x0=54,x1=W-54,y0=20,y1=H-20,w=x1-x0,hh=y1-y0;
+ const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,up?'#ffd9cd':'#d3e8fb');q.addColorStop(1,up?'#d3e8fb':'#ffd9cd');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle=q;g.fillRect(x0,y0,w,hh);
+ [[y0+16,up],[y1-6,!up]].forEach(([y,hot])=>{txt(g,hot?'따뜻함':'차가움',x0-6,y,14,hot?'#b8391a':'#1f62b4','right');txt(g,hot?'가벼움':'무거움',x1+6,y,14,hot?'#b8391a':'#1f62b4','left')});
+ Z.forEach((p,i)=>{const cell=i%2,a=p.f+t*.75*p.w*(cell?1:-1)*mz,R=.35+.6*p.y,cx=x0+w*(cell?.75:.25),X=cx+Math.cos(a)*w*.215*R,Y=(y0+y1)/2+Math.sin(a)*hh*.42*R,sx=x0+12+p.x*(w-24)+Math.sin(t*.8+p.f)*5,sy=y0+12+p.y*(hh-24)+Math.sin(t*1.3+p.f)*3,x=mx(sx,X,mz),y=mx(sy,Y,mz),b=(y-y0)/hh;g.globalAlpha=.85;g.fillStyle=tc(up?1-b:b);g.beginPath();g.arc(x,y,6,0,7);g.fill();if(wet){g.fillStyle='#fff';g.beginPath();g.arc(x,y,2.4,0,7);g.fill()}});g.globalAlpha=1;
+ if(mz>.4){g.globalAlpha=(mz-.4)/.6;[[.5,-1],[.03,1],[.97,1]].forEach(([u,s])=>{const x=x0+w*u+(u<.1?6:u>.9?-6:0),a=(y0+y1)/2-s*34,b=(y0+y1)/2+s*34;line(g,[[x,a],[x,b]],s<0?'#b8391a':'#1f62b4',5);line(g,[[x-9,b-s*10],[x,b],[x+9,b-s*10]],s<0?'#b8391a':'#1f62b4',5)});g.globalAlpha=1}
+ if(cz>.05){g.globalAlpha=cz;[[.5,1.25],[.36,.9],[.64,.9]].forEach(([u,s])=>cloud(g,x0+w*u,y0+44,24*s,'#fff'));for(let i=0;i<12;i++){const u=md(t*.8+i*.23,1),x=x0+w*(.33+.34*(i/11));line(g,[[x,y0+70+u*hh*.5],[x-2,y0+80+u*hh*.5]],'#1f62b4',2.5)}g.globalAlpha=1}});
+const two=()=>{press($('tg'),i=>i===up);press($('wv'),i=>i===(wet?0:1));S2[''+up+wet]=1;const n=Object.keys(S2).length;out('o2',[['대류',up?'일어나지 않음':'일어남'],['기상 현상',!up&&wet?'있음':'없음'],['비슷한 층',up?(wet?'없음':'성층권, 열권'):wet?'대류권':'중간권']]);
+ msg('m2',(!up&&wet?'<b>대류권의 조건입니다.</b> 아래의 따뜻하고 가벼운 공기가 올라가면서 식고, 수증기가 물방울로 변해 구름이 되고 비가 내립니다.':!up?'<b>중간권의 조건입니다.</b> 아래가 따뜻해서 대류는 일어나지만, 수증기가 거의 없어 구름이 생기지 않습니다.':wet?'위쪽이 따뜻하고 가벼워 공기가 섞이지 않습니다. 수증기가 있어도 올라가지 못해 구름이 만들어지기 어렵습니다.':'<b>성층권의 조건입니다.</b> 가벼운 공기가 위에, 무거운 공기가 아래에 있어 안정합니다. 그래서 대류가 일어나지 않습니다.')+(n===4?'<br><b>정리:</b> 대류는 위로 갈수록 기온이 낮아질 때 일어나고, 기상 현상은 <b>대류와 수증기가 모두</b> 있어야 나타납니다.':`<br><b>미션</b> 네 가지 조건을 모두 확인하세요. (${n} / 4)`),n===4);redraw()};
+chips($('tg'),['내려간다','올라간다'],i=>{up=i;two()});chips($('wv'),['많다','거의 없다'],i=>{wet=i?0:1;two()});two();
+
+/* 3. 열원 */
+let o3=1,sun=1,a3=1,as=1;const S3={};
+const NO=h=>h<=11?at(STD,h):h<=86?mx(-56,-86,Math.pow((h-11)/75,.75)):at(STD,h);
+const T3=h=>{let T=mx(NO(h),at(STD,h),a3);if(h>86)T=mx(-86,at(STD,h),as);return T};
+view('c3',(g,W,H,t,d)=>{const k=calm.matches?1:1-Math.exp(-d*4);a3+=(o3-a3)*k;as+=(sun-as)*k;const{X,Y,x0,x1}=frame(g,W,H,t,{noO3:!o3}),P=f=>{const p=[];for(let h=0;h<=110;h++)p.push([X(f(h)),Y(h)]);return p};
+ if(!o3||!sun)line(g,P(h=>at(STD,h)),'rgba(255,255,255,.55)',2,[6,6]);line(g,P(T3),'#ff9a2e',4.5);
+ const uv=(x,a,b,c)=>{for(let i=0;i<4;i++){const u=md(t*.4+i/4,1),y=mx(Y(a),Y(b),u);g.globalAlpha=Math.sin(u*Math.PI)*.95;line(g,[[x,y-9],[x-4,y-3],[x+4,y+3],[x,y+9]],c,3)}g.globalAlpha=1};
+ [.34,.44].forEach(u=>uv(x0+(x1-x0)*u,114,o3?27:1,'#d9a6ff'));if(sun)[.06,.14].forEach(u=>uv(x0+(x1-x0)*u,114,88,'#ffd84a'));
+ txt(g,o3?'오존층이 자외선 흡수':'자외선이 땅까지 도달!',o3?X(-36):x0+8,o3?Y(25)+5:Y(5),14,o3?'#12263f':'#7a0f2b','left')});
+const three=()=>{press($('sr'),i=>i===(o3&&sun?0:!o3&&sun?1:!sun&&o3?2:3));S3[''+o3+sun]=1;const all=S3['01']&&S3['10'];
+ msg('m3',(o3&&sun?'보라색은 자외선, 노란색은 열권에서 흡수되는 태양 에너지입니다.':!o3?'<b>오존층이 없으면</b> 성층권을 데울 것이 없어 기온이 계속 내려갑니다. 기온이 꺾이지 않으니 성층권과 중간권의 구분도 사라지고, 해로운 자외선이 땅까지 내려와 육지 생물이 살기 어려워집니다.':'<b>태양 에너지 흡수가 없으면</b> 열권의 기온이 오르지 않습니다. 실제 열권은 공기가 아주 적어서, 해가 비치는 낮에는 기온이 크게 오르고 밤에는 크게 내려갑니다.')+(all?'<br><b>정리:</b> 대류권은 땅이, 성층권은 오존층이, 열권은 태양 에너지가 직접 데웁니다. 중간권에는 데우는 원인이 거의 없어 위로 갈수록 춥습니다.':'<br><b>미션</b> 두 원인을 하나씩 없애 보세요. 흰 점선은 실제 기온입니다.'),all);redraw()};
+chips($('sr'),['실제 기권','오존층 없애기','열권의 태양 에너지 흡수 없애기'],i=>{o3=i===1?0:1;sun=i===2?0:1;three()});three();
+
+let last=0;const loop=n=>{const t=n/1000,d=Math.min(.05,t-last);last=t;if(!calm.matches)V.forEach(v=>v.on&&v.draw(t,d));requestAnimationFrame(loop)};requestAnimationFrame(loop);
+
+/* 4. 카드 */
+const C=[['비와 눈',0,'대류와 수증기가 모두 있는 층입니다.'],['오로라',3,'태양에서 온 입자가 공기와 부딪혀 빛납니다.'],['오존층',1,'높이 약 20~30 km에 오존이 모여 있습니다.'],['유성',2,'우주에서 들어온 물질이 공기와 부딪혀 탑니다.'],['낮과 밤의 기온 차가 큼',3,'공기가 매우 적기 때문입니다.'],['장거리 비행기가 다니는 안정한 하늘',1,'대류가 없는 성층권 아래쪽으로 다닙니다.'],['대류는 있지만 구름은 없음',2,'수증기가 거의 없기 때문입니다.'],['땅에 가까울수록 따뜻함',0,'땅이 공기를 데우기 때문입니다.']];
+const LC=[['열권','약 80 km 이상','#1a1f63'],['중간권','약 50~80 km','#1f4a9c'],['성층권','약 11~50 km','#1c70b3'],['대류권','약 11 km까지','#1d7a5a']];
+let pick=0,put={},note='';
+const four=()=>{$('cards').innerHTML=C.map((c,i)=>put[i]?'':`<button data-i="${i}" aria-pressed="${pick===i}">${c[0]}</button>`).join('');$('lay').innerHTML=LC.map((l,i)=>{const k=3-i;return `<button data-k="${k}" style="background:${l[2]}"><span>${l[0]} <small style="display:inline">${l[1]}</small></span><small>${C.filter((c,j)=>put[j]&&c[1]===k).map(c=>c[0]).join(' · ')||'&nbsp;'}</small></button>`}).join('');const n=Object.keys(put).length,ok=n===C.length;
+ msg('m4',(note?note+'<br>':'')+(ok?'<b>모두 맞혔어요!</b> 각 층의 특징은 기온 분포, 수증기, 공기의 양으로 설명할 수 있습니다.':`<b>미션</b> 카드 ${C.length-n}장이 남았습니다.${pick==null?' 카드를 골라 주세요.':` ‘${C[pick][0]}’은(는) 어느 층일까요?`}`),ok)};
+$('cards').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.i;note='';four()}};
+$('lay').onclick=e=>{const b=e.target.closest('button');if(!b||pick==null)return;const c=C[pick];if(+b.dataset.k===c[1]){put[pick]=1;note=`<b>맞았어요.</b> ${c[0]}: ${c[2]}`;const n=C.findIndex((_,i)=>!put[i]);pick=n<0?null:n}else note=`<b>${LY[+b.dataset.k][0]}은 아닙니다.</b> 위 활동을 떠올려 다시 골라 보세요.`;four()};four();
+
+/* 문제 */
+const Q=[
+{q:'기권을 네 층으로 나누는 기준은?',o:['높이에 따른 기온 분포','높이에 따른 바람의 세기','공기의 색'],a:0,w:'기온이 내려가다 올라가거나, 올라가다 내려가며 꺾이는 높이가 층의 경계입니다.'},
+{q:'중간권에서 대류가 일어나는데도 비가 내리지 않는 까닭은?',o:['기온이 위로 갈수록 높아지기 때문','오존층이 있기 때문','수증기가 거의 없기 때문'],a:2,w:'구름과 비가 생기려면 대류와 함께 수증기가 있어야 합니다.'},
+{q:'기권에 대한 설명으로 옳은 것만을 모두 고른 것은?',b:['ㄱ. 성층권은 대류가 활발하여 기상 현상이 나타난다.','ㄴ. 성층권의 기온이 위로 갈수록 높아지는 것은 오존이 자외선을 흡수하기 때문이다.','ㄷ. 열권은 공기가 매우 적어 낮과 밤의 기온 차가 크다.'],o:['ㄱ','ㄴ','ㄱ, ㄷ','ㄴ, ㄷ'],a:3,w:'성층권은 위쪽이 따뜻해 안정하므로 대류가 일어나지 않습니다. ㄱ은 틀렸습니다.'}];
+$('quiz').innerHTML=Q.map((x,i)=>`<div style="display:grid;gap:12px"><h3>${x.q}</h3>${x.b?`<p>${x.b.join('<br>')}</p>`:''}<div class="row" id="q${i}"></div><p class="msg" id="r${i}" role="status" hidden></p></div>`).join('');
+Q.forEach((x,i)=>chips($('q'+i),x.o,k=>{press($('q'+i),n=>n===k);const y=k===x.a;$('r'+i).hidden=false;msg('r'+i,y?`<b>맞았어요.</b> ${x.w}`:'<b>다시 생각해 보세요.</b> 위 활동으로 돌아가 확인해 보세요.',y)}));
+}
+</script>
+</body>
+</html>
