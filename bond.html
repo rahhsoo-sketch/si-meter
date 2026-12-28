@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>화학 결합 체험실</title>
+<meta name="claude:search" content="이온 결합과 공유 결합 물질을 입자 구조로 비교하는 한국어 화학 체험 페이지. 전자를 옮기거나 공유해 결합을 만들고, 가열하고, 전류를 흘리고, 결정을 누르거나 비틀어 본다. 복숭아색, 빨강, 남색, 연보라 화면의 소금, 물, 설탕, 다이아몬드, 흑연 시뮬레이션.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#221a2e;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.1}h2{font-size:clamp(26px,5vw,36px);line-height:1.2}h3{font-size:19px}
+section{--b:#ffd9c2;--i:#221a2e;background:var(--b);color:var(--i);padding:clamp(28px,4.5vw,56px) 0}
+.in{max-width:1000px;margin:auto;padding:0 max(5vw,16px);display:grid;gap:18px}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:46px;padding:9px 16px;border:2px solid var(--i);border-radius:10px;background:none;color:var(--i);cursor:pointer}
+button[aria-pressed=true]{background:var(--i);color:var(--b)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ff7a00;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{border:2px solid var(--i);border-radius:12px;padding:14px 16px}.msg.ok{background:var(--i);color:var(--b)}
+canvas{display:block;width:100%;height:clamp(290px,40vw,390px);border-radius:16px;background:#fff}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--i);cursor:pointer}
+label{display:grid;font-weight:500}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}.out b{display:block;font-size:clamp(18px,4.6vw,25px);line-height:1.3}.out span{font-size:14px}
+table{border-collapse:collapse;width:100%;text-align:center}th,td{padding:10px 4px;border-bottom:1px solid #55708f}th:first-child{text-align:left}thead th{font-weight:500}
+td.y{background:#ffd84a;color:#221a2e;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section><div class="in">
+<div><h1>화학 결합 체험실</h1><p style="margin-top:8px">소금과 물은 왜 성질이 다를까요? 입자를 직접 움직여 이유를 찾아보세요.</p></div>
+<div id="b1" class="row"></div>
+<canvas id="bond" role="img" aria-label="두 원자가 가까워지며 결합하는 모습"></canvas>
+<label><span>두 원자를 가까이 가져가기</span><input type="range" id="near" min="0" max="100" value="0"></label>
+<p id="m1" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#b8301c;--i:#fff"><div class="in">
+<h2>가열하면 무엇이 먼저 녹을까?</h2>
+<p>이온 결합 물질인 소금과 공유 결합 물질인 물을 함께 가열해 보세요.</p>
+<canvas id="heat" role="img" aria-label="소금과 물 입자를 가열하는 모습"></canvas>
+<label><span id="tl"></span><input type="range" id="temp" min="0" max="300" value="0"></label>
+<div id="tc" class="row"></div>
+<div id="o2" class="out"></div>
+<p id="m2" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#122b4a;--i:#fff"><div class="in">
+<h2>전류가 흐를까?</h2>
+<p>전류가 흐르려면 <b>전하를 띤 입자</b>가 있고, 그 입자가 <b>움직일 수 있어야</b> 합니다. 물질과 상태를 바꿔 전구가 켜지는지 확인하세요.</p>
+<div id="ms" class="row"></div><div id="ss" class="row"></div>
+<canvas id="cir" role="img" aria-label="물질에 전극을 꽂아 전구를 켜 보는 회로"></canvas>
+<p id="m3" class="msg" role="status"></p>
+<table><thead><tr><th>실험 결과</th><th>고체</th><th>액체</th><th>수용액</th></tr></thead><tbody id="res"></tbody></table>
+</div></section>
+<section style="--b:#d9d0f7"><div class="in">
+<h2>누르기와 비틀기, 어떤 힘에 약할까?</h2>
+<h3>먼저 예측하기: 소금 결정을 쪼개기 쉬운 힘은?</h3>
+<div id="pre" class="row"></div>
+<div id="fm" class="row"></div>
+<canvas id="force" role="img" aria-label="결정에 힘을 주는 모습"></canvas>
+<div id="fd" class="row"></div>
+<label><span>힘의 크기</span><input type="range" id="fs" min="0" max="100" value="0"></label>
+<div id="o4" class="out"></div>
+<p id="m4" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#221a2e;--i:#fff"><div class="in">
+<h2>확인 문제</h2>
+<div id="quiz" style="display:grid;gap:32px"></div>
+<p style="border-top:1px solid #6b5f7f;padding-top:18px">입자의 크기와 간격, 힘의 크기는 실제 비율이 아닌 모형입니다. 결정은 평면으로 나타냈습니다. 소금도 망치로 세게 치면 부서지고, 다이아몬드도 특정한 방향으로 강한 충격을 받으면 쪼개집니다. ‘단단하다’와 ‘충격에 깨지지 않는다’는 서로 다른 성질입니다.</p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mx=(a,b,t)=>a+(b-a)*t,ez=v=>v*v*(3-2*v);
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+const msg=(id,h,ok)=>{$(id).className='msg'+(ok?' ok':'');$(id).innerHTML=h};
+const out=(id,r)=>$(id).innerHTML=r.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let rs=23;const rnd=()=>(rs=rs*16807%2147483647)/2147483647;
+const V=[];const redraw=()=>{if(calm.matches)V.forEach(v=>v.draw(0,0))};
+const view=(id,draw)=>{const c=$(id),g=c.getContext('2d'),v={on:true,W:0,H:0,draw:(t,d)=>{if(v.W){g.globalAlpha=1;g.setLineDash([]);g.fillStyle='#fff';g.fillRect(0,0,v.W,v.H);draw(g,v.W,v.H,t,d)}}};
+ v.ro=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);v.W=c.clientWidth;v.H=c.clientHeight;c.width=v.W*d;c.height=v.H*d;g.setTransform(d,0,0,d,0,0);v.draw(performance.now()/1000,0)});v.ro.observe(c);v.io=new IntersectionObserver(e=>v.on=e[0].isIntersecting);v.io.observe(c);V.push(v)};
+const INK='#221a2e',NA='#7b3fc4',CL='#23874a',OX='#d63b2f',CA='#3b3a46',EL='#1f63d6';
+const dot=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const txt=(g,s,x,y,z=15,c=INK,al='center')=>{g.font=`700 ${z}px "IBM Plex Sans KR","Noto Sans KR",sans-serif`;g.textAlign=al;g.fillStyle=c;g.fillText(s,x,y)};
+const line=(g,x,y,u,v,c=INK,w=2,ds=[])=>{g.setLineDash(ds);g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();g.setLineDash([])};
+const ion=(g,x,y,r,p,s)=>{dot(g,x,y,r,p?NA:CL);if(s)txt(g,s,x,y+r*.36,r*.95,'#fff');else{line(g,x-r*.42,y,x+r*.42,y,'#fff',r*.2);if(p)line(g,x,y-r*.42,x,y+r*.42,'#fff',r*.2)}};
+const water=(g,x,y,r,a=0)=>{[-.9,.9].forEach(q=>{const X=x+Math.cos(a+Math.PI/2+q)*r*1.05,Y=y+Math.sin(a+Math.PI/2+q)*r*1.05;dot(g,X,Y,r*.62,'#8f93a3');dot(g,X,Y,r*.62-1.5,'#f1f2f6')});dot(g,x,y,r,OX)};
+const arrow=(g,x,y,u,v,c,w)=>{const a=Math.atan2(v-y,u-x);line(g,x,y,u,v,c,w);[2.55,-2.55].forEach(q=>line(g,u,v,u+Math.cos(a+q)*w*2.6,v+Math.sin(a+q)*w*2.6,c,w))};
+
+/* 1. 결합 만들기 */
+let kind=0,s=0;const made={};
+view('bond',(g,W,H)=>{const R=Math.min(W*.19,H*.33),Y=H*.52,u=ez(s),pr=(X,Y,R,a)=>[-.17,.17].forEach(q=>dot(g,X+Math.cos(a+q)*R,Y+Math.sin(a+q)*R,7,CL)),P=Math.PI;
+ const ring=(X,R,a=1)=>{g.globalAlpha=a;g.strokeStyle='#8a8494';g.lineWidth=2.5;g.beginPath();g.arc(X,Y,R,0,7);g.stroke();g.globalAlpha=1};
+ if(kind===0){const e=ez(cl((s-.4)/.3)),r=R*.66,gap=mx(W*.5,R*1.66,u),A=W/2-gap*.46,B=W/2+gap*.54;
+  ring(A,R,1-e);if(e>0){g.globalAlpha=e;ring(A,r,e);g.globalAlpha=1}ring(B,R);dot(g,A,Y,mx(R*.5,r*.72,e),NA);dot(g,B,Y,R*.58,CL);
+  txt(g,e>.5?'Na⁺':'Na',A,Y+7,20,'#fff');txt(g,e>.5?'Cl⁻':'Cl',B,Y+7,20,'#fff');
+  [0,P/2,-P/2].forEach(a=>pr(B,Y,R,a));dot(g,B+Math.cos(P-.17)*R,Y+Math.sin(P-.17)*R,7,CL);
+  const x0=A+R,y0=Y,x1=B+Math.cos(P+.17)*R,y1=Y+Math.sin(P+.17)*R;dot(g,mx(x0,x1,e),mx(y0,y1,e)-Math.sin(e*P)*34,8,NA);
+  if(s>.93)txt(g,'서로 끌어당김 (정전기적 인력)',W/2,H-16,16)}
+ else{const gap=mx(W*.5,R*1.62,u),A=W/2-gap/2,B=W/2+gap/2,e=ez(cl((s-.6)/.4));ring(A,R);ring(B,R);dot(g,A,Y,R*.55,CL);dot(g,B,Y,R*.55,CL);txt(g,'Cl',A,Y+7,20,'#fff');txt(g,'Cl',B,Y+7,20,'#fff');
+  [P,P/2,-P/2].forEach(a=>pr(A,Y,R,a));[0,P/2,-P/2].forEach(a=>pr(B,Y,R,a));
+  if(e>0){g.globalAlpha=e*.35;g.fillStyle='#ff9b3d';g.beginPath();g.ellipse(W/2,Y,13,26,0,0,7);g.fill();g.globalAlpha=1}
+  dot(g,mx(A+R,W/2,e),mx(Y,Y-11,e),8,'#ff7a00');dot(g,mx(B-R,W/2,e),mx(Y,Y+11,e),8,'#ff7a00');if(s>.93)txt(g,'전자쌍 1개를 함께 가짐',W/2,H-16,16)}});
+const one=()=>{press($('b1'),i=>i===kind);const f=s>.93;if(f)made[kind]=1;const all=made[0]&&made[1];
+ msg('m1',f?(kind?'<b>공유 결합!</b> 염소 원자 2개가 전자를 1개씩 내놓아 전자쌍을 함께 가집니다. 둘 다 바깥 전자가 8개가 되고, 전하를 띠지 않는 <b>분자</b>(Cl₂)가 됩니다.':'<b>이온 결합!</b> 나트륨이 염소에게 전자를 주어 양이온과 음이온이 되고, 서로 끌어당깁니다. 이온들은 분자를 만들지 않고 번갈아 쌓여 큰 <b>결정</b>을 이룹니다.')+(all?'':` 이제 ${kind?'나트륨과 염소':'염소와 염소'}도 결합시켜 보세요.`):'<b>미션</b> 막대를 끝까지 밀어 결합시키고, 전자가 어떻게 되는지 관찰하세요.',f)};
+chips($('b1'),['나트륨 + 염소','염소 + 염소'],i=>{kind=i;s=0;$('near').value=0;one();redraw()});$('near').oninput=e=>{s=e.target.value/100;one();redraw()};one();
+
+/* 2. 가열 */
+const deg=v=>v<=100?-50+v*2:150+(v-100)*6.25;let T=-50,mw=0,ms=0;const melted={};
+const pp=Array.from({length:48},()=>({f:rnd()*6.3,h:rnd()*6.3,w:.5+rnd()*.6,q:.4+rnd()*.7}));
+view('heat',(g,W,H,t,d)=>{const h=W/2,goalW=T<0?0:T<100?1:2,goalS=T<801?0:1,k=calm.matches?1:1-Math.exp(-d*4);mw+=(goalW-mw)*k;ms+=(goalS-ms)*k;
+ const box=(X,name)=>{g.strokeStyle='#8a8494';g.lineWidth=3;g.beginPath();g.moveTo(X+12,42);g.lineTo(X+12,H-14);g.lineTo(X+h-12,H-14);g.lineTo(X+h-12,42);g.stroke();txt(g,name,X+h/2,28,17)};
+ box(0,'소금 (NaCl)');box(h,'물 (H₂O)');const z=cl(W/760,.6,1);
+ const go=(X,cols,rows,sp,r,m,off,heat,dr)=>{for(let i=0;i<cols*rows;i++){const p=pp[i+off],c=i%cols,w=Math.floor(i/cols),sx=X+h/2+(c-(cols-1)/2)*sp,sy=H-18-r-(rows-1-w)*sp,v=1+heat*2.2,
+  a=cl(m),b=cl(m-1),x0=sx+Math.sin(t*14*p.w+p.f)*v,y0=sy+Math.cos(t*13*p.q+p.h)*v,lw=h/2-16-r,lh=rows*sp*.52,x1=X+h/2+Math.sin(t*.55*p.w+p.f+c)*lw,y1=H-20-r-lh+Math.sin(t*.7*p.q+p.h+w)*lh,x2=X+h/2+Math.sin(t*1.5*p.w+p.f)*lw,y2=H/2+14+Math.sin(t*1.8*p.q+p.h)*(H/2-34-r);
+  dr(mx(mx(x0,x1,a),x2,b),mx(mx(y0,y1,a),y2,b),(c+w)%2,p.h*a+t*p.w*a)}};
+ const sa=Math.min(30*z+6,(h-34)/6);go(0,6,4,sa,sa*.47,ms,0,cl(T/800),(x,y,q)=>ion(g,x,y,sa*.47,!q));
+ const sb=Math.min(38*z+5,(h-34)/5);go(h,5,4,sb,sb*.26,mw,24,cl((T+50)/60),(x,y,q,a)=>water(g,x,y,sb*.26,a))});
+const heat=()=>{T=Math.round(deg(+$('temp').value));$('tl').textContent=`온도: ${String(T).replace('-','−')} °C`;press($('tc'),i=>[25,120,820][i]===T);
+ const w=T<0?'고체 (얼음)':T<100?'액체 (물)':'기체 (수증기)',n=T<801?'고체':'액체';out('o2',[['소금',n],['물',w]]);if(T>=801)melted.s=1;
+ msg('m2',T<0?'<b>미션</b> 두 물질이 모두 녹을 때까지 가열하세요. 어느 쪽이 먼저 녹을까요?':T<100?'얼음이 0 °C에서 녹았습니다. <b>분자 안의 결합은 그대로</b>이고, 약한 <b>분자 사이의 힘</b>만 이겨 내면 됩니다. 소금은 꿈쩍도 하지 않습니다.':T<801?'물은 이미 기체가 되었는데 소금은 아직 고체입니다. 기체가 되어도 물 분자(H₂O) 하나하나는 그대로인 것을 확인하세요.':'<b>소금은 801 °C가 되어서야 녹았습니다.</b> 양이온과 음이온이 사방에서 강하게 끌어당기고 있어서, 이 힘을 이기려면 많은 에너지가 필요합니다. 그래서 이온 결합 물질은 실온에서 고체입니다.',melted.s&&T>=801)};
+const setT=x=>{$('temp').value=x<=150?(x+50)/2:100+(x-150)/6.25;heat();if(T!==x){T=x;$('tl').textContent=`온도: ${x} °C`;press($('tc'),i=>[25,120,820][i]===x)}redraw()};
+chips($('tc'),['실온 25 °C','120 °C','820 °C'],i=>setT([25,120,820][i]));$('temp').oninput=()=>{heat();redraw()};heat();
+
+/* 3. 전도성 */
+const M=[['소금',[0,1,1]],['설탕',[0,0,0]],['염화 수소',[0,0,1]],['흑연',[1,null,null]]],SS=['고체','액체','수용액'];
+const WHY=[['이온은 있지만 제자리에 묶여 있어 움직이지 못합니다.','녹으면 이온이 자유롭게 움직입니다. 양이온은 (−)극으로, 음이온은 (+)극으로 이동합니다.','물에 녹으면 나트륨 이온과 염화 이온으로 나뉘어 자유롭게 움직입니다.'],
+['설탕은 전하를 띠지 않는 분자로 이루어져 있습니다.','분자가 움직이지만 전하를 띠지 않아 전류가 흐르지 않습니다.','물에 녹아도 이온으로 나뉘지 않고 분자 그대로 퍼집니다.'],
+['공유 결합 물질이라 전하를 띠지 않는 HCl 분자로 이루어져 있습니다.','액체가 되어도 HCl 분자 그대로라 전류가 흐르지 않습니다.','<b>예외입니다!</b> 공유 결합 물질이지만 물에 녹으면 수소 이온(H⁺)과 염화 이온(Cl⁻)으로 나뉩니다. 암모니아(NH₃)도 물과 반응해 이온을 만듭니다.'],
+['<b>예외입니다!</b> 공유 결합 물질이지만, 탄소의 전자 일부가 층을 따라 자유롭게 움직입니다.']];
+let mt=0,ph=0,seen={'00':1};
+const qq=Array.from({length:24},(_,i)=>({x:rnd(),y:(i*.618)%1,f:rnd()*6.3,w:.6+rnd()*.6}));
+view('cir',(g,W,H,t)=>{const on=M[mt][1][ph],z=cl(W/700,.68,1.1),bw=Math.min(W*.74,480),bx=(W-bw)/2,by=H*.43,bh=H*.5,bX=W/2,bY=H*.16,ex=bw*.1;
+ const wr=(x)=>{line(g,x,by+bh*.7,x,bY,INK,3)};g.fillStyle=ph===2?'#d3ecff':ph===1?'#fff0d6':'#f3f1f6';g.fillRect(bx,by,bw,bh);g.strokeStyle='#8a8494';g.lineWidth=3;g.beginPath();g.moveTo(bx,by-10);g.lineTo(bx,by+bh);g.lineTo(bx+bw,by+bh);g.lineTo(bx+bw,by-10);g.stroke();
+ const L=bx+ex,R=bx+bw-ex;line(g,L,bY,bX-20,bY,INK,3);line(g,bX+20,bY,R,bY,INK,3);wr(L);wr(R);
+ if(on){const q=g.createRadialGradient(bX,bY,4,bX,bY,64*z);q.addColorStop(0,'rgba(255,200,40,.95)');q.addColorStop(1,'rgba(255,216,74,0)');g.fillStyle=q;g.fillRect(bX-70,0,140,bY+70)}
+ dot(g,bX,bY,21,INK);dot(g,bX,bY,18.5,on?'#ffd84a':'#e4e2ea');g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.moveTo(bX-9,bY+4);g.lineTo(bX-4,bY-6);g.lineTo(bX,bY+4);g.lineTo(bX+4,bY-6);g.lineTo(bX+9,bY+4);g.stroke();
+ g.fillStyle='#6d6878';[L,R].forEach(x=>g.fillRect(x-6,by-6,12,bh*.88));txt(g,'(−)극',L+12,by-14,15,INK,'left');txt(g,'(+)극',R-12,by-14,15,INK,'right');
+ const iw=R-L-36,x0=L+18,y0=by+16*z,ih=bh-32*z,r=12*z,hcl=(x,y,a)=>{dot(g,x+Math.cos(a)*r*1.1,y+Math.sin(a)*r*1.1,r*.6,'#8f93a3');dot(g,x,y,r*.95,CL)},sug=(x,y,a)=>{g.fillStyle='#c98a3c';g.beginPath();for(let i=0;i<6;i++)g.lineTo(x+Math.cos(a+i*1.047)*r*1.15,y+Math.sin(a+i*1.047)*r*1.15);g.fill()};
+ if(mt===3){const rows=3,n=Math.floor(iw/(26*z));for(let w=0;w<rows;w++){const y=y0+ih*(w+.5)/rows;line(g,x0,y,x0+iw,y,CA,4);for(let i=0;i<=n;i++)dot(g,x0+iw*i/n,y,9*z,CA);for(let i=0;i<4;i++){const x=x0+((i/4+t*.22+w*.13)%1)*iw;dot(g,x,y-15*z,7*z,EL);line(g,x-3.5*z,y-15*z,x+3.5*z,y-15*z,'#fff',2)}}return}
+ const cols=ph===0?6:0,N=ph===2?14:ph===1?20:18;
+ for(let i=0;i<N;i++){const p=qq[i],pos=i%2===0;let x,y,a=p.f+(ph?t*p.w:0);
+  if(!ph){const sp=Math.min(iw/6,ih/3)*.96;a=0;x=W/2+(i%cols-2.5)*sp+Math.sin(t*12+p.f)*.8;y=by+bh-r*2-(2-Math.floor(i/cols))*sp+Math.cos(t*11+p.f)*.8}
+  else{y=y0+ih*p.y+Math.sin(t*1.7*p.w+p.f)*7;if(on){let u=(p.x+t*.09*p.w)%1;if(pos)u=1-u;x=x0+u*iw}else x=x0+iw*(.5+.48*Math.sin(t*.35*p.w+p.f))}
+  if(mt===0)ion(g,x,y,r*(ph?1:1.15),ph?pos:(i%cols+Math.floor(i/cols))%2===0);
+  else if(mt===1)sug(x,y,a);else if(ph===2){if(pos){dot(g,x,y,r*.8,'#d63b2f');txt(g,'H⁺',x,y+5*z,13*z,'#fff')}else ion(g,x,y,r,0)}else hcl(x,y,a)}});
+const three=()=>{seen[''+mt+ph]=1;press($('ms'),i=>i===mt);press($('ss'),i=>i===ph);[...$('ss').children].forEach((b,i)=>b.disabled=M[mt][1][i]==null);const on=M[mt][1][ph];
+ $('res').innerHTML=M.map(([n,v],i)=>`<tr><th>${n}</th>${v.map((x,j)=>x==null?'<td>–</td>':seen[''+i+j]?`<td class="${x?'y':''}">${x?'흐름':'안 흐름'}</td>`:'<td>?</td>').join('')}</tr>`).join('');
+ const all=Object.keys(seen).length===10;msg('m3',`<b>${M[mt][0]} ${SS[ph]}: 전류가 ${on?'흐릅니다':'흐르지 않습니다'}.</b> ${WHY[mt][ph]}`+(all?'<br><b>표 완성!</b> 이온 결합 물질은 고체일 때만 흐르지 않고, 공유 결합 물질은 흑연과 염화 수소 수용액 같은 예외를 빼면 흐르지 않습니다.':'<br><b>미션</b> 물질과 상태를 바꿔 아래 표의 물음표를 모두 채우세요.'),all)};
+chips($('ms'),M.map(x=>x[0]),i=>{mt=i;if(M[mt][1][ph]==null)ph=0;three();redraw()});chips($('ss'),SS,i=>{ph=i;three();redraw()});three();
+
+/* 4. 힘 */
+const F=[['소금','이온 결합','모스 굳기 약 2.5'],['다이아몬드','공유 결합 (그물 구조)','모스 굳기 10'],['흑연','공유 결합 (층 구조)','모스 굳기 1~2'],['얼음','공유 결합 (분자)','모스 굳기 약 1.5']];
+let fm=0,tw=0,f=0,guess=null;const did={};
+const jt=Array.from({length:60},()=>[rnd()*2-1,rnd()*2-1,rnd()*6.3]);
+view('force',(g,W,H,t)=>{const a=Math.min(W/10.5,(H-32)/8.6),X=W/2,Y=(H-32)/2,wb=(calm.matches?0:Math.sin(t*30))*(f>.05?.4:0),FC='#e2571e',aw=5+f*5;
+ const E=3.1*a+(tw?0:a*.45*(1-f));if(f>.02){if(tw){arrow(g,X-a*1.6,Y-3.75*a,X-a*1.6+a*(1+2.4*f),Y-3.75*a,FC,aw);arrow(g,X+a*1.6,Y+3.75*a,X+a*1.6-a*(1+2.4*f),Y+3.75*a,FC,aw)}else[-2,0,2].forEach(q=>{arrow(g,X+q*a,Y-E-a*(.55+f*.45),X+q*a,Y-E+a*.05,FC,aw);arrow(g,X+q*a,Y+E+a*(.55+f*.45),X+q*a,Y+E-a*.05,FC,aw)})}
+ if(fm===0){const sl=tw?(f<.35?f*.4:mx(.14,1,ez(cl((f-.35)/.27)))):0,br=tw?ez(cl((f-.68)/.32)):0,sq=tw?1:1-f*.035,ro=br*.09;
+  const pos=(c,r)=>{let x=(c-3)*a,y=(r-2.5)*a*sq;if(r<3){x+=sl*a+br*a*.5;y-=br*a*.45;const q=x*Math.cos(ro)-y*Math.sin(ro);y=x*Math.sin(ro)+y*Math.cos(ro);x=q}else y+=br*a*.35;return[X+x+wb,Y+y]};
+  if(sl>.55&&br<.75){g.globalAlpha=1-br;for(let c=0;c<6;c++){const p=pos(c,2),q=pos(c+1,3);dot(g,(p[0]+q[0])/2,(p[1]+q[1])/2,a*.62,'#ffc1ad')}g.globalAlpha=1}
+  for(let r=0;r<6;r++)for(let c=0;c<7;c++){const[x,y]=pos(c,r);ion(g,x,y,a*.45,(c+r)%2===0)}
+  if(sl>.55&&br<.3)txt(g,'같은 전하끼리 마주 봄: 밀어냄!',X,H-11,16,'#b02a10');if(br>.6)txt(g,'쪼개짐',X,H-11,17,'#b02a10')}
+ else if(fm===1){const k=tw?f*.05:0,sq=tw?1:1-f*.008,rows=6,pos=(c,r)=>[X+(c-3+(r%2?.5:0)-.25)*a+(2.5-r)*k*a+wb,Y+(r-2.5)*a*sq];
+  for(let r=0;r<rows-1;r++)for(let c=0;c<7;c++){const p=pos(c,r);(r%2?[c,c+1]:[c-1,c]).forEach(n=>{if(n>=0&&n<7){const q=pos(n,r+1);line(g,...p,...q,CA,a*.14)}})}for(let r=0;r<rows;r++)for(let c=0;c<7;c++)dot(g,...pos(c,r),a*.27,CA)}
+ else if(fm===2){const n=4,gp=a*1.55,sq=tw?1:1-f*.1,sl=tw?f*.75:0,pos=(c,r)=>[X+(c-3.5)*a*.86+(1.5-r)*sl*a+wb,Y+(r-1.5)*gp*sq+(c%2?a*.1:-a*.1)];
+  for(let r=0;r<n-1;r++)for(let c=1;c<8;c+=2){const p=pos(c,r),q=pos(c,r+1);line(g,...p,...q,'#a9a4b5',2,[4,6])}
+  for(let r=0;r<n;r++){for(let c=0;c<7;c++)line(g,...pos(c,r),...pos(c+1,r),CA,a*.14);for(let c=0;c<8;c++)dot(g,...pos(c,r),a*.25,CA)}if(tw&&f>.3)txt(g,'층과 층이 미끄러짐',X,H-11,16,'#b02a10')}
+ else{const b=ez(cl((f-.35)/.5)),pos=(c,r)=>{const j=jt[r*6+c];return[X+(c-2.5)*a*1.15+(tw?(2-r)*b*a*.55:(c-2.5)*b*a*.28)+j[0]*b*a*.42+wb,Y+(r-2)*a*1.2*(tw?1:1-b*.22)+j[1]*b*a*.42]};
+  g.globalAlpha=1-b;for(let r=0;r<5;r++)for(let c=0;c<6;c++){if(c<5)line(g,...pos(c,r),...pos(c+1,r),'#a9a4b5',2,[4,6]);if(r<4)line(g,...pos(c,r),...pos(c,r+1),'#a9a4b5',2,[4,6])}g.globalAlpha=1;
+  for(let r=0;r<5;r++)for(let c=0;c<6;c++)water(g,...pos(c,r),a*.26,jt[r*6+c][2]*b);if(b>.6)txt(g,'분자 사이가 끊어져 부서짐',X,H-11,16,'#b02a10')}});
+const TX=[[['위아래로 누르면 양이온과 음이온이 번갈아 놓인 배열이 그대로 유지됩니다. 서로 끌어당기는 힘이 계속 작용해 잘 버팁니다.'],['비틀면 이온 층이 옆으로 밀립니다. 한 칸 어긋나는 순간 <b>같은 전하끼리 마주 보고 서로 밀어내</b> 결정이 쪼개집니다.']],
+[['모든 탄소가 강한 공유 결합으로 사방에 이어져 있어 거의 변하지 않습니다.'],['비틀어도 층이 밀리지 않습니다. 어느 방향이든 강한 공유 결합이 붙잡고 있기 때문입니다.']],
+[['층 안의 탄소는 강한 공유 결합으로 이어져 있어 층의 모양이 유지됩니다. 층 사이 간격만 조금 줄어듭니다.'],['층 안의 결합은 강하지만 <b>층과 층 사이의 힘은 약해</b> 쉽게 미끄러집니다. 연필로 글씨가 써지는 까닭입니다.']],
+[['분자 사이의 힘이 약해 세게 누르면 부서집니다. 이때도 물 분자 안의 공유 결합은 끊어지지 않습니다.'],['분자 사이의 약한 힘이 먼저 끊어져 부서집니다. 물 분자 하나하나는 그대로입니다.']]];
+const four=()=>{press($('fm'),i=>i===fm);press($('fd'),i=>i===tw);out('o4',[['결합의 종류',F[fm][1]],['굳기 (10이 가장 단단함)',F[fm][2].replace('모스 굳기 ','')]]);if(f>=.95)did[''+fm+tw]=1;const sd=did['00']&&did['01'],hi=f>=.7;
+ msg('m4',hi?`<b>${F[fm][0]} ${tw?'비틀기':'누르기'}</b><br>${TX[fm][tw][0]}`+(sd&&fm===0&&guess!=null?`<br><b>${guess===1?'예측이 맞았어요.':'예측과 결과가 달랐네요.'}</b>`:'')+(sd?(Object.keys(did).length<8?'<br>다른 물질도 눌러 보고 비틀어 보며 비교하세요.':'<br><b>네 물질을 모두 비교했어요!</b> 힘에 버티는 정도는 결합의 이름보다 입자가 쌓인 구조에 달려 있습니다.'):`<br>이제 소금을 ${did['00']?'비틀어':'눌러'} 보세요.`):'<b>미션</b> 힘을 끝까지 키워 보세요. 소금을 먼저 누르고, 그다음 비틀어 비교하세요.',hi&&sd)};
+chips($('pre'),['위아래로 누르는 힘','비트는 힘'],i=>{guess=i;press($('pre'),j=>j===i);four()});
+chips($('fm'),F.map(x=>x[0]),i=>{fm=i;f=0;$('fs').value=0;four();redraw()});chips($('fd'),['누르기','비틀기'],i=>{tw=i;f=0;$('fs').value=0;four();redraw()});$('fs').oninput=e=>{f=e.target.value/100;four();redraw()};four();
+
+let last=0;const loop=n=>{const t=n/1000,d=Math.min(.05,t-last);last=t;if(!calm.matches)V.forEach(v=>v.on&&v.draw(t,d));requestAnimationFrame(loop)};requestAnimationFrame(loop);
+
+/* 5. 문제 */
+const Q=[
+{q:'고체 소금은 전류가 흐르지 않지만 녹인 소금은 전류가 흐르는 까닭은?',o:['녹을 때 이온이 새로 만들어지기 때문','녹으면 이온이 자유롭게 움직일 수 있기 때문','녹으면 소금 분자가 되기 때문'],a:1,w:'고체에도 이온은 있지만 제자리에 묶여 있습니다. 녹으면 이온이 움직여 전하를 운반합니다.'},
+{q:'소금 결정을 비틀면 쉽게 쪼개지는 까닭은?',o:['이온이 전자를 잃기 때문','층이 밀리면서 같은 전하를 띤 이온끼리 마주 보아 밀어내기 때문','분자 사이의 힘이 약하기 때문'],a:1,w:'층이 한 칸 어긋나면 끌어당기던 힘이 밀어내는 힘으로 바뀝니다.'},
+{q:'물질 X는 녹는점이 801 °C이고, 고체에서는 전류가 흐르지 않지만 액체에서는 흐른다. 물질 Y는 녹는점이 0 °C이다. 옳은 것만을 모두 고른 것은?',b:['ㄱ. X는 이온 결합 물질이다.','ㄴ. Y가 녹을 때 분자 안의 공유 결합이 끊어진다.','ㄷ. X의 수용액에서는 전류가 흐른다.'],o:['ㄱ','ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄷ'],a:2,w:'X는 염화 나트륨, Y는 물입니다. 물이 녹을 때는 분자 사이의 힘만 약해지고 분자 안의 결합은 그대로이므로 ㄴ은 틀렸습니다.'}];
+$('quiz').innerHTML=Q.map((x,i)=>`<div style="display:grid;gap:12px"><h3>${x.q}</h3>${x.b?`<p>${x.b.join('<br>')}</p>`:''}<div class="row" id="q${i}"></div><p class="msg" id="r${i}" role="status" hidden></p></div>`).join('');
+Q.forEach((x,i)=>chips($('q'+i),x.o,j=>{press($('q'+i),n=>n===j);const y=j===x.a;$('r'+i).hidden=false;msg('r'+i,y?`<b>맞았어요.</b> ${x.w}`:'<b>다시 생각해 보세요.</b> 위 활동으로 돌아가 확인해 보세요.',y)}));
+}
+</script>
+</body>
+</html>
