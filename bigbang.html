@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>빅뱅 체험실</title>
+<meta name="claude:search" content="빅뱅 이후 입자가 만들어지는 과정을 직접 조작하는 한국어 과학 체험 페이지. 우주를 식히며 쿼크, 양성자, 헬륨 원자핵, 원자를 차례로 보고, 입자를 결합해 수소와 헬륨의 질량비 3 대 1을 확인한다. 아래로 갈수록 노란색에서 밤색으로 식어 가는 화면의 우주 초기 시뮬레이션.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 화면도 우주처럼 노랑 → 주황 → 빨강 → 밤으로 식는다 */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1c0d1f;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.1}h2{font-size:clamp(26px,5vw,36px);line-height:1.2}h3{font-size:19px}
+section{--b:#ffcf3a;--i:#2b0f12;background:var(--b);color:var(--i);padding:clamp(28px,4.5vw,56px) 0}
+.in{max-width:1000px;margin:auto;padding:0 max(5vw,16px);display:grid;gap:18px}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:46px;padding:9px 16px;border:2px solid var(--i);border-radius:10px;background:none;color:var(--i);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--i);color:var(--b)}
+:focus-visible{outline:3px solid #1673c9;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{border:2px solid var(--i);border-radius:12px;padding:14px 16px}.msg.ok{background:var(--i);color:var(--b)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--i);cursor:pointer}
+label{display:grid;font-weight:500}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#sky{display:block;width:100%;height:clamp(300px,46vw,440px);border-radius:16px}
+#st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#st button{padding:8px 4px;font-size:15px}
+#cnt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#cnt b{display:block;font-size:26px;line-height:1.2}#cnt span{font-size:14px}
+</style>
+<section><div class="in">
+<div><h1>빅뱅 체험실</h1><p style="margin-top:8px">우주를 직접 식혀 보세요. 온도가 내려가면 흩어져 있던 입자들이 차례로 결합합니다.</p></div>
+<canvas id="sky" role="img" aria-label="우주가 식으며 입자가 결합하는 모습"></canvas>
+<label><span>시간 흘리기 (오른쪽으로 갈수록 우주가 식음)</span><input type="range" id="time" min="0" max="300" value="0"></label>
+<div id="st"></div>
+<div id="cnt"></div>
+<p id="m1" class="msg" role="status"></p>
+</div></section>
+<style>
+#slots{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.q{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:700;border:3px dashed #2b0f12}
+.q.u{background:#6a2bb0;color:#fff;border-style:solid}.q.d{background:#1f7a8c;color:#fff;border-style:solid}
+#sum{font-size:26px;font-weight:700}
+</style>
+<section style="--b:#ff9340"><div class="in">
+<h2>쿼크로 양성자와 중성자 만들기</h2>
+<p>쿼크 3개가 모이면 양성자나 중성자가 됩니다. 쿼크의 전하를 더해 보며 두 입자를 모두 만들어 보세요.</p>
+<div id="slots"></div>
+<div class="row"><button id="up">위 쿼크 u 넣기 (+2/3)</button><button id="dn">아래 쿼크 d 넣기 (−1/3)</button><button id="clr">비우기</button></div>
+<p id="m2" class="msg" role="status"></p>
+</div></section>
+<style>
+#bd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;max-width:620px}
+#bd button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:3px solid transparent;font-weight:700;color:#7d1726;background:#fff}
+#bd button.p{background:#ff7a5c;color:#3a0710}
+#bd button[aria-pressed=true]{border-color:#ffdf6e;box-shadow:0 0 0 3px #ffdf6e}
+.balls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.b{width:30px;height:30px;border-radius:50%;background:#ff7a5c}.b.n{background:#fff}
+.he{display:grid;grid-template-columns:30px 30px;padding:4px;border-radius:50%;background:#4d0a17}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.bar{display:flex;height:64px;border-radius:10px;overflow:hidden}.bar i{flex:1;border-right:2px solid #7d1726;background:#ff7a5c}.bar i.h{background:#ffdf6e}
+.leg{display:flex;justify-content:space-between;gap:12px;font-weight:500;margin-top:6px}
+.big{font-size:clamp(28px,6vw,42px);font-weight:700;line-height:1.25}
+</style>
+<section style="--b:#7d1726;--i:#fff0dc"><div class="in">
+<h2>헬륨 원자핵을 만들고 질량비 구하기</h2>
+<p>빅뱅 후 약 3분, 양성자와 중성자의 개수비는 약 7 : 1이었습니다. 여기 양성자 14개와 중성자 2개가 있습니다.</p>
+<h3>먼저 예측하기: 헬륨을 만들고 나면 수소와 헬륨의 질량비는?</h3>
+<div id="pre" class="row"></div>
+<div id="make" style="display:grid;gap:16px"><p><b>헬륨 원자핵은 양성자 2개와 중성자 2개</b>로 이루어집니다. 입자 4개를 눌러 고른 뒤 결합하세요.</p><div id="bd"></div><div><button id="join" class="main">결합하기</button></div></div>
+<div id="done" style="display:grid;gap:18px" hidden>
+<div class="two"><div><h3 style="margin-bottom:10px">수소 원자핵 12개</h3><div class="balls" id="hb"></div></div><div><h3 style="margin-bottom:10px">헬륨 원자핵 1개</h3><div class="balls"><div class="he"><span class="b"></span><span class="b n"></span><span class="b n"></span><span class="b"></span></div></div></div></div>
+<div id="how" class="row"></div>
+<div id="cmpv"></div>
+<div><button id="re">처음부터 다시</button></div>
+</div>
+<p id="m3" class="msg" role="status"></p>
+<h2 style="margin-top:22px">중성자가 더 많았다면?</h2>
+<p>입자 16개 중 중성자의 수를 바꿔 보세요. 중성자는 모두 헬륨 원자핵에 들어가고, 짝이 없는 양성자는 수소 원자핵으로 남습니다.</p>
+<label><span id="nl"></span><input type="range" id="neu" min="0" max="8" step="2" value="8"></label>
+<div><div class="bar" id="nb"></div><div class="leg"><span id="nh"></span><span id="ne"></span></div></div>
+<p class="big" id="nr"></p>
+<p id="m4" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#1c0d1f;--i:#fff0dc"><div class="in">
+<h2>확인 문제</h2>
+<div id="quiz" style="display:grid;gap:32px"></div>
+<p style="border-top:1px solid #6b4a68;padding-top:18px">이 활동은 단순하게 나타낸 모형입니다. 입자의 크기와 간격은 실제 비율이 아니고, 양성자와 중성자의 질량은 거의 같아 1로 놓았습니다. 양성자와 중성자가 처음 생겼을 때는 수가 비슷했지만, 우주가 식으면서 중성자가 줄어 헬륨이 만들어질 무렵 약 7 : 1이 되었습니다. 그림은 처음부터 7 : 1로 나타냈습니다.</p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i);
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+
+/* 1. 우주 식히기: 쿼크 48개 = 핵자 16개 = 수소 12 + 헬륨 1, 전자 14개 */
+const S=[['빅뱅 직후','쿼크와 전자','온도가 너무 높아 쿼크와 전자가 결합하지 못하고 따로 움직입니다.',[['쿼크',48],['전자',14],['원자핵',0],['원자',0]]],
+['1초 이전','양성자·중성자','쿼크가 3개씩 결합해 양성자 14개와 중성자 2개가 되었습니다. 양성자는 그대로 수소 원자핵입니다.',[['양성자',14],['중성자',2],['전자',14],['원자',0]]],
+['약 3분','헬륨 원자핵','온도가 약 10억 K로 내려가 양성자 2개와 중성자 2개가 헬륨 원자핵으로 결합했습니다. 전자는 아직 자유로워서 빛이 전자에 부딪히며 이리저리 꺾입니다.',[['수소 원자핵',12],['헬륨 원자핵',1],['전자',14],['원자',0]]],
+['약 38만 년','원자','온도가 약 3000 K로 내려가 원자핵이 전자를 붙잡아 중성 원자가 되었습니다. 빛을 가로막던 자유 전자가 사라져 빛이 곧게 나아갑니다. 이 빛이 지금 관측되는 우주 배경 복사입니다.',[['수소 원자',12],['헬륨 원자',1],['자유 전자',0],['원자',13]]]];
+let s=0,goal=null,seen={0:1},rs=7;
+const rnd=()=>(rs=rs*16807%2147483647)/2147483647;
+const HE=[5,6,9,10],N=[6,9];
+const nuc=Array.from({length:16},(_,i)=>({x:(i%4+.5)/4+(HE.includes(i)?0:(rnd()-.5)*.05),y:(Math.floor(i/4)+.5)/4+(HE.includes(i)?0:(rnd()-.5)*.04),he:HE.indexOf(i),n:N.includes(i),f:rnd()*6.3}));
+const qk=nuc.flatMap((p,i)=>[0,1,2].map(k=>({x:.04+rnd()*.92,y:.05+rnd()*.9,i,k,u:p.n?k<1:k<2,f:rnd()*6.3})));
+const hs=nuc.map((p,i)=>i).filter(i=>!HE.includes(i));
+const el=Array.from({length:14},(_,i)=>({x:.05+rnd()*.9,y:.06+rnd()*.88,h:i<12?hs[i]:-1,k:i,f:rnd()*6.3}));
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ez=v=>v*v*(3-2*v),mx=(a,b,t)=>a+(b-a)*t;
+const BG=[[255,247,214],[255,176,62],[214,62,38],[34,14,38]];
+const cv=$('sky'),g=cv.getContext('2d');let W=0,H=0;
+const fit=()=>{const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);draw(performance.now())};
+const dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+function draw(t){
+ if(!W)return;t=calm.matches?0:t/1000;
+ const a=ez(cl(s)),b=ez(cl(s-1)),c=ez(cl(s-2)),k=Math.min(2,Math.floor(s)),m=BG[k].map((v,i)=>Math.round(mx(v,BG[k+1][i],s-k)));
+ g.fillStyle=`rgb(${m})`;g.fillRect(0,0,W,H);
+ const z=cl(Math.min(W/760,H/360),.72,1.25),wob=(f,A)=>[Math.sin(t*2.1+f)*A+Math.sin(t*3.7+f*2)*A*.5,Math.cos(t*1.8+f*1.7)*A];
+ const A=mx(16,3,cl(s/3))*z,pos=nuc.map((p,i)=>{const[dx,dy]=wob(p.f,A*(p.he<0?1:1-b));const o=[[-1,-.9],[1,-.9],[-1,.9],[1,.9]][p.he]||[0,0];
+  return p.he<0?[p.x*W+dx,p.y*H+dy]:[mx(p.x*W,W/2+o[0]*7*z,b)+dx,mx(p.y*H,H/2+o[1]*7*z,b)+dy]});
+ const ink=s>1.4?'#fff':'#2b0f12';
+ const es=el.map(e=>{const[dx,dy]=wob(e.f,A*1.6),fx=e.x*W+dx,fy=e.y*H+dy,hc=e.h<0,p=hc?[W/2,H/2]:pos[e.h],R=(hc?38:26)*z,w=t*(1.6+e.k%3*.3)+(hc?(e.k-12)*Math.PI:e.f);return[mx(fx,p[0]+Math.cos(w)*R,c),mx(fy,p[1]+Math.sin(w)*R*(hc?1:.95),c)]});
+ // 빛
+ g.lineWidth=2.5;g.lineJoin='round';
+ const way=[[0,H*.5],...[0,5,3,9,7,11].map(i=>es[i])];
+ if(c<1){g.globalAlpha=(1-c)*.85;g.strokeStyle=s>1?'#ffe98a':'#e08a00';g.beginPath();way.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();
+  const u=(t*1.6)%(way.length-1),i=Math.floor(u),q=u-i;dot(mx(way[i][0],way[i+1][0],q),mx(way[i][1],way[i+1][1],q),6*z,g.strokeStyle)}
+ if(c>0){g.globalAlpha=c;g.strokeStyle='#ffe98a';[.25,.75].forEach((y,i)=>{g.beginPath();g.moveTo(0,H*y);g.lineTo(W,H*y);g.globalAlpha=c*.5;g.stroke();g.globalAlpha=c;dot(((t*.35+i*.3+.1)%1)*W,H*y,6*z,'#ffe98a')})}
+ g.globalAlpha=1;
+ if(c>0){g.strokeStyle='rgba(255,240,220,'+c*.6+')';g.lineWidth=1.5;hs.forEach(i=>{g.beginPath();g.arc(...pos[i],26*z,0,7);g.stroke()});g.beginPath();g.arc(W/2,H/2,38*z,0,7);g.stroke()}
+ if(b>.6){g.globalAlpha=(b-.6)/.4*.35;dot(W/2,H/2,23*z,'#ffe98a');g.globalAlpha=1}
+ if(a<1)qk.forEach(q=>{const[dx,dy]=wob(q.f,A*(1-a)),w=q.k*2.1;dot(mx(q.x*W,pos[q.i][0]+Math.cos(w)*6*z,a)+dx,mx(q.y*H,pos[q.i][1]+Math.sin(w)*6*z,a)+dy,5.5*z,q.u?'#6a2bb0':'#1f7a8c')});
+ g.globalAlpha=cl((a-.75)*4);if(a>.75)nuc.forEach((p,i)=>{dot(...pos[i],11.5*z,s>1.6?'#fff0dc':'#7d1726');dot(...pos[i],10*z,p.n?'#fff':'#ff6a4d')});g.globalAlpha=1;
+ es.forEach(p=>{dot(p[0],p[1],6*z,'#1673c9');g.fillStyle='#fff';g.fillRect(p[0]-3*z,p[1]-.8,6*z,1.6)});
+ // 이름표
+ const lab=(tx,x,y)=>{g.font='700 15px "IBM Plex Sans KR","Noto Sans KR",sans-serif';g.textAlign='center';const w=g.measureText(tx).width/2+4;x=cl(x,w,W-w);y=cl(y,18,H-6);g.lineWidth=5;g.strokeStyle=`rgb(${m})`;g.strokeText(tx,x,y);g.fillStyle=ink;g.fillText(tx,x,y)};
+ const r=Math.round(s);g.globalAlpha=cl(1-Math.abs(s-r)*4);
+ if(r===0){const q=qk[20];lab('쿼크',q.x*W,q.y*H-14);lab('전자',es[6][0],es[6][1]-12)}
+ if(r===1){lab('양성자',pos[5][0],pos[5][1]-17*z);lab('중성자',pos[6][0],pos[6][1]-17*z);lab('전자',es[6][0],es[6][1]-12)}
+ if(r===2){lab('헬륨 원자핵',W/2,H/2+42*z);lab('수소 원자핵',pos[1][0],pos[1][1]-17*z)}
+ if(r===3){lab('헬륨 원자',W/2,H/2+58*z);lab('수소 원자',pos[1][0],pos[1][1]+44*z)}
+ g.globalAlpha=1;
+}
+let shown=-1;
+const info=()=>{const r=Math.round(s);if(Math.abs(s-r)<.12&&!seen[r])seen[r]=1,shown=-1;if(shown===r)return;shown=r;press($('st'),i=>i===r);
+ $('cnt').innerHTML=S[r][3].map(([n,v])=>`<div><b>${v}</b><span>${n}</span></div>`).join('');
+ const all=Object.keys(seen).length===4;$('m1').className='msg'+(all?' ok':'');$('m1').innerHTML=`<b>${S[r][0]}: ${S[r][1]}</b><br>${S[r][2]}`+(r===0&&!all?'<br><b>미션</b> 38만 년까지 시간을 흘려, 입자가 어떻게 바뀌는지 확인하세요.':'')};
+chips($('st'),S.map(x=>x[0]),i=>{if(calm.matches){s=i;$('time').value=s*100;info();draw(0)}else goal=i});
+$('time').oninput=e=>{goal=null;s=e.target.value/100;info();if(calm.matches)draw(0)};
+let last=0,vis=true;const loop=t=>{const d=Math.min(.05,(t-last)/1000);last=t;if(goal!=null){const k=goal-s;s=Math.abs(k)<d*.8?goal:s+Math.sign(k)*d*.8;if(s===goal)goal=null;$('time').value=s*100;info()}if(vis&&!calm.matches)draw(t);requestAnimationFrame(loop)};
+const io=new IntersectionObserver(e=>vis=e[0].isIntersecting);io.observe(cv);
+const ro=new ResizeObserver(fit);ro.observe(cv);info();requestAnimationFrame(loop);
+
+/* 2. 쿼크 */
+let qs=[],made={};
+const two=()=>{const u=qs.filter(x=>x==='u').length,full=qs.length===3,c=2*u-(qs.length-u),tx=c===0?'0':(c<0?'−':'+')+(c%3?Math.abs(c)+'/3':Math.abs(c)/3);
+ $('slots').innerHTML=[0,1,2].map(i=>`<div class="q ${qs[i]||''}">${qs[i]||''}</div>`).join('')+`<div id="sum">전하의 합 ${tx}</div>`;
+ $('up').disabled=$('dn').disabled=false;
+ let h='<b>미션</b> 전하가 +1인 양성자와 전하가 0인 중성자를 만들어 보세요.';
+ if(full){if(u===2)made.p=1;if(u===1)made.n=1;h=u===2?'<b>양성자 완성!</b> 위 쿼크 2개와 아래 쿼크 1개로 전하가 +1입니다.':u===1?'<b>중성자 완성!</b> 위 쿼크 1개와 아래 쿼크 2개로 전하가 0입니다.':'양성자도 중성자도 아닙니다. 두 종류의 쿼크를 섞어 보세요.';if(made.p&&made.n)h+=' 두 입자를 모두 만들었어요.';else if(u===1||u===2)h+=` 이제 ${made.p?'중성자':'양성자'}도 만들어 보세요.`}
+ $('m2').className='msg'+(made.p&&made.n?' ok':'');$('m2').innerHTML=h};
+const add=x=>{if(qs.length===3)qs=[];qs.push(x);two()};
+$('up').onclick=()=>add('u');$('dn').onclick=()=>add('d');$('clr').onclick=()=>{qs=[];two()};two();
+
+/* 3. 질량비 */
+let sel=[],guess=null,view=0,ok=false;
+const isN=i=>i===7||i===15;
+$('bd').innerHTML=Array.from({length:16},(_,i)=>`<button class="${isN(i)?'n':'p'}" data-i="${i}" aria-pressed="false" aria-label="${isN(i)?'중성자':'양성자'}">${isN(i)?'n':'p'}</button>`).join('');
+$('hb').innerHTML='<span class="b"></span>'.repeat(12);
+const bar=h=>Array.from({length:16},(_,i)=>`<i class="${i<h?'':'h'}"></i>`).join('');
+const say=(h,o)=>{$('m3').innerHTML=h;$('m3').className='msg'+(o?' ok':'')};
+const start=()=>{ok=false;sel=[];$('make').hidden=false;$('done').hidden=true;press($('bd'),()=>false);say('<b>미션</b> 양성자(p) 2개와 중성자(n) 2개를 골라 결합하세요.')};
+const comp=()=>{press($('how'),i=>i===view);
+ $('cmpv').innerHTML=view?`<div class="bar">${bar(12)}</div><div class="leg"><span>수소: 12개 × 질량 1 = 12</span><span>헬륨: 1개 × 질량 4 = 4</span></div><p class="big" style="margin-top:10px">질량비 12 : 4 = 3 : 1</p>`:'<p class="big">개수비 12 : 1</p><p>헬륨 원자핵 1개는 양성자 2개와 중성자 2개로 되어 있어 수소 원자핵보다 4배 무겁습니다. 개수만 세면 이 차이가 드러나지 않습니다.</p>';
+ view?say(`<b>${guess==null?'질량비를 구했어요.':guess===2?'예측이 맞았어요.':'예측과 결과가 달랐네요.'}</b> 막대 한 칸이 입자 1개의 질량입니다. 전체 16칸 중 수소가 12칸(75 %), 헬륨이 4칸(25 %)입니다. 우주 곳곳의 별빛을 스펙트럼으로 분석해도 수소와 헬륨의 질량비가 약 3 : 1로 나와, 빅뱅 우주론의 증거가 됩니다.`,1):say('<b>헬륨 원자핵 완성!</b> 중성자를 모두 썼기 때문에 남은 양성자 12개는 수소 원자핵으로 남습니다. 이제 질량으로 비교해 보세요.')};
+chips($('pre'),['12 : 1','7 : 1','3 : 1'],i=>{guess=i;press($('pre'),j=>j===i);if(ok)comp()});
+chips($('how'),['개수로 비교','질량으로 비교'],i=>{view=i;comp()});
+$('bd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(sel.includes(i))sel=sel.filter(x=>x!==i);else if(sel.length<4)sel.push(i);press($('bd'),j=>sel.includes(j));const n=sel.filter(isN).length;say(`양성자 ${sel.length-n}개, 중성자 ${n}개를 골랐습니다.`)};
+$('join').onclick=()=>{const n=sel.filter(isN).length,p=sel.length-n;if(n===2&&p===2){ok=true;view=0;$('make').hidden=true;$('done').hidden=false;comp()}else say(`<b>헬륨 원자핵이 되지 않습니다.</b> 지금은 양성자 ${p}개, 중성자 ${n}개입니다. 양성자 2개와 중성자 2개가 필요합니다. 고른 입자를 다시 누르면 빠집니다.`)};
+$('re').onclick=start;start();
+const R={0:['전부 수소','중성자가 없으면 헬륨 원자핵을 만들 수 없습니다.'],2:['12 : 4 = 3 : 1','실제 우주와 같습니다. 양성자와 중성자가 14 : 2, 즉 7 : 1일 때 질량비가 3 : 1이 됩니다.'],4:['8 : 8 = 1 : 1','수소와 헬륨의 질량이 같은 우주가 됩니다.'],6:['4 : 12 = 1 : 3','헬륨이 수소보다 3배 무거운 우주가 됩니다.'],8:['전부 헬륨','양성자와 중성자가 모두 헬륨이 되어 수소가 남지 않습니다. 물도, 태양 같은 별의 연료도 없는 우주입니다.']};
+const four=()=>{const n=+$('neu').value,h=16-2*n;$('nl').textContent=`중성자 ${n}개, 양성자 ${16-n}개`;$('nb').innerHTML=bar(h);$('nh').textContent=`수소 질량 ${h}`;$('ne').textContent=`헬륨 질량 ${2*n}`;$('nr').textContent=R[n][0];$('m4').className='msg'+(n===2?' ok':'');$('m4').innerHTML=(n===2?'<b>찾았어요!</b> ':'')+R[n][1]+(n===2?'':'<br><b>미션</b> 위에서 구한 질량비와 같아지는 중성자 수를 찾아보세요.')};
+$('neu').oninput=four;four();
+
+/* 4. 문제 */
+const Q=[
+{q:'빅뱅 후 약 3분 무렵에 일어난 일은?',o:['쿼크가 결합해 양성자가 만들어졌다','양성자와 중성자가 결합해 헬륨 원자핵이 만들어졌다','원자핵과 전자가 결합해 원자가 만들어졌다'],a:1,w:'양성자는 그보다 먼저, 원자는 약 38만 년 무렵에 만들어졌습니다.'},
+{q:'약 38만 년 무렵부터 빛이 곧게 나아갈 수 있게 된 까닭은?',o:['전자가 원자핵과 결합했기 때문','우주의 온도가 높아졌기 때문','헬륨 원자핵이 사라졌기 때문'],a:0,w:'빛을 가로막던 자유 전자가 원자핵에 붙잡혀 중성 원자가 되었기 때문입니다.'},
+{q:'헬륨 원자핵이 만들어지기 직전 양성자와 중성자의 개수비는 약 7 : 1이었다. 옳은 것만을 모두 고른 것은?',b:['ㄱ. 중성자는 대부분 헬륨 원자핵을 이루는 데 쓰였다.','ㄴ. 생성된 수소와 헬륨의 질량비는 약 3 : 1이다.','ㄷ. 생성된 수소 원자핵과 헬륨 원자핵의 개수비는 약 3 : 1이다.'],o:['ㄱ','ㄱ, ㄴ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],a:1,w:'3 : 1은 질량비입니다. 개수비는 약 12 : 1이므로 ㄷ은 틀렸습니다.'}];
+$('quiz').innerHTML=Q.map((q,i)=>`<div style="display:grid;gap:12px"><h3>${q.q}</h3>${q.b?`<p>${q.b.join('<br>')}</p>`:''}<div class="row" id="q${i}"></div><p class="msg" id="r${i}" role="status" hidden></p></div>`).join('');
+Q.forEach((q,i)=>chips($('q'+i),q.o,j=>{press($('q'+i),n=>n===j);const r=$('r'+i),y=j===q.a;r.hidden=false;r.className='msg'+(y?' ok':'');r.innerHTML=y?`<b>맞았어요.</b> ${q.w}`:'<b>다시 생각해 보세요.</b> 위 활동으로 돌아가 확인해 보세요.'}));
+}
+</script>
+</body>
+</html>
