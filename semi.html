@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>반도체 체험실</title>
+<meta name="claude:search" content="반도체의 원리를 입자로 체험하는 한국어 과학 페이지. 도체, 반도체, 부도체를 비교하고, 규소 결정에 인이나 붕소를 넣어 n형과 p형 반도체를 만들고, pn 접합에 전압을 걸어 1과 0 신호로 글자를 만든다. 초록 기판, 구리색, 하늘색 화면의 도핑과 다이오드 시뮬레이션.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#10231c;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.1}h2{font-size:clamp(26px,5vw,36px);line-height:1.2}h3{font-size:19px}
+section{--b:#0e4a36;--i:#fff;background:var(--b);color:var(--i);padding:clamp(28px,4.5vw,56px) 0}
+.in{max-width:1000px;margin:auto;padding:0 max(5vw,16px);display:grid;gap:18px}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:46px;padding:9px 16px;border:2px solid var(--i);border-radius:10px;background:none;color:var(--i);cursor:pointer}
+button[aria-pressed=true]{background:var(--i);color:var(--b)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ff7a00;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{border:2px solid var(--i);border-radius:12px;padding:14px 16px}.msg.ok{background:var(--i);color:var(--b)}
+canvas{display:block;width:100%;border-radius:16px;background:#fff}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--i);cursor:pointer}
+label{display:grid;font-weight:500}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}.out b{display:block;font-size:clamp(19px,4.8vw,26px);line-height:1.3}.out span{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section><div class="in">
+<div><h1>반도체 체험실</h1><p style="margin-top:8px">휴대폰 속 칩은 모래의 주성분인 규소(Si)로 만듭니다. 전류를 마음대로 켜고 끄는 비밀을 찾아보세요.</p></div>
+<h2>1. 도체와 부도체의 중간</h2>
+<div id="mt" class="row"></div>
+<canvas id="c1" style="height:270px" role="img" aria-label="물질 속 자유 전자와 전구"></canvas>
+<label><span id="tl"></span><input type="range" id="tp" min="25" max="325" step="5" value="25"></label>
+<p id="m1" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#ffd9ae;--i:#2b1a10"><div class="in">
+<h2>2. 불순물을 넣어 n형, p형 만들기</h2>
+<p>규소는 원자가 전자가 4개라 이웃한 원자 4개와 전자를 하나씩 공유합니다. 남는 전자가 없어 전류가 잘 흐르지 않습니다. 규소 원자를 눌러 다른 원자로 바꿔 보세요.</p>
+<h3>먼저 예측하기: 원자가 전자가 5개인 인(P)을 넣으면?</h3>
+<div id="pre" class="row"></div>
+<div id="ty" class="row"></div>
+<canvas id="c2" role="img" aria-label="규소 결정에 불순물을 넣은 모습"></canvas>
+<div class="row"><button id="ad">불순물 하나 넣기</button><button id="cl">순수한 규소로</button></div>
+<h3>전압 걸기</h3>
+<div id="vo" class="row"></div>
+<div id="o2" class="out"></div>
+<p id="m2" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#a3441a"><div class="in">
+<h2>3. 붙이면 한쪽으로만 흐른다</h2>
+<p>p형과 n형을 붙인 것이 <b>pn 접합 다이오드</b>입니다. 전압의 방향과 크기를 바꿔 전류가 흐르는 때를 찾아보세요.</p>
+<canvas id="c3" style="height:330px" role="img" aria-label="pn 접합에 전압을 건 회로"></canvas>
+<label><span id="vl"></span><input type="range" id="vv" min="-30" max="30" value="0"></label>
+<div id="o3" class="out"></div>
+<p id="m3" class="msg" role="status"></p>
+</div></section>
+<style>
+#bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#bits button{padding:6px 0;font-size:26px;font-weight:700;line-height:1.2;min-height:76px}#bits small{display:block;font-size:13px;font-weight:400}
+#bits button[aria-pressed=true]{background:#ffb800;color:#13294b;border-color:#13294b}
+#scr{display:grid;place-items:center;height:170px;border-radius:16px;background:#13294b;color:#ffd257;font-size:96px;font-weight:700;line-height:1}
+</style>
+<section style="--b:#c4e3ff;--i:#13294b"><div class="in">
+<h2>4. 1과 0으로 글자 만들기</h2>
+<p>전류가 흐르면 1, 흐르지 않으면 0입니다. 칸을 눌러 전류를 켜고 끄면 숫자가 되고, 컴퓨터는 그 숫자를 글자로 바꿉니다.</p>
+<div id="go" class="row"></div>
+<div id="bits"></div>
+<div id="scr" role="img"></div>
+<div id="o4" class="out"></div>
+<p id="m4" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#10231c"><div class="in">
+<h2>확인 문제</h2>
+<div id="quiz" style="display:grid;gap:32px"></div>
+<p style="border-top:1px solid #4c6b5e;padding-top:18px">그림은 원리를 보여 주는 평면 모형입니다. 실제로는 규소 원자 수만~수억 개에 불순물 1개꼴로 아주 적게 넣습니다. 다이오드에 전류가 흐르기 시작하는 전압은 규소에서 약 0.7 V입니다. 실제 컴퓨터 칩은 다이오드보다는 n형과 p형을 조합한 트랜지스터를 스위치로 씁니다.</p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mx=(a,b,t)=>a+(b-a)*t,md=(a,n)=>((a%n)+n)%n;
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+const msg=(id,h,ok)=>{$(id).className='msg'+(ok?' ok':'');$(id).innerHTML=h};
+const out=(id,r)=>$(id).innerHTML=r.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),INK='#1d2422',EL='#1f63d6',HO='#d6334a',SI='#6b7785',PC='#e07b1a',BC='#8a4fc9';
+const V=[],redraw=()=>V.forEach(v=>v.draw(performance.now()/1000,0));
+const view=(id,draw)=>{const c=$(id),g=c.getContext('2d'),v={on:true,W:0,H:0,draw:(t,d)=>{if(v.W){g.globalAlpha=1;g.setLineDash([]);g.fillStyle='#fff';g.fillRect(0,0,v.W,v.H);draw(g,v.W,v.H,calm.matches?1:t,d)}}};
+ v.ro=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);v.W=c.clientWidth;v.H=c.clientHeight;c.width=v.W*d;c.height=v.H*d;g.setTransform(d,0,0,d,0,0);v.draw(performance.now()/1000,0)});v.ro.observe(c);v.io=new IntersectionObserver(e=>v.on=e[0].isIntersecting);v.io.observe(c);V.push(v);return v};
+const dot=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,Math.max(0,r),0,7);g.fill()};
+const txt=(g,s,x,y,z=15,c=INK,a='center')=>{g.font=`700 ${z}px "IBM Plex Sans KR","Noto Sans KR",sans-serif`;g.textAlign=a;g.fillStyle=c;g.fillText(s,x,y)};
+const line=(g,p,c=INK,w=3)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()};
+const elec=(g,x,y,r)=>{dot(g,x,y,r,EL);g.fillStyle='#fff';g.fillRect(x-r*.5,y-r*.13,r,r*.26)};
+const hole=(g,x,y,r)=>{dot(g,x,y,r,'#fff');g.strokeStyle=HO;g.lineWidth=2.5;g.beginPath();g.arc(x,y,r-1,0,7);g.stroke();g.fillStyle=HO;g.fillRect(x-r*.45,y-r*.13,r*.9,r*.26);g.fillRect(x-r*.13,y-r*.45,r*.26,r*.9)};
+const bulb=(g,x,y,b)=>{if(b>.02){const q=g.createRadialGradient(x,y,4,x,y,62);q.addColorStop(0,`rgba(255,190,30,${b})`);q.addColorStop(1,'rgba(255,200,40,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,62,0,7);g.fill()}dot(g,x,y,21,INK);dot(g,x,y,18.5,`rgb(${mx(226,255,b)},${mx(228,205,b)},${mx(232,50,b)})`);line(g,[[x-9,y+4],[x-4,y-6],[x,y+4],[x+4,y-6],[x+9,y+4]],INK,2)};
+const Z=Array.from({length:40},(_,i)=>({x:Math.abs(Math.sin(i*12.9898+1)*43758.5)%1,y:Math.abs(Math.sin(i*78.233+2)*24634.6)%1,f:i*2.4,w:.7+(i*7%10)/14}));
+
+/* 1. 물질 비교 */
+let mt=1,T=25;const seen={};
+const M=[['구리 (도체)','Cu','#c9713b'],['규소 (반도체)','Si',SI],['유리 (부도체)','','#7fb6c4']];
+const nfree=()=>mt===0?26:mt===2?0:Math.round(1+Math.pow((T-25)/300,1.4)*14);
+view('c1',(g,W,H,t)=>{const x0=W*.12,x1=W*.88,y0=118,y1=H-18,n=nfree(),b=mt===0?1:mt===2?0:cl((n-1)/16+.03);line(g,[[x0,(y0+y1)/2],[W*.05,(y0+y1)/2],[W*.05,46],[W*.95,46],[W*.95,(y0+y1)/2],[x1,(y0+y1)/2]]);bulb(g,W/2,46,b);
+ g.fillStyle='#fff';g.fillRect(W*.25-13,34,26,24);line(g,[[W*.25-8,30],[W*.25-8,62]],INK,3);line(g,[[W*.25+8,37],[W*.25+8,55]],INK,6);txt(g,'(+)',W*.25-24,28,13);txt(g,'(−)',W*.25+26,28,13);
+ g.fillStyle=['#f8dcc8','#e3e7ec','#dff0f4'][mt];g.fillRect(x0,y0,x1-x0,y1-y0);const c=Math.floor((x1-x0)/46),sh=mt===1?(T-25)/300*2.5:1;for(let r=0;r<3;r++)for(let i=0;i<c;i++){const X=x0+(x1-x0)*(i+.5)/c+Math.sin(t*17+i*3+r)*sh,Y=y0+(y1-y0)*(r+.5)/3+Math.cos(t*15+i+r*5)*sh;dot(g,X,Y,14,M[mt][2]);txt(g,M[mt][1],X,Y+4.5,12,'#fff')}
+ for(let i=0;i<n;i++){const p=Z[i];elec(g,x0+8+md(p.x-t*.09*p.w,1)*(x1-x0-16),y0+9+p.y*(y1-y0-18)+Math.sin(t*2+p.f)*3,7)}});
+const one=()=>{T=+$('tp').value;seen[mt+(T>=300?'h':'')]=1;press($('mt'),i=>i===mt);$('tl').textContent=`온도: ${T} °C`;const all=seen[0]&&seen['1h']&&seen[2];
+ msg('m1',(mt===0?'<b>구리:</b> 자유 전자가 아주 많아 전류가 잘 흐릅니다.':mt===2?'<b>유리:</b> 자유 전자가 거의 없어 전류가 흐르지 않습니다.':T<120?'<b>규소:</b> 자유롭게 움직이는 전자가 아주 적어 전류가 거의 흐르지 않습니다.':'<b>뜨거운 규소:</b> 열을 받아 결합에서 풀려난 전자가 늘어나 전류가 더 잘 흐릅니다. 금속과는 반대입니다.')+(all?'<br><b>비교 완료!</b> 반도체는 조건에 따라 전류가 흐르는 정도를 바꿀 수 있습니다. 온도보다 더 정확하게 조절하는 방법이 불순물 넣기입니다.':'<br><b>미션</b> 세 물질을 비교하고, 규소는 300 °C 넘게 가열해 보세요.'),all);if(calm.matches)redraw()};
+chips($('mt'),M.map(x=>x[0]),i=>{mt=i;one()});$('tp').oninput=one;one();
+
+/* 2. 도핑: 가로 5 × 세로 4 */
+const NC=5,NR=4;let ty=0,D=Array(20).fill(0),vo=0,ph=0,guess=null;const made={};
+const c2=$('c2');const cell=()=>{const W=c2.clientWidth;return Math.min(W/5.9,112)};const size=()=>{c2.style.height=Math.round(cell()*4.2+46)+'px'};size();addEventListener('resize',size);
+const geo=(W)=>{const a=cell();return{a,x:c=>W/2+(c-2)*a,y:r=>a*.62+r*a}};
+view('c2',(g,W,H,t,d)=>{const{a,x,y}=geo(W),r=a*.235,e=Math.max(4.5,a*.085),HL=[],skip={},fly=[];ph+=d*.9*(vo||0);
+ if(ty===1)D.forEach((v,i)=>{if(!v)return;const R=Math.floor(i/NC),h0=i%NC,p=md(h0-ph,NC+1),hi=vo>=0?Math.ceil(p):Math.floor(p),lo=vo>=0?hi-1:hi+1,f=Math.abs(hi-p);const k=(R+'_'+md(hi,NC+1));skip[k]=1;if(vo){const l=R+'_'+md(lo,NC+1);skip[l]=1;if(lo>=0&&lo<=NC)fly.push([mx(lo,hi,cl(f*1.25)),R,f])}HL.push([hi,R])});
+ for(let R=0;R<NR;R++)for(let c=0;c<=NC;c++){const X=x(c)-a/2,Y=y(R),k=skip[R+'_'+c];g.globalAlpha=.25;line(g,[[X-a*.27,Y],[X+a*.27,Y]],SI,2);g.globalAlpha=1;elec(g,X,Y-e*1.15,e);if(!k)elec(g,X,Y+e*1.15,e)}
+ for(let R=0;R<=NR;R++)for(let c=0;c<NC;c++){const X=x(c),Y=y(R)-a/2;if(R===0&&Y<4)continue;g.globalAlpha=.25;line(g,[[X,Y-a*.27],[X,Y+a*.27]],SI,2);g.globalAlpha=1;elec(g,X-e*1.15,Y,e);elec(g,X+e*1.15,Y,e)}
+ D.forEach((v,i)=>{const X=x(i%NC),Y=y(Math.floor(i/NC));dot(g,X,Y,r*(v?1.12:1),v?(ty?BC:PC):SI);txt(g,v?(ty?'B':'P'):'Si',X,Y+r*.33,r*.95,'#fff')});
+ HL.forEach(([h,R])=>{hole(g,x(md(h,NC+1))-a/2,y(R)+e*1.15,e*1.55)});fly.forEach(([p,R,f])=>{const X=x(p)-a/2,Y=y(R)+e*1.15+Math.sin(cl(f*1.25)*Math.PI)*a*.3;dot(g,X,Y,e*1.7,'#ffffffcc');elec(g,X,Y,e*1.25)});
+ if(ty===0){let k=0;D.forEach((v,i)=>{if(!v)return;const c=i%NC,R=Math.floor(i/NC),p=Z[k++],L=NC+.9;const X=x(0)-a*.7+md((c+1.05)+ph*1.1,L)*a,Y=y(R)+a*.34+Math.sin(t*1.6+p.f)*a*.06;dot(g,vo?X:x(c)+a*.36+Math.cos(t*1.3+p.f)*a*.1,Y,e*2.3,'#ffd34dcc');elec(g,vo?X:x(c)+a*.36+Math.cos(t*1.3+p.f)*a*.1,Y,e*1.6)})}
+ if(vo){[[0,vo>0?'(−)극':'(+)극'],[1,vo>0?'(+)극':'(−)극']].forEach(([s,l])=>{g.fillStyle=l[1]==='+'?HO:EL;g.fillRect(s?W-7:0,0,7,H-34);txt(g,l,s?W-10:10,H-12,16,l[1]==='+'?HO:EL,s?'right':'left')});txt(g,ty?'양공은 (−)극 쪽으로':'전자는 (+)극 쪽으로',W/2,H-12,15)}else txt(g,ty?'붕소(B): 원자가 전자 3개':'인(P): 원자가 전자 5개',W/2,H-12,15)});
+const two=()=>{const n=D.filter(Boolean).length;press($('ty'),i=>i===ty);press($('vo'),i=>i===[0,1,-1].indexOf(vo));$('ad').disabled=n>=6;$('cl').disabled=!n;if(n&&vo)made[ty]=1;const all=made[0]&&made[1];
+ out('o2',[[ty?'움직이는 양공':'움직이는 전자',n+'개'],['전류',!vo?'전압 없음':n?'흐름 '+'●'.repeat(n):'거의 흐르지 않음']]);
+ msg('m2',!n?'<b>순수한 규소입니다.</b> 모든 전자가 결합에 묶여 있습니다.<br><b>미션</b> 규소 원자를 눌러 불순물을 넣고 전압을 걸어 보세요. n형과 p형을 모두 만드세요.':
+ (ty?`<b>p형 반도체!</b> 붕소(B)는 원자가 전자가 3개라 결합에 전자 하나가 모자랍니다. 이 빈자리가 <b>양공</b>(빨간 원)입니다.${vo?' 이웃한 전자가 빈자리로 옮겨 앉으면 빈자리는 반대쪽으로 이동합니다. 그래서 양공이 (+)전하처럼 (−)극 쪽으로 움직입니다.':' 전압을 걸어 보세요.'}`:
+ `<b>n형 반도체!</b> 인(P)은 원자가 전자가 5개라 4개가 결합에 쓰이고 <b>1개가 남습니다</b>(노란 테두리).${vo?' 남은 전자가 자유롭게 (+)극 쪽으로 움직여 전류가 흐릅니다.':' 전압을 걸어 보세요.'}`)+(vo?' 불순물을 더 넣으면 전류가 더 잘 흐릅니다.':'')+(vo<0?' 방향을 바꿔도 전류는 흐릅니다. <b>n형이나 p형 하나만으로는 전류를 한쪽으로만 흐르게 할 수 없습니다.</b>':'')+(!ty&&guess!=null?`<br><b>${guess===0?'예측이 맞았어요.':'예측과 결과가 달랐네요.'}</b>`:'')+(all?'':made[ty]?`<br>이제 ${ty?'n형':'p형'}도 만들어 보세요.`:''),all&&vo);if(calm.matches)redraw()};
+chips($('pre'),['전자 1개가 남는다','전자 1개가 모자란다'],i=>{guess=i;press($('pre'),j=>j===i);two()});
+chips($('ty'),['인(P) 넣기: n형','붕소(B) 넣기: p형'],i=>{ty=i;D.fill(0);ph=0;two()});chips($('vo'),['전압 끄기','전압 걸기','반대로 걸기'],i=>{vo=[0,1,-1][i];ph=0;two()});
+c2.style.cursor='pointer';c2.onclick=e=>{const b=c2.getBoundingClientRect(),{a,x,y}=geo(b.width),X=e.clientX-b.left,Y=e.clientY-b.top;for(let i=0;i<20;i++)if(Math.hypot(X-x(i%NC),Y-y(Math.floor(i/NC)))<a*.45){if(D[i])D[i]=0;else if(D.filter(Boolean).length<6)D[i]=1;two();return}};
+$('ad').onclick=()=>{const i=[7,11,3,18,14,5].find(k=>!D[k]);if(i!=null){D[i]=1;two()}};$('cl').onclick=()=>{D.fill(0);two()};two();
+
+/* 3. pn 접합 */
+let v=0,fl=0,dw=.09;const tried={};
+view('c3',(g,W,H,t,d)=>{const x0=W*.12,x1=W*.88,y0=118,y1=H-44,xm=W/2,L=xm-x0,F=v>=.7,I=F?cl((v-.6)/2.4,.25):0,goal=F?0:.09+.075*Math.sqrt(cl(.7-v,0,4))-.05;dw=calm.matches?goal:dw+(goal-dw)*(1-Math.exp(-d*6));fl+=d*(.25+I*.5)*(F?1:0);
+ line(g,[[x0,(y0+y1)/2],[W*.05,(y0+y1)/2],[W*.05,46],[W*.95,46],[W*.95,(y0+y1)/2],[x1,(y0+y1)/2]]);bulb(g,W*.7,46,I?.35+I*.65:0);
+ const bx=W*.3;g.fillStyle='#fff';g.fillRect(bx-14,30,28,32);if(Math.abs(v)>.05){const s=v>0?-1:1;line(g,[[bx+s*8,28],[bx+s*8,64]],INK,3);line(g,[[bx-s*8,37],[bx-s*8,55]],INK,6);txt(g,'(+)',bx+s*25,26,13,HO);txt(g,'(−)',bx-s*25,26,13,EL)}else line(g,[[bx-14,46],[bx+10,32]],INK,3);txt(g,Math.abs(v).toFixed(1)+' V',bx,84,14);
+ g.fillStyle='#f7dfe3';g.fillRect(x0,y0,L,y1-y0);g.fillStyle='#dbe7fb';g.fillRect(xm,y0,L,y1-y0);const D=dw*L*2.2;g.fillStyle='#ececec';g.fillRect(xm-D,y0,D*2,y1-y0);
+ const ion=(X,Y,s,c)=>{g.globalAlpha=.4;g.strokeStyle=c;g.lineWidth=1.5;g.strokeRect(X-8,Y-8,16,16);g.globalAlpha=.75;txt(g,s,X,Y+5,14,c);g.globalAlpha=1};const nx=Math.max(4,Math.round(L/34));for(let r=0;r<4;r++)for(let i=0;i<nx;i++){const Y=y0+(y1-y0)*(r+.5)/4;ion(x0+L*(i+.5)/nx,Y,'−',BC);ion(xm+L*(i+.5)/nx,Y,'+',PC)}
+ for(let i=0;i<13;i++){const p=Z[i],Y=y0+12+((i+.5)/13)*(y1-y0-24),Y2=y0+12+((i*5%13+.5)/13)*(y1-y0-24),lim=L-D-14;let a,b;if(F){a=x0+8+md(p.x+fl,1)*(L-10);b=x1-8-md(Z[i+13].x+fl,1)*(L-10)}else{a=x0+10+cl(p.x*lim/ (L-14)*(L-14)+Math.sin(t*1.4+p.f)*5,0,lim);b=x1-10-cl(Z[i+13].x*lim+Math.cos(t*1.3+p.f)*5,0,lim)}
+  if(F&&xm-a<12)dot(g,xm,Y,10*(1-(xm-a)/12),'#ffd34d');hole(g,a,Y,8);elec(g,b,Y2,7.5)}
+ line(g,[[xm,y0],[xm,y1]],'#7a7a7a',1.5);txt(g,'p형 (양공)',x0+L/2,H-16,16,HO);txt(g,'n형 (전자)',xm+L/2,H-16,16,EL);if(D>12&&W>300)txt(g,F?'':'전자와 양공이 없는 층',xm,y0-9,13)});
+const three=()=>{v=+$('vv').value/10;const F=v>=.7;if(F)tried.f=1;if(v<=-1)tried.r=1;const all=tried.f&&tried.r;$('vl').textContent=Math.abs(v)<.05?'전압: 0 V':`전압: ${Math.abs(v).toFixed(1)} V, p형 쪽이 ${v>0?'(+)극':'(−)극'}`;out('o3',[['전류',F?'흐름':'흐르지 않음'],['신호',F?'1':'0']]);
+ msg('m3',(F?'<b>순방향 전압:</b> p형에 (+)극을 연결하면 양공과 전자가 경계 쪽으로 밀려가 만납니다. 양쪽에서 계속 채워지므로 전류가 흐릅니다.':v>.05?'방향은 맞지만 전압이 아직 작습니다. 조금 더 올려 보세요.':v<-.05?'<b>역방향 전압:</b> p형에 (−)극을 연결하면 양공과 전자가 경계에서 멀어집니다. 가운데에 전자와 양공이 없는 층이 넓어져 전류가 흐르지 않습니다.':'경계에서는 전자와 양공이 만나 사라져, 전하를 나를 입자가 없는 얇은 층이 생깁니다.')+(all?'<br><b>스위치 완성!</b> 전압의 방향만 바꿔 전류를 켜고 끌 수 있습니다. 흐르면 1, 흐르지 않으면 0입니다.':'<br><b>미션</b> 막대를 양쪽 끝으로 옮겨, 전류가 흐를 때와 흐르지 않을 때를 비교하세요.'),all);if(calm.matches)redraw()};
+$('vv').oninput=three;three();
+
+let last=0;const loop=n=>{const t=n/1000,d=Math.min(.05,t-last);last=t;if(!calm.matches)V.forEach(q=>q.on&&q.draw(t,d));requestAnimationFrame(loop)};requestAnimationFrame(loop);
+
+/* 4. 비트 */
+let bit=[0,1,0,0,0,0,0,0],tg=0;const TG=['A','S','I'],hit={};
+const four=()=>{const n=bit.reduce((s,b)=>s*2+b,0),ch=n>32&&n<127?String.fromCharCode(n):'',w=TG[tg].charCodeAt(0);press($('go'),i=>i===tg);
+ $('bits').innerHTML=bit.map((b,i)=>`<button data-i="${i}" aria-pressed="${!!b}" aria-label="${128>>i} 자리, ${b?'전류 흐름':'흐르지 않음'}">${b}<small>${128>>i}</small></button>`).join('');$('scr').textContent=ch||'?';$('scr').setAttribute('aria-label',ch?'화면의 글자 '+ch:'글자가 아닌 숫자');out('o4',[['켜진 자리의 합',(bit.map((b,i)=>b?128>>i:0).filter(Boolean).join(' + ')||'0')+(bit.filter(Boolean).length>1?' = '+n:'')],['화면의 글자',ch||'글자 없음']]);
+ if(n===w)hit[tg]=1;msg('m4',n===w?`<b>글자 ${TG[tg]} 완성!</b> 컴퓨터에서 ${TG[tg]}의 번호는 ${w}입니다. 스위치 8개로 0부터 255까지 256가지를 나타낼 수 있습니다.${Object.keys(hit).length===3?' 세 글자를 모두 만들었어요!':' 다른 글자도 만들어 보세요.'}`:`<b>미션</b> ${TG[tg]}의 번호는 ${w}입니다. 켜진 자리의 합이 ${w}인 상태로 만드세요. 지금은 ${n}입니다.`,n===w)};
+$('bits').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;bit[i]^=1;four();$('bits').children[i].focus({preventScroll:true})};chips($('go'),TG.map(x=>'목표: '+x),i=>{tg=i;four()});four();
+
+/* 문제 */
+const Q=[
+{q:'규소에 원자가 전자가 5개인 인(P)을 조금 넣으면?',o:['전자가 남아 n형 반도체가 된다','양공이 생겨 p형 반도체가 된다','전자가 모두 묶여 부도체가 된다'],a:0,w:'5개 중 4개만 결합에 쓰이고 남은 1개가 자유롭게 움직여 전류를 흐르게 합니다.'},
+{q:'pn 접합 다이오드에 전류가 흐르게 하려면?',o:['p형에 (−)극, n형에 (+)극을 연결한다','p형에 (+)극, n형에 (−)극을 연결한다','전압의 방향과 관계없이 항상 흐른다'],a:1,w:'양공과 전자가 모두 경계 쪽으로 밀려가 만나야 전류가 이어집니다.'},
+{q:'불순물 반도체에 대한 설명으로 옳은 것만을 모두 고른 것은?',b:['ㄱ. 순수한 반도체보다 전기 전도성이 좋다.','ㄴ. p형 반도체는 양공이 있으므로 전체가 (+)전하를 띤다.','ㄷ. 붕소처럼 원자가 전자가 3개인 원소를 넣으면 p형이 된다.'],o:['ㄱ','ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄷ'],a:2,w:'넣은 불순물 원자도 양성자 수와 전자 수가 같으므로 p형과 n형 모두 전체는 전기적으로 중성입니다. ㄴ은 틀렸습니다.'}];
+$('quiz').innerHTML=Q.map((x,i)=>`<div style="display:grid;gap:12px"><h3>${x.q}</h3>${x.b?`<p>${x.b.join('<br>')}</p>`:''}<div class="row" id="q${i}"></div><p class="msg" id="r${i}" role="status" hidden></p></div>`).join('');
+Q.forEach((x,i)=>chips($('q'+i),x.o,k=>{press($('q'+i),n=>n===k);const y=k===x.a;$('r'+i).hidden=false;msg('r'+i,y?`<b>맞았어요.</b> ${x.w}`:'<b>다시 생각해 보세요.</b> 위 활동으로 돌아가 확인해 보세요.',y)}));
+}
+</script>
+</body>
+</html>
