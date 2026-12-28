@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SI 단위 체험실</title>
+<meta name="claude:search" content="국제단위계(SI) 기본 단위 7개를 직접 조작해 보는 한국어 과학 체험 페이지. 원판에서 단위를 고르면 화면 색이 바뀌고, 예측한 뒤 저울, 빛, 전류, 온도 등을 조작해 미션을 푼다. 마지막에는 kg, m, s를 조합해 유도 단위를 만든다. 통합과학 기본량과 유도량 시뮬레이션.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--c:#c2304a;--bg:light-dark(var(--c),color-mix(in oklab,var(--c) 50%,#000));--disk:light-dark(#fff,#15161b);--ink:light-dark(#1b1c22,#f3f3f5);--soft:rgba(255,255,255,.16);--sun:#ffe27a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;transition:background .35s}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,6vw,46px);line-height:1.1}h2{font-size:clamp(26px,5vw,36px);line-height:1.15}h3{font-size:18px}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:44px;padding:9px 16px;border:2px solid #fff;border-radius:10px;background:none;color:#fff;cursor:pointer}
+button[aria-pressed=true],button.main{background:#fff;color:#1b1c22}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.wrap{max-width:1160px;margin:auto;padding:clamp(22px,4vw,48px) max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{display:grid;gap:28px}
+#wheel{display:block;width:min(100%,400px);margin:20px auto 0}
+#wheel a{cursor:pointer;outline:none}#wheel a:focus-visible path{stroke:var(--sun);stroke-width:5}
+#wheel text{fill:#fff;text-anchor:middle;font-family:inherit;pointer-events:none}
+@media(min-width:860px){main{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}aside{position:sticky;top:32px}}
+</style>
+<main class="wrap">
+<aside>
+<h1>SI 단위 체험실</h1>
+<p style="margin-top:8px">원판에서 단위를 골라 직접 움직여 보세요.</p>
+<svg id="wheel" viewBox="0 0 400 400" role="group" aria-label="SI 기본 단위 7개 원판"></svg>
+</aside>
+<style>
+#stage{display:grid;gap:18px;scroll-margin-top:12px}
+#scene{display:block;width:100%;border-radius:16px;background:var(--disk);color:var(--ink);touch-action:pan-y}
+#scene text{fill:var(--ink);font-family:inherit;font-size:16px}
+@media(max-width:600px){#scene text{font-size:24px}}
+#ctl{display:grid;gap:12px}
+label{display:grid;gap:2px;font-weight:500}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#fff;cursor:pointer}
+#out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+#out b{display:block;font-size:clamp(21px,5vw,28px);line-height:1.25}#out span{font-size:14px}
+sup{line-height:0;font-size:.65em}
+.mis{background:var(--soft);border-radius:12px;padding:14px 16px}
+.mis.ok{background:#fff;color:#1b1c22}
+details{border-top:2px solid rgba(255,255,255,.5);padding-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;padding-block:8px}
+details p+p{margin-top:8px}
+</style>
+<section id="stage" aria-live="off">
+<div><h2 id="name"></h2><p id="intro" style="margin-top:6px"></p></div>
+<div><h3 id="q"></h3><div id="opts" class="row" style="margin-top:10px"></div></div>
+<svg id="scene" viewBox="0 0 640 300" role="img"></svg>
+<div id="ctl"></div>
+<div id="out"></div>
+<p id="mis" class="mis" role="status"></p>
+<details id="def"><summary>이 단위의 정의</summary><p id="deft"></p><p id="deff"></p></details>
+<div><button id="next" class="main"></button></div>
+</section>
+</main>
+<style>
+#mix{background:var(--disk);color:var(--ink)}
+#mix button{border-color:currentColor;color:inherit}#mix button[aria-pressed=true]{background:var(--ink);color:var(--disk)}
+#pow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0;max-width:640px}
+#pow div{border-radius:14px;color:#fff;padding:12px 8px;text-align:center}
+#pow b{display:block;font-size:30px;line-height:1.5}#pow .row{justify-content:center;gap:6px}#pow button{width:44px;padding:0;font-size:22px;color:#fff;border-color:#fff}
+#unit{font-size:clamp(34px,8vw,52px);font-weight:700;line-height:1.3}
+</style>
+<section id="mix"><div class="wrap">
+<h2>기본 단위로 유도 단위 만들기</h2>
+<p style="margin:8px 0 18px">속력이나 힘의 단위는 기본 단위를 곱하고 나누어 만듭니다. 지수를 바꿔 단위를 완성해 보세요.</p>
+<div id="tg" class="row"></div>
+<p id="hint" style="margin-top:16px;font-weight:500"></p>
+<div id="pow"></div>
+<p id="unit"></p><p id="res" role="status"></p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i);
+const sup=n=>`<sup>${String(n).replace('-','−')}</sup>`;
+const sci=x=>{if(!x)return '0';const e=Math.floor(Math.log10(x));return (x/10**e).toFixed(2)+' × 10'+sup(e)};
+const U=[
+{k:'kg',n:'킬로그램',w:'질량',c:'#c2304a',i:'질량은 물질의 고유한 양입니다. 가방의 질량을 양팔저울로 재 보세요.',q:'저울을 달로 가져가면 균형은 어떻게 될까요?',o:['깨진다','그대로다'],a:1,m:'분동을 올려 균형을 맞춘 다음, 달로 옮겨 보세요.',d:'달에서는 무게가 약 1/6로 줄지만 양쪽이 똑같이 줄어 균형은 그대로입니다. 질량은 장소가 바뀌어도 변하지 않습니다.',f:`플랑크 상수 h를 6.62607015 × 10${sup(-34)} J·s로 고정해 정합니다. 2019년 전까지는 ‘국제 킬로그램원기’라는 금속 덩어리가 기준이었습니다.`},
+{k:'m',n:'미터',w:'길이',c:'#c8461f',i:'1 m는 빛이 간 거리로 정합니다. 시간을 조금씩 흘려 빛을 움직여 보세요.',q:'빛이 1 m를 가는 데 걸리는 시간은?',o:['약 3초','약 3밀리초','약 3나노초'],a:2,m:'빛을 1 m 눈금에 세워 보세요.',d:'빛은 약 3.3나노초(10억분의 3.3초) 만에 1 m를 갑니다.',f:'진공에서 빛의 속력을 299,792,458 m/s로 고정해, 빛이 1/299,792,458초 동안 간 거리를 1 m로 정합니다.'},
+{k:'s',n:'초',w:'시간',c:'#a05c00',i:'몸으로 느끼는 시간은 정확할까요? 시계 없이 5초를 맞혀 보세요.',q:'오늘날 1초를 정하는 기준은?',o:['지구의 자전','세슘 원자','진자의 흔들림'],a:1,m:'시작을 누르고, 5초가 됐다고 느낄 때 멈추세요.',d:'사람의 감각은 잴 때마다 달라집니다. 그래서 언제 어디서나 똑같이 진동하는 세슘 원자를 기준으로 씁니다.',f:'세슘-133 원자가 내는 특정한 전자기파가 9,192,631,770번 진동하는 데 걸리는 시간이 1초입니다.'},
+{k:'A',n:'암페어',w:'전류',c:'#3b792b',i:'전류는 1초 동안 도선의 단면을 지나는 전하의 양입니다. 전류를 바꾸고 전자를 지켜보세요.',q:'전류가 2배가 되면 1초 동안 지나는 전자의 수는?',o:['그대로','2배','4배'],a:1,m:'전류를 1 A에서 2 A로 올려 보세요.',d:'전자의 수도 2배가 됩니다. 전자는 전류의 방향과 반대로 움직인다는 점도 확인하세요.',f:`전자 1개의 전하량 크기(기본 전하 e)를 1.602176634 × 10${sup(-19)} C으로 고정합니다. 1초에 1 C의 전하가 지나면 1 A입니다.`},
+{k:'K',n:'켈빈',w:'온도',c:'#1565a5',i:'온도가 높을수록 입자가 활발하게 움직입니다. 온도를 바꿔 입자의 빠르기를 비교해 보세요.',q:'입자의 운동이 가장 느려지는 온도는?',o:['0 °C','0 K'],a:1,m:'온도를 가장 낮은 곳까지 내려 보세요.',d:'0 °C에서도 입자는 활발히 움직입니다. 가장 낮은 온도는 0 K(−273.15 °C)이고, 실제로는 가까이 갈 수만 있을 뿐 도달할 수 없습니다.',f:`볼츠만 상수 k를 1.380649 × 10${sup(-23)} J/K로 고정해 정합니다. 눈금 한 칸의 크기는 1 K와 1 °C가 같습니다.`},
+{k:'mol',n:'몰',w:'물질량',c:'#8a3a80',i:'너무 작아서 셀 수 없는 입자는 묶음으로 셉니다. 그 묶음이 1 mol입니다.',q:'탄소 1 mol과 철 1 mol, 입자 수는?',o:['철이 더 많다','서로 같다'],a:1,m:'서로 다른 두 물질을 1 mol씩 담아 질량과 입자 수를 비교하세요.',d:'물질이 달라도 1 mol에 든 입자 수는 같습니다. 입자 하나의 질량이 달라서 전체 질량만 다릅니다.',f:`입자 6.02214076 × 10${sup(23)}개의 묶음이 1 mol입니다. 이 수로 아보가드로 상수를 고정합니다.`},
+{k:'cd',n:'칸델라',w:'광도',c:'#5a4a9c',i:'광도는 광원이 어떤 방향으로 내는 빛의 세기입니다. 촛불 하나만큼의 빛을 좁게 모아 보세요.',q:'같은 양의 빛을 좁은 각도로 모으면 광도는?',o:['작아진다','그대로다','커진다'],a:2,m:'빛을 모아 광도를 10 cd보다 크게 만들어 보세요.',d:'나오는 빛의 총량은 같아도 좁게 모으면 그 방향의 광도가 커집니다. 손전등의 반사경이 하는 일입니다.',f:`진동수 540 × 10${sup(12)} Hz인 초록빛의 시감 효능을 683 lm/W로 고정해 정합니다. 촛불 하나의 광도가 약 1 cd입니다.`}];
+let cur,st,tick=null,done={},pick={};
+try{done=JSON.parse(localStorage.getItem('si-done'))||{}}catch(e){}
+const P=(r,a)=>[200+r*Math.sin(a),200-r*Math.cos(a)];
+function wheel(){
+ $('wheel').innerHTML='<circle cx="200" cy="200" r="199" fill="var(--disk)"/>'+U.map((u,i)=>{
+  const s=Math.PI*2/7,a=i*s-s/2+.018,b=i*s+s/2-.018,R=u===cur?192:172,[x1,y1]=P(R,a),[x2,y2]=P(R,b),[x3,y3]=P(78,b),[x4,y4]=P(78,a),[tx,ty]=P(R-46,i*s);
+  return `<a href="#${u.k}" data-k="${u.k}" aria-label="${u.w} ${u.n}${done[u.k]?' 완료':''}"${u===cur?' aria-current="true"':''}><path d="M${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}L${x3} ${y3}A78 78 0 0 0 ${x4} ${y4}Z" fill="${u.c}"/><text x="${tx}" y="${ty+4}" font-size="32" font-weight="700">${u.k}</text><text x="${tx}" y="${ty+26}" font-size="16">${u.w}${done[u.k]?' ✓':''}</text></a>`}).join('')+
+  `<text x="200" y="208" font-size="50" font-weight="700" style="fill:var(--ink)">SI</text><text x="200" y="236" font-size="17" style="fill:var(--ink)">${Object.keys(done).length} / 7 완료</text>`;
+}
+$('wheel').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();go(a.dataset.k,true)});
+const out=(...r)=>$('out').innerHTML=r.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+const range=(l,min,max,step,v,f)=>{$('ctl').insertAdjacentHTML('beforeend',`<label>${l}<input type="range" id="r" min="${min}" max="${max}" step="${step}" value="${v}"></label>`);$('r').addEventListener('input',e=>f(+e.target.value))};
+const chips=(items,on,f)=>{const d=document.createElement('div');d.className='row';d.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="${on(i)}">${t}</button>`).join('');d.onclick=e=>{const b=e.target.closest('button');if(!b)return;f(+b.dataset.i);[...d.children].forEach((c,i)=>c.setAttribute('aria-pressed',on(i)))};$('ctl').append(d)};
+function status(ok){
+ const u=cur,p=pick[u.k],m=$('mis');m.classList.toggle('ok',!!ok);
+ m.innerHTML=ok?`<b>${p==null?'미션 완료!':p===u.a?'미션 완료! 예측이 맞았어요.':'미션 완료! 예측과 결과가 달랐네요.'}</b> ${u.d}`:`<b>미션</b> ${u.m}`;
+}
+function win(){if(st.ok)return;st.ok=true;done[cur.k]=1;try{localStorage.setItem('si-done',JSON.stringify(done))}catch(e){}wheel();status(true);$('def').open=true}
+const S={
+kg(){
+ const W=[1000,500,200,100],on=[0,0,0,0];let moon=0,bal=0;
+ const draw=()=>{const t=W.reduce((s,w,i)=>s+w*on[i],0),dif=t-1700,A=Math.max(-13,Math.min(13,dif/60))*Math.PI/180;
+  const lx=320-190*Math.cos(A),ly=80-190*Math.sin(A),rx=320+190*Math.cos(A),ry=80+190*Math.sin(A);
+  const pan=(x,y)=>`<path d="M${x} ${y}L${x-62} ${y+110}M${x} ${y}L${x+62} ${y+110}" stroke="currentColor" stroke-width="2" fill="none"/><path d="M${x-72} ${y+110}h144q-12 22-72 22t-72-22z" fill="#9a9ca6"/>`;
+  let X=rx-58;const ws=W.map((w,i)=>{if(!on[i])return'';const z=[40,32,24,18][i],h=[62,50,38,30][i],r=`<rect x="${X}" y="${ry+110-h}" width="${z}" height="${h}" rx="4" fill="#d9a531"/>`;X+=z+2;return r}).join('');
+  $('scene').innerHTML=(moon?'<rect width="640" height="300" fill="#1a1c2b"/><path d="M0 268q160-34 330-12t310-8v52H0z" fill="#8f93a3"/>':'<rect width="640" height="300" fill="var(--disk)"/><path d="M0 266h640v34H0z" fill="#7fae6a"/>')+`<g style="color:${moon?'#fff':'var(--ink)'}"><path d="M314 80h12l8 190h-28z" fill="#6d707c"/><path d="M262 270h116v12H262z" fill="#6d707c"/>${pan(lx,ly)}${pan(rx,ry)}<path d="M${lx} ${ly}L${rx} ${ry}" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><circle cx="320" cy="80" r="11" fill="#c2304a"/></g><path d="M${lx-20} ${ly+56}q20-26 40 0" stroke="#8c2438" stroke-width="6" fill="none"/><rect x="${lx-40}" y="${ly+52}" width="80" height="58" rx="12" fill="#c2304a"/><rect x="${lx-26}" y="${ly+78}" width="52" height="24" rx="6" fill="#a02238"/>${ws}<text x="20" y="34" style="fill:${moon?'#fff':'var(--ink)'};font-size:26px">${moon?'달':'지구'}</text>`;
+  if(!dif)bal=1;
+  out(['올린 분동',t.toLocaleString()+' g'],['균형',dif?(dif<0?'가방이 더 무겁다':'분동이 더 무겁다'):'맞음'],['가방의 질량',bal?'1.7 kg':'?'],[`가방의 무게(${moon?'달':'지구'})`,bal?(moon?'약 2.7 N':'약 16.7 N'):'?']);
+  if(!dif&&moon)win()};
+ chips(['1 kg','500 g','200 g','100 g'],i=>!!on[i],i=>{on[i]^=1;draw()});
+ chips(['지구에서','달에서'],i=>i===moon,i=>{moon=i;draw()});draw()},
+m(){const f=t=>{const d=t*.299792458,X=40+d*180;
+  $('scene').innerHTML=`<rect x="0" y="0" width="640" height="190" fill="#17131f"/><rect x="14" y="78" width="30" height="34" rx="5" fill="#8b8d99"/><rect x="40" y="93" width="${X-40}" height="4" fill="#ffb48a"/><circle cx="${X}" cy="95" r="20" fill="#ffd9a0" opacity=".35"/><circle cx="${X}" cy="95" r="9" fill="#fff"/><rect x="40" y="196" width="560" height="44" fill="#e9b84c"/>`+Array.from({length:32},(_,i)=>`<path d="M${40+i*18} 196v${i%10?i%5?10:16:26}" stroke="#4a3200" stroke-width="2"/>`).join('')+[0,1,2,3].map(i=>`<text x="${40+i*180}" y="268" text-anchor="middle" style="font-size:24px;font-weight:700">${i} m</text>`).join('')+`<path d="M220 20v170" stroke="#fff" stroke-dasharray="5 6" opacity=".6"/>`;
+  out(['흐른 시간',t.toFixed(1)+' 나노초'],['빛이 간 거리',d.toFixed(2)+' m']);if(Math.abs(d-1)<.025)win()};
+ range('시간 흘리기 (1나노초 = 10억분의 1초)',0,10,.1,1,f);f(1)},
+s(){let t0=0;const f=t=>{const X=v=>40+Math.min(v,10)*56;
+  $('scene').innerHTML=`<text x="320" y="96" text-anchor="middle" style="font-size:54px;font-weight:700">${t0?'재는 중…':t==null?'5초 맞히기':t.toFixed(2)+'초'}</text><rect x="40" y="180" width="560" height="14" rx="7" fill="#a05c00" opacity=".25"/>${t==null||t0?'':`<rect x="40" y="180" width="${X(t)-40}" height="14" rx="7" fill="#a05c00"/><circle cx="${X(t)}" cy="187" r="13" fill="#a05c00"/>`}<path d="M320 162v50" stroke="currentColor" stroke-width="4"/><text x="320" y="240" text-anchor="middle" style="font-size:24px;font-weight:700">5초</text><text x="40" y="240" text-anchor="middle">0</text><text x="596" y="240" text-anchor="middle">10초</text>`;
+  if(t==null||t0)out(['내 기록',t0?'재는 중':'–'],['세슘이 진동한 횟수','?']);else out(['5초와의 차이',(t<5?'−':'+')+Math.abs(t-5).toFixed(2)+'초'],['그동안 세슘이 진동한 횟수',`약 ${Math.round(t*91.9263177).toLocaleString()}억 번`])};
+ $('ctl').innerHTML='<div><button id="go" class="main" style="width:100%;min-height:64px;font-size:20px">시작</button></div>';
+ $('go').onclick=()=>{if(!t0){t0=performance.now();f();$('go').textContent='멈춤'}else{const t=(performance.now()-t0)/1000;t0=0;f(t);$('go').textContent='다시 재기';win()}};f()},
+A(){let I=1,off=0,last;const base=()=>{$('scene').innerHTML=`<rect y="85" width="640" height="110" fill="#d98a4e"/><rect y="85" width="640" height="22" fill="#efb07c"/><g id="el"></g><ellipse cx="320" cy="140" rx="16" ry="62" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5"/><text x="320" y="232" text-anchor="middle">도선의 단면</text><path d="M250 45h120l-12-9m12 9l-12 9" fill="none" stroke="#c2304a" stroke-width="5"/><text x="240" y="51" text-anchor="end">전류의 방향</text><path d="M390 268H270l12-9m-12 9l12 9" fill="none" stroke="#1565a5" stroke-width="5"/><text x="400" y="274">전자의 이동 방향</text>`};
+ const el=()=>{$('el').innerHTML=Array.from({length:22},(_,i)=>{const x=((i*30-off)%660+660)%660-10,y=125+(i*17%5)*12;return `<circle cx="${x}" cy="${y}" r="9" fill="#1565a5"/><path d="M${x-4} ${y}h8" stroke="#fff" stroke-width="2.5"/>`}).join('')};
+ const f=v=>{I=v;out(['전류',v.toFixed(1)+' A'],['1초 동안 지난 전자',sci(v/1.602176634e-19)+'개'],['1초 동안 지난 전하량',v.toFixed(1)+' C'],['그림 속 전자 1개',`약 1.2 × 10${sup(18)}개`]);if(v===2)win()};
+ base();range('전류 세기',0,3,.1,1,f);f(1);el();
+ tick=t=>{if(last)off=(off+Math.min(.05,(t-last)/1000)*150*I)%660;last=t;el()}},
+K(){let T=298,last;const p=Array.from({length:26},(_,i)=>{const a=i*2.4;return{x:60+(i%9)*64,y:50+Math.floor(i/9)*90,a:Math.cos(a),b:Math.sin(a),s:.6+(i*7%9)/10}});
+ const dr=()=>{const v=Math.sqrt(T/300)*150,h=T/600;$('scene').innerHTML=p.map(o=>`<path d="M${o.x} ${o.y}L${o.x-o.a*v*o.s*.22} ${o.y-o.b*v*o.s*.22}" stroke="hsl(${210-h*200} 75% 55%)" stroke-width="6" opacity=".4" stroke-linecap="round"/><circle cx="${o.x}" cy="${o.y}" r="11" fill="hsl(${210-h*200} 75% 50%)"/>`).join('')};
+ const f=v=>{T=v;out(['절대 온도',v+' K'],['섭씨온도','약 '+String(Math.round(v-273.15)||0).replace('-','−')+' °C']);dr();if(!v)win()};
+ range('온도',0,600,1,298,f);chips(['0 K','물이 어는 온도','물이 끓는 온도'],i=>[0,273,373][i]===T,i=>{$('r').value=[0,273,373][i];f([0,273,373][i])});
+ const cs=$('ctl').lastElementChild;$('r').addEventListener('input',()=>[...cs.children].forEach((c,i)=>c.setAttribute('aria-pressed',[0,273,373][i]===T)));f(298);
+ tick=t=>{if(last){const d=Math.min(.05,(t-last)/1000)*Math.sqrt(T/300)*150;for(const o of p){o.x+=o.a*d*o.s;o.y+=o.b*d*o.s;if(o.x<12||o.x>628)o.a=Math.abs(o.a)*(o.x<12?1:-1);if(o.y<12||o.y>288)o.b=Math.abs(o.b)*(o.y<12?1:-1)}}last=t;dr()}},
+mol(){const M=[['탄소',12,'#4a4c57','원자'],['물',18,'#3b8fd4','분자'],['알루미늄',27,'#a3a8b5','원자'],['철',55.8,'#a5563a','원자']];let s=0,n=.5;const seen={};
+ const f=()=>{const [nm,g,c,kd]=M[s],k=Math.round(n*20);
+  $('scene').innerHTML=Array.from({length:k},(_,i)=>`<circle cx="${229+(i%10)*20}" cy="${200-Math.floor(i/10)*20}" r="9" fill="${c}"/>`).join('')+`<path d="M214 56v156h210V56" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><rect x="180" y="216" width="280" height="12" rx="4" fill="#9a9ca6"/><path d="M200 228h240l24 62H176z" fill="#6d707c"/><rect x="250" y="240" width="140" height="40" rx="6" fill="#14251c"/><text x="320" y="268" text-anchor="middle" style="fill:#9df5bd;font-size:24px;font-weight:700">${(n*g).toFixed(1)} g</text><text x="32" y="60" style="font-size:22px;font-weight:700">${nm}</text><text x="32" y="86">1 mol = ${g} g</text>`;
+  out(['물질량',n.toFixed(1)+' mol'],['저울의 질량',(n*g).toFixed(1)+' g'],[`${kd} 수`,sci(n*6.02214076e23)+'개'],['그림 속 알갱이 1개',`약 3 × 10${sup(22)}개`]);
+  if(n===1)seen[s]=1;if(Object.keys(seen).length>1)win()};
+ chips(M.map(x=>x[0]),i=>i===s,i=>{s=i;f()});range('담는 양',0,3,.1,.5,v=>{n=v;f()});f()},
+cd(){const f=v=>{const h=v/2*Math.PI/180,I=4*Math.PI/(2*Math.PI*(1-Math.cos(h))),R=v>180?135:Math.min(400,135+(180-v)*1.8),x=v>180?320:320-(180-v)*1.4,o=Math.min(1,.3+Math.log10(I)*.4);
+  const p=v>=360?`<circle cx="${x}" cy="150" r="${R}" fill="#ffd95c" opacity="${o}"/>`:`<path d="M${x} 150L${x+R*Math.cos(h)} ${150-R*Math.sin(h)}A${R} ${R} 0 ${v>180?1:0} 1 ${x+R*Math.cos(h)} ${150+R*Math.sin(h)}Z" fill="#ffd95c" opacity="${o}"/>`;
+  $('scene').innerHTML=`<rect width="640" height="300" fill="#14121f"/>${p}<circle cx="${x}" cy="150" r="13" fill="#fff"/>`;
+  out(['빛이 퍼지는 각도',v+'°'],['광도',(I<10?I.toFixed(1):Math.round(I))+' cd'],['나오는 빛의 총량','12.6 lm (그대로)']);if(I>10)win()};
+ range('빛이 퍼지는 각도 (왼쪽으로 갈수록 좁아짐)',30,360,10,360,f);f(360)}};
+function go(k,mv){
+ cur=U.find(u=>u.k===k)||U[0];tick=null;st={ok:false};const u=cur;
+ document.documentElement.style.setProperty('--c',u.c);
+ $('name').textContent=`${u.w} · ${u.n}(${u.k})`;$('intro').textContent=u.i;$('q').textContent='먼저 예측하기: '+u.q;
+ $('opts').innerHTML=u.o.map((t,i)=>`<button data-i="${i}" aria-pressed="${pick[u.k]===i}">${t}</button>`).join('');
+ $('deft').innerHTML=u.f;$('deff').innerHTML='';$('def').open=false;$('ctl').innerHTML='';$('scene').innerHTML='';$('scene').setAttribute('aria-label',u.w+' 체험 그림');
+ $('next').textContent=`다음 단위: ${U[(U.indexOf(u)+1)%7].w}`;
+ wheel();status(false);S[u.k]();
+ if(mv){try{history.replaceState(null,'','#'+u.k)}catch(e){}if(innerWidth<860)$('stage').scrollIntoView();else scrollTo(0,0)}
+}
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick[cur.k]=+b.dataset.i;[...$('opts').children].forEach(c=>c.setAttribute('aria-pressed',c===b));status(st.ok)};
+$('next').onclick=()=>go(U[(U.indexOf(cur)+1)%7].k,true);
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(U.some(u=>u.k===k)&&k!==cur.k)go(k)});
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const loop=t=>{if(tick&&!calm.matches)tick(t);requestAnimationFrame(loop)};
+go(location.hash.slice(1));requestAnimationFrame(loop);
+
+const G=[['속력','이동 거리를 걸린 시간으로 나눈 값',[0,1,-1],'1초 동안 몇 m를 가는지 나타냅니다.'],['가속도','속도 변화량을 걸린 시간으로 나눈 값',[0,1,-2],'속도(m/s)를 시간(s)으로 한 번 더 나눕니다.'],['밀도','질량을 부피로 나눈 값',[1,-3,0],'부피는 길이를 세 번 곱한 m³입니다.'],['힘','질량과 가속도를 곱한 값',[1,1,-2],'이 단위를 줄여서 N(뉴턴)이라고 부릅니다.']];
+const B=[['kg','#c2304a'],['m','#c8461f'],['s','#a05c00']];let g=0,e=[0,1,0];
+const show=()=>{
+ $('hint').textContent=`${G[g][0]} = ${G[g][1]}`;[...$('tg').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===g));
+ e.forEach((v,i)=>$('p'+i).innerHTML=B[i][0]+sup(v));
+ const w=s=>B.map((b,i)=>e[i]*s>0?b[0]+(Math.abs(e[i])>1?sup(Math.abs(e[i])):''):'').filter(Boolean).join('·'),a=w(1),b=w(-1);
+ $('unit').innerHTML=a||b?(a||'1')+(b?'/'+(b.includes('·')?`(${b})`:b):''):'1';
+ $('res').textContent=e.every((v,i)=>v===G[g][2][i])?`맞아요, ${G[g][0]}의 단위입니다. ${G[g][3]}`:'아직 다른 단위예요. 나누는 단위는 지수를 음수로 바꿔 보세요.'};
+$('tg').innerHTML=G.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join('');
+$('tg').onclick=v=>{const b=v.target.closest('button');if(b){g=+b.dataset.i;e=[0,0,0];show()}};
+$('pow').innerHTML=B.map((b,i)=>`<div style="background:${b[1]}"><b id="p${i}"></b><span class="row"><button data-i="${i}" data-d="-1" aria-label="${b[0]} 지수 줄이기">−</button><button data-i="${i}" data-d="1" aria-label="${b[0]} 지수 늘리기">+</button></span></div>`).join('');
+$('pow').onclick=v=>{const b=v.target.closest('button');if(b){const i=+b.dataset.i;e[i]=Math.max(-3,Math.min(3,e[i]+ +b.dataset.d));show()}};
+show();
+}
+</script>
+</body>
+</html>
