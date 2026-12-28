@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전기뱀장어의 진화</title>
+<meta name="claude:search" content="전기뱀장어로 자연 선택을 체험하는 한국어 생명과학 시뮬레이션. 발전 세포를 직렬로 쌓아 전압을 만들고, 어두운 강에서 전기로 주변을 살피고 사냥하며, 흐린 강과 맑은 강에서 여러 세대의 전압 변화를 지켜본다. 노랑, 청록, 흙탕물색 화면의 진화 실험.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#14202b;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.1}h2{font-size:clamp(26px,5vw,36px);line-height:1.2}h3{font-size:19px}
+section{--b:#ffdc3d;--i:#14202b;background:var(--b);color:var(--i);padding:clamp(28px,4.5vw,56px) 0}
+.in{max-width:1000px;margin:auto;padding:0 max(5vw,16px);display:grid;gap:18px}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:46px;padding:9px 16px;border:2px solid var(--i);border-radius:10px;background:none;color:var(--i);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--i);color:var(--b)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #1f63d6;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{border:2px solid var(--i);border-radius:12px;padding:14px 16px}.msg.ok{background:var(--i);color:var(--b)}
+canvas{display:block;width:100%;border-radius:16px;background:#fff}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--i);cursor:pointer}
+label{display:grid;font-weight:500}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.out b{display:block;font-size:clamp(18px,4.8vw,26px);line-height:1.3}.out span{font-size:14px}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.sw h3{margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section><div class="in">
+<div><h1>전기뱀장어의 진화</h1><p style="margin-top:8px">남아메리카의 전기뱀장어는 최대 약 860 V의 전기를 냅니다. 이 능력은 어디에서 왔을까요?</p></div>
+<h2>1. 발전 세포를 쌓아 전압 만들기</h2>
+<p>전기뱀장어의 발전 세포는 <b>근육 세포가 변한 것</b>입니다. 세포 하나는 약 0.15 V로 약하지만, 건전지를 직렬로 연결하듯 줄지어 있으면 전압이 더해집니다.</p>
+<canvas id="c1" style="height:330px" role="img" aria-label="발전 세포가 줄지어 있는 전기뱀장어"></canvas>
+<label><span id="l1"></span><input type="range" id="a1" min="0" max="100" value="0"></label>
+<div id="o1" class="out"></div>
+<p id="m1" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#0f3f47;--i:#fff"><div class="in">
+<h2>2. 약한 전기도 쓸모가 있을까?</h2>
+<p>앞이 보이지 않는 밤의 강입니다. 전압을 조금씩 올리며, 물고기가 무엇을 할 수 있게 되는지 보세요.</p>
+<h3>먼저 예측하기: 1 V 정도의 약한 전기는?</h3>
+<div id="pre" class="row"></div>
+<canvas id="c2" style="height:330px" role="img" aria-label="어두운 강에서 전기를 내는 물고기"></canvas>
+<label><span id="l2"></span><input type="range" id="a2" min="0" max="100" value="0"></label>
+<p id="m2" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#e6c193;--i:#2b1c0c"><div class="in">
+<h2>3. 여러 세대가 지나면?</h2>
+<p>물고기 12마리가 사는 강에 먹이는 5마리 몫뿐입니다. 먹이를 잡은 물고기만 새끼를 낳고, 새끼는 부모와 비슷한 전압을 물려받습니다.</p>
+<div class="sw"><div><h3>전압의 차이(변이)</h3><div id="va" class="row"></div></div><div><h3>환경</h3><div id="en" class="row"></div></div></div>
+<canvas id="c3" style="height:430px" role="img" aria-label="강에서 먹이를 두고 겨루는 물고기 무리"></canvas>
+<div class="row"><button id="nx" class="main">다음 세대</button><button id="au">10세대 이어 보기</button><button id="re">처음부터</button></div>
+<div id="o3" class="out"></div>
+<canvas id="c4" style="height:220px" role="img" aria-label="세대별 평균 전압 그래프"></canvas>
+<p id="m3" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#14202b;--i:#fff"><div class="in">
+<h2>확인 문제</h2>
+<div id="quiz" style="display:grid;gap:32px"></div>
+<p style="border-top:1px solid #4d6274;padding-top:18px">자연 선택의 원리를 보여 주는 단순한 모형입니다. 실제 진화는 훨씬 많은 세대에 걸쳐 일어났고, 전기를 내는 능력은 여러 물고기 무리에서 따로따로 진화했습니다. 전기뱀장어는 이름과 달리 뱀장어보다 메기나 잉어에 더 가까운 물고기이며, 지금도 약한 전기로 주변을 살피고 강한 전기로 사냥합니다. 야생에서 만나면 매우 위험하니 만지면 안 됩니다.</p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mx=(a,b,t)=>a+(b-a)*t,PI=Math.PI,R=Math.random,ez=v=>v*v*(3-2*v);
+const gs=()=>Math.sqrt(-2*Math.log(R()+1e-9))*Math.cos(6.283*R());
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+const msg=(id,h,ok)=>{$(id).className='msg'+(ok?' ok':'');$(id).innerHTML=h};
+const out=(id,r)=>$(id).innerHTML=r.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),V=[],redraw=()=>{if(calm.matches)V.forEach(v=>v.draw(1,0))};
+const view=(id,draw)=>{const c=$(id),g=c.getContext('2d'),v={on:true,W:0,H:0,draw:(t,d)=>{if(v.W){g.globalAlpha=1;g.setLineDash([]);g.fillStyle='#fff';g.fillRect(0,0,v.W,v.H);draw(g,v.W,v.H,t,d)}}};
+ v.ro=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);v.W=c.clientWidth;v.H=c.clientHeight;c.width=v.W*d;c.height=v.H*d;g.setTransform(d,0,0,d,0,0);v.draw(performance.now()/1000,0)});v.ro.observe(c);v.io=new IntersectionObserver(e=>v.on=e[0].isIntersecting);v.io.observe(c);V.push(v)};
+const INK='#14202b';
+const txt=(g,s,x,y,z=15,c=INK,a='center')=>{g.font=`700 ${z}px "IBM Plex Sans KR","Noto Sans KR",sans-serif`;g.textAlign=a;g.fillStyle=c;g.fillText(s,x,y)};
+const line=(g,p,c=INK,w=3,ds=[])=>{g.setLineDash(ds);g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();g.setLineDash([])};
+
+const OG='#ffc928',LG=v=>Math.log10(Math.max(1,v)),fv=v=>v<10?v.toFixed(1):Math.round(v).toLocaleString();
+// 물고기: 길이 L, 발전 기관 비율 q(0~1), 오른쪽을 본다
+const fish=(g,x,y,L,q,o={})=>{const h=L*.085,t=o.t||0,n=26,w=i=>Math.sin(t*4+i*.32+x)*h*.22*(1-i/n),T=i=>{const u=i/n;return h*(u<.75?.25+.75*Math.sin(u/.75*PI/2):Math.sqrt(Math.max(0,1-Math.pow((u-.75)/.25,2.4))))};const top=[],bot=[];for(let i=0;i<=n;i++){const X=x-L/2+L*i/n;top.push([X,y+w(i)-T(i)]);bot.push([X,y+w(i)+T(i)])}
+ g.fillStyle=o.f||'#7b8a5a';g.beginPath();g.moveTo(...bot[1]);for(let i=1;i<n*.72;i++)g.lineTo(bot[i][0],bot[i][1]+h*.55+Math.sin(t*9+i)*h*.12);g.lineTo(...bot[Math.floor(n*.75)]);g.fill();g.fillStyle=o.c||'#57683c';g.beginPath();top.forEach(p=>g.lineTo(...p));bot.slice().reverse().forEach(p=>g.lineTo(...p));g.closePath();g.fill();
+ if(q>0){g.fillStyle=o.o||OG;g.beginPath();const e=Math.max(3,Math.round(n*(.06+.62*q)));for(let i=1;i<=e;i++)g.lineTo(top[i][0],y+w(i)-T(i)*.5);for(let i=e;i>=1;i--)g.lineTo(bot[i][0],y+w(i)+T(i)*.62);g.fill()}
+ const hx=x+L*.42;g.fillStyle=o.b||'#e08a4e';g.beginPath();g.ellipse(x+L*.4,y+h*.5,L*.075,h*.38,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(hx,y-h*.25,Math.max(1.6,h*.17),0,7);g.fill();g.fillStyle='#14202b';g.beginPath();g.arc(hx+h*.04,y-h*.25,Math.max(1,h*.1),0,7);g.fill()};
+const bolt=(g,x,y,u,v,c,w,k)=>{const p=[[x,y]],n=6;for(let i=1;i<n;i++)p.push([mx(x,u,i/n)+Math.sin(k*7+i*5)*9,mx(y,v,i/n)+Math.cos(k*9+i*3)*9]);p.push([u,v]);line(g,p,c,w)};
+const small=(g,x,y,s,c,f=1)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,11*s,5.5*s,0,0,7);g.fill();g.beginPath();g.moveTo(x-9*s*f,y);g.lineTo(x-17*s*f,y-6*s);g.lineTo(x-17*s*f,y+6*s);g.fill();g.fillStyle='#14202b';g.beginPath();g.arc(x+6*s*f,y-1.5*s,1.4*s,0,7);g.fill()};
+
+/* 1. 발전 세포: 6000개 × 0.15 V */
+let nc=1;const s1={};
+view('c1',(g,W,H,t)=>{const V1=nc*.15,q=nc/6000;g.fillStyle='#d5eef2';g.fillRect(0,0,W,H);const L=Math.min(W*.9,520);if(V1>50)for(let i=0;i<3;i++){g.globalAlpha=(1-((t*.7+i/3)%1))*Math.min(1,V1/500);g.strokeStyle='#e0a800';g.lineWidth=3;g.beginPath();g.ellipse(W/2,70,L*.5+((t*.7+i/3)%1)*30,26+((t*.7+i/3)%1)*34,0,0,7);g.stroke()}g.globalAlpha=1;fish(g,W/2,70,L,Math.pow(q,.6),{t});txt(g,'노란 부분: 발전 기관',W/2,124,14);
+ const x0=16,x1=W-16,y=146,h=74,k=Math.min(nc,Math.max(12,Math.floor((x1-x0)/17))),w=(x1-x0)/Math.max(k,8);g.fillStyle='#fff';g.fillRect(x0-6,y-8,x1-x0+12,h+16);for(let i=0;i<k;i++){const x=x0+i*w;g.fillStyle=Math.floor(t*6)%k===i?'#ffe88a':OG;g.fillRect(x+1,y,w-3,h);if(w>13){txt(g,'−',x+w*.27,y+h/2+5,13,'#1f63d6');txt(g,'+',x+w*.7,y+h/2+5,13,'#c2301f')}}txt(g,nc>k?`발전 세포 ${nc.toLocaleString()}개 가운데 ${k}개만 그림`:`발전 세포 ${nc}개`,W/2,y+h+30,14);
+ const gy=H-34,X=v=>x0+v/900*(x1-x0);g.fillStyle='#b8d5da';g.fillRect(x0,gy-9,x1-x0,18);g.fillStyle='#e0a800';g.fillRect(x0,gy-9,X(V1)-x0,18);[[220,'콘센트 220 V'],[860,'최대 860 V']].forEach(([v,l],i)=>{line(g,[[X(v),gy-14],[X(v),gy+13]],INK,2);txt(g,l,i?W-10:X(v),H-6,13,INK,i?'right':'center')})});
+const one=()=>{const v=+$('a1').value;nc=Math.max(1,Math.round(Math.pow(v/100,2.2)*5750));const V1=nc*.15;if(V1>=220)s1.a=1;if(V1>=850)s1.b=1;$('l1').textContent=`줄지어 있는 발전 세포: ${nc.toLocaleString()}개`;out('o1',[['세포 하나','0.15 V'],['전체 전압',fv(V1)+' V'],['건전지로 치면',nc<10?'1개 미만':Math.round(V1/1.5).toLocaleString()+'개']]);msg('m1',(V1<5?'세포가 적으면 전압이 아주 약합니다.':V1<220?'세포가 늘어난 만큼 전압이 더해집니다.':V1<850?'<b>가정용 콘센트의 220 V를 넘었습니다.</b> 세포 하나하나는 그대로인데 수가 많아졌을 뿐입니다.':'<b>전기뱀장어 완성!</b> 약한 세포 수천 개가 <b>동시에</b> 작동하면 이렇게 강한 전기가 됩니다.')+(s1.b?'<br>발전 세포는 갑자기 생긴 새로운 것이 아니라, <b>이미 있던 근육 세포가 조금씩 바뀐 것</b>입니다. 근육도 움직일 때 약한 전기 신호를 냅니다.':'<br><b>미션</b> 세포를 쌓아 860 V 가까이 만들어 보세요.'),!!s1.b);redraw()};$('a1').oninput=one;one();
+
+/* 2. 어두운 강 */
+let v2=0,guess=null;const s2={};
+const OB=[[.62,.62,'r'],[.8,.3,'f'],[.3,.82,'p'],[.66,.86,'f'],[.16,.24,'r'],[.9,.7,'f'],[.42,.2,'p']];
+view('c2',(g,W,H,t)=>{const cx=W*.42,cy=H*.5,l=LG(v2+1)/LG(861),rad=v2<.2?0:mx(56,Math.max(W,H)*.85,Math.min(1,l*1.35)),st=v2>=300,fx=cx+Math.min(W*.42,150);g.fillStyle='#04161b';g.fillRect(0,0,W,H);const seen=(x,y)=>cl(1.35-Math.hypot(x-cx,y-cy)/Math.max(1,rad));if(rad){const q=g.createRadialGradient(cx,cy,6,cx,cy,rad);q.addColorStop(0,'rgba(80,170,160,.6)');q.addColorStop(1,'rgba(80,170,160,0)');g.fillStyle=q;g.fillRect(0,0,W,H);for(let i=0;i<4;i++){const u=(t*.45+i/4)%1;g.globalAlpha=(1-u)*.5;g.strokeStyle=OG;g.lineWidth=2;g.beginPath();g.ellipse(cx,cy,30+u*rad*.8,14+u*rad*.6,0,0,7);g.stroke()}g.globalAlpha=1}
+ OB.forEach(([a,b,k],i)=>{const m=k==='f'?Math.sin(t*(st?0:1.1)+i)*8:0,x=W*a+m,y=H*b;g.globalAlpha=rad?seen(x,y):0;if(k==='r'){g.fillStyle='#8a97a0';g.beginPath();g.ellipse(x,y,24,15,0,0,7);g.fill()}else if(k==='p'){for(let j=-1;j<2;j++)line(g,[[x+j*7,y+16],[x+j*9+Math.sin(t+j)*3,y-14]],'#4da36a',4)}else{g.save();if(st){g.translate(x,y);g.rotate(PI);small(g,0,0,1.15,'#ff9f7a');g.restore();}else{small(g,x,y,1.15,'#ff9f7a');g.restore()}}});g.globalAlpha=1;
+ if(st)OB.filter(o=>o[2]==='f').forEach(([a,b],i)=>{if((t*3+i)%2<1.1)bolt(g,cx+50,cy,W*a,H*b,'#fff3a8',2.5,Math.floor(t*14)+i)});fish(g,cx,cy,Math.min(170,W*.46),Math.min(1,l),{t,c:rad?'#7d9150':'#0d262c',f:rad?'#93a56c':'#0d262c',b:rad?'#e08a4e':'#0d262c'});txt(g,v2<.2?'아무것도 보이지 않음':v2<20?'가까운 물체를 느낌':v2<300?'더 멀리 느끼고 적을 놀라게 함':'먹이를 기절시켜 사냥',W/2,H-14,16,'#fff')});
+const two=()=>{const v=+$('a2').value;v2=v<2?0:Math.pow(10,-.5+(v-2)/98*3.435);if(v2<.2)s2.z=1;if(v2>=.5&&v2<20)s2.w=1;if(v2>=300)s2.h=1;const ok=s2.w&&s2.h;$('l2').textContent=`전압: ${v2?fv(v2):0} V`;msg('m2',(v2<.2?'전기가 없으면 어두운 물속에서 바위도, 먹이도 알아볼 수 없습니다.':v2<20?'<b>약한 전기로 주변을 느낍니다.</b> 몸 둘레에 전기를 흘리고, 물체 때문에 전기가 달라지는 것을 알아챕니다. 실제로 많은 약한 전기 물고기가 이렇게 살고 서로 신호도 보냅니다.':v2<300?'<b>전기가 조금 더 세지면</b> 더 넓은 곳을 느끼고, 다가오는 적을 놀라게 할 수도 있습니다.':'<b>강한 전기로 사냥합니다.</b> 먹이의 근육이 굳어 움직이지 못합니다.')+(ok?`<br><b>${guess==null?'확인 완료!':guess===1?'예측이 맞았어요.':'예측과 결과가 달랐네요.'}</b> 860 V가 한 번에 생길 필요는 없습니다. <b>조금 센 것이 조금 더 유리했기 때문에</b> 단계마다 자손을 더 남길 수 있었습니다.`:'<br><b>미션</b> 약한 전기(1 V 안팎)와 강한 전기(300 V 이상)에서 할 수 있는 일을 비교하세요.'),ok);redraw()};
+chips($('pre'),['너무 약해서 쓸모없다','어두운 곳에서 쓸모가 있다'],i=>{guess=i;press($('pre'),j=>j===i);two()});$('a2').oninput=two;two();
+
+/* 3. 세대: 흐린 강은 전압이 셀수록, 맑은 강은 전기에 쓰는 에너지가 적을수록 먹이를 얻기 쉽다. 운도 섞는다 */
+const K=12,FD=5;let P=[],gen=0,vr=1,mud=1,ph='idle',pt=0,auto=0,avg=[],n0=0;const got={};
+const lnm=()=>Math.exp(P.reduce((s,p)=>s+Math.log(p.v),0)/P.length);
+const start=()=>{P=Array.from({length:K},(_,i)=>({v:vr?Math.exp(Math.log(4)+gs()*.55):4,ok:null,s:i}));gen=0;avg=[lnm()];n0=avg[0];ph='idle';auto=0;three()};
+const cost=v=>Math.pow(v/860,3)*1.1;
+const begin=()=>{if(ph!=='idle')return;P.forEach(p=>p.k=(mud?Math.log(p.v)-cost(p.v):-Math.log(p.v)*.75)+gs()*.4);const S=[...P].sort((a,b)=>b.k-a.k);P.forEach(p=>p.ok=S.indexOf(p)<FD);ph='eat';pt=0;if(calm.matches){breed();ph='idle'}three()};
+const breed=()=>{const S=P.filter(p=>p.ok);gen++;P=Array.from({length:K},()=>{const a=S[Math.floor(R()*S.length)],b=S[Math.floor(R()*S.length)];return{v:vr?cl(Math.exp((Math.log(a.v)+Math.log(b.v))/2+gs()*.42),.3,900):a.v,ok:null}});avg.push(lnm());const m=avg[avg.length-1];if(vr&&mud&&m>=300)got.h=1;if(!vr&&gen>=5)got.v=1;if(vr&&!mud&&avg.length>6&&m<avg[avg.length-6]*.75)got.c=1};
+view('c3',(g,W,H,t,d)=>{const sp=auto?3.4:1;if(ph!=='idle'){pt+=d*sp;if(ph==='eat'&&pt>1.2){ph='fade';pt=0;three()}else if(ph==='fade'&&pt>1){breed();ph='birth';pt=0;three()}else if(ph==='birth'&&pt>.8){ph='idle';if(auto>0){auto--;if(auto>0)begin()}three()}}
+ const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,mud?'#a98a5b':'#a9e3ee');q.addColorStop(1,mud?'#5e4a2c':'#3f9db5');g.fillStyle=q;g.fillRect(0,0,W,H);for(let i=0;i<(mud?60:14);i++){g.globalAlpha=mud?.28:.4;g.fillStyle=mud?'#3d2e18':'#fff';g.beginPath();g.arc((i*97.3+t*(6+i%5))%W,(i*61.7)%H,mud?2.5:2,0,7);g.fill()}g.globalAlpha=1;
+ const cw=W/2,rh=(H-34)/6,L=Math.min(cw*.62,230);P.forEach((p,i)=>{const x=cw*(i%2)+cw*.36,y=34+rh*(Math.floor(i/2)+.5),l=cl(LG(p.v*2)/3.25);let al=1,o={t:t+i};if(p.ok===false&&(ph==='eat'||ph==='fade')){al=ph==='fade'?1-cl(pt/.9)*.88:.8;o={t:t+i,c:'#9b9b94',f:'#aeaea7',b:'#b5aca5',o:'#c9c3ae'}}const s=ph==='birth'?mx(.3,1,cl(pt/.75)):1;g.globalAlpha=al;if(p.ok!==false||ph==='idle'||ph==='birth'){const u=(t*.8+i*.17)%1;g.globalAlpha=(1-u)*l*.9;g.strokeStyle='#fff09a';g.lineWidth=2;g.beginPath();g.ellipse(x,y,L*.45+u*18*l,8+u*rh*.4*l,0,0,7);g.stroke();g.globalAlpha=al}fish(g,x,y,L*s,l,o);txt(g,fv(p.v)+' V',cw*(i%2)+cw-6,y-rh*.2,14,mud?'#fff':INK,'right');if(p.ok&&ph==='eat'){const u=cl(pt/.8);g.globalAlpha=1-cl((pt-.8)/.3);small(g,mx(x+L*.95,x+L*.5,u),y+4,.9,'#ff8a5c',-1);g.globalAlpha=1}g.globalAlpha=1});
+ txt(g,ph==='eat'?`먹이를 잡은 ${FD}마리`:ph==='fade'?'먹이를 못 잡으면 자손을 남기지 못함':ph==='birth'?'부모를 닮은 새끼들':mud?'흐린 강: 눈으로 볼 수 없음':'맑은 강: 눈으로 볼 수 있음',W/2,22,15,mud?'#fff':INK)});
+view('c4',(g,W,H)=>{const x0=54,x1=W-12,y0=H-32,y1=26,G=Math.max(20,avg.length-1),X=i=>x0+i/G*(x1-x0),Y=v=>y0-(Math.log10(Math.max(1,v)))/3*(y0-y1);[1,10,100,1000].forEach(v=>{line(g,[[x0,Y(v)],[x1,Y(v)]],'#e3d9c8',1.5);txt(g,v.toLocaleString(),x0-6,Y(v)+5,13,INK,'right')});txt(g,'평균 전압 (V)',6,16,14,INK,'left');line(g,[[x0,Y(860)],[x1,Y(860)]],'#c2301f',1.5,[5,5]);txt(g,'전기뱀장어 860 V',x0+8,Y(860)+17,13,'#c2301f','left');line(g,[[x0,y1],[x0,y0],[x1,y0]],INK,2);const p=avg.map((v,i)=>[X(i),Y(v)]);if(p.length>1)line(g,p,'#b27700',4);g.fillStyle='#b27700';g.beginPath();g.arc(...p[p.length-1],5,0,7);g.fill();txt(g,'0',x0,y0+18,13);txt(g,G+'세대',x1,y0+18,13,INK,'right')});
+const three=()=>{press($('va'),i=>i===(vr?0:1));press($('en'),i=>i===(mud?0:1));const b=ph!=='idle'||auto>0;$('nx').disabled=$('au').disabled=b;const m=lnm();out('o3',[['세대',gen+'세대'],['평균 전압',fv(m)+' V'],['가장 센 물고기',fv(Math.max(...P.map(p=>p.v)))+' V']]);if(b&&auto)return;const done=got.h&&got.v&&got.c;
+ msg('m3',(gen===0?'모두 약한 전기로 주변을 살피는 물고기입니다. 전압이 조금씩 다릅니다.':!vr?'<b>변이가 없으면</b> 누가 먹이를 잡든 새끼의 전압이 똑같아, 세대가 지나도 달라지지 않습니다.':mud?(m>=300?'<b>사냥할 수 있는 강한 전기가 되었습니다.</b> 전압을 스스로 키운 물고기는 한 마리도 없습니다. 조금 더 센 물고기가 자손을 더 남기는 일이 되풀이되었을 뿐입니다.':'<b>흐린 강에서는</b> 전기가 센 물고기가 먹이를 더 잘 찾습니다. 세대를 더 이어 보세요.'):'<b>맑은 강에서는</b> 눈으로 먹이를 찾을 수 있어, 전기를 만드는 데 드는 에너지가 오히려 짐이 됩니다. 전압이 약한 쪽이 늘어납니다.')+(done?'<br><b>정리:</b> 같은 능력도 환경에 따라 유리할 수도, 불리할 수도 있습니다. 진화는 강해지는 과정이 아니라 <b>그 환경에서 자손을 더 남긴 특징이 퍼지는 과정</b>입니다.':`<br><b>미션</b> 세 가지를 확인하세요: 흐린 강에서 평균 300 V 넘기${got.h?' ✓':''}, 변이 없이 5세대${got.v?' ✓':''}, 전압이 오른 뒤 맑은 강으로 바꾸기${got.c?' ✓':''}`),done);redraw()};
+chips($('va'),['있음','없음'],i=>{vr=i?0:1;start()});chips($('en'),['흐린 강','맑은 강'],i=>{mud=i?0:1;three()});$('nx').onclick=()=>begin();$('au').onclick=()=>{if(calm.matches){for(let i=0;i<10;i++)begin()}else{auto=10;begin()}};$('re').onclick=start;start();
+
+let last=0;const loop=n=>{const t=n/1000,d=Math.min(.05,t-last);last=t;if(!calm.matches)V.forEach(v=>v.on&&v.draw(t,d));requestAnimationFrame(loop)};requestAnimationFrame(loop);
+
+/* 문제 */
+const Q=[
+{q:'전기뱀장어가 강한 전기를 낼 수 있는 까닭은?',o:['약한 발전 세포 수천 개가 줄지어 전압이 더해지기 때문','세포 하나가 860 V를 내기 때문','강물에서 전기를 모으기 때문'],a:0,w:'건전지를 직렬로 연결하면 전압이 커지는 것과 같습니다.'},
+{q:'강한 전기를 내는 물고기가 나타난 과정을 바르게 설명한 것은?',o:['적을 이기려고 한 마리가 전압을 점점 키웠다','어느 날 860 V를 내는 새끼가 갑자기 태어났다','전기가 조금 더 센 물고기가 자손을 더 남기는 일이 여러 세대 되풀이되었다'],a:2,w:'약한 전기도 주변을 살피는 데 쓸모가 있어, 단계마다 조금 더 센 쪽이 유리했습니다.'},
+{q:'자연 선택에 대한 설명으로 옳은 것만을 모두 고른 것은?',b:['ㄱ. 환경이 바뀌면 유리하던 특징이 불리해질 수도 있다.','ㄴ. 변이가 없어도 자연 선택은 일어난다.','ㄷ. 진화는 한 개체가 아니라 무리에서 여러 세대에 걸쳐 일어난다.'],o:['ㄱ','ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄷ'],a:2,w:'차이가 없으면 어떤 개체가 살아남아도 다음 세대가 달라지지 않습니다. ㄴ은 틀렸습니다.'}];
+$('quiz').innerHTML=Q.map((x,i)=>`<div style="display:grid;gap:12px"><h3>${x.q}</h3>${x.b?`<p>${x.b.join('<br>')}</p>`:''}<div class="row" id="q${i}"></div><p class="msg" id="r${i}" role="status" hidden></p></div>`).join('');
+Q.forEach((x,i)=>chips($('q'+i),x.o,k=>{press($('q'+i),n=>n===k);const y=k===x.a;$('r'+i).hidden=false;msg('r'+i,y?`<b>맞았어요.</b> ${x.w}`:'<b>다시 생각해 보세요.</b> 위 활동으로 돌아가 확인해 보세요.',y)}));
+}
+</script>
+</body>
+</html>
