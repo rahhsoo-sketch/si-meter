@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가스 행성 성분 분석</title>
+<meta name="claude:search" content="스펙트럼으로 가상 가스 행성의 대기 성분을 찾아내는 한국어 과학 체험 페이지. 연속, 흡수, 방출 스펙트럼을 비교한 뒤 원소의 방출선을 행성의 흡수선과 맞춰 수소, 헬륨, 나트륨 등을 찾고 분석 기록과 확인 문제를 푼다. 어두운 보라 배경의 분광 분석 시뮬레이션.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#24142e;--deep:#170b1f;--ink:#fff1df;--dim:#d3bccb;--hot:#ff8262;--sun:#ffdf9a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.1}h2{font-size:clamp(26px,5vw,36px);line-height:1.2}h3{font-size:19px}
+section{padding:clamp(30px,5vw,60px) 0}.in{max-width:1000px;margin:auto;padding:0 max(5vw,16px);display:grid;gap:18px}
+section:nth-of-type(even){background:var(--deep)}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:46px;padding:9px 16px;border:2px solid var(--dim);border-radius:10px;background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#24142e}
+button.main{background:var(--hot);border-color:var(--hot);color:#24142e;font-weight:700}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{background:#3b2548;border-radius:12px;padding:14px 16px}.msg.ok{background:var(--sun);color:#24142e}
+.strip{position:relative;height:64px;border-radius:6px;overflow:hidden;background:#09060c;touch-action:pan-y;cursor:crosshair}
+.strip i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px}
+.strip u{position:absolute;top:0;margin-left:-8px;border:8px solid transparent;border-top:12px solid #fff}
+.cap{display:flex;justify-content:space-between;gap:10px;font-weight:500;margin-bottom:5px}
+.ax{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:relative;background:var(--deep);overflow:hidden}
+header svg{display:block;width:100%;height:clamp(230px,38vw,400px)}
+header .in{padding-top:clamp(24px,4vw,44px);padding-bottom:20px;gap:10px}
+</style>
+<header>
+<div class="in"><h1>가스 행성 성분 분석</h1><p>직접 가 볼 수 없는 행성에 무엇이 있을까요? 행성의 대기를 지나온 별빛에서 단서를 찾아보세요.</p></div>
+<svg viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="별 앞을 지나는 줄무늬 가스 행성">
+<defs><radialGradient id="st"><stop offset=".6" stop-color="#fff4cf"/><stop offset="1" stop-color="#ffcf70"/></radialGradient><linearGradient id="sh" x1="0" x2="1"><stop offset=".35" stop-color="#170b1f" stop-opacity="0"/><stop offset="1" stop-color="#170b1f" stop-opacity=".75"/></linearGradient><clipPath id="pc"><circle cx="600" cy="215" r="135"/></clipPath></defs>
+<g fill="#fff1df"><circle cx="60" cy="70" r="2"/><circle cx="820" cy="60" r="3"/><circle cx="930" cy="190" r="2"/><circle cx="770" cy="340" r="2"/><circle cx="880" cy="310" r="3"/><circle cx="700" cy="30" r="2"/></g>
+<circle cx="350" cy="260" r="245" fill="url(#st)"/>
+<circle cx="600" cy="215" r="149" fill="#ff8262" opacity=".5"/>
+<g clip-path="url(#pc)"><path d="M460 70h290v290H460z" fill="#e9b58a"/><path d="M460 105q140 28 290 0v26q-150 26-290 0z" fill="#b9694f"/><path d="M460 160q140 20 290-4v18q-150 26-290 6z" fill="#fbe0bd"/><path d="M460 205q140 26 290 0v38q-150 26-290 0z" fill="#a4523f"/><path d="M460 268q140 24 290 0v14q-150 24-290 0z" fill="#fbe0bd"/><path d="M460 300q140 22 290 0v60H460z" fill="#c67d5d"/><ellipse cx="560" cy="282" rx="34" ry="15" fill="#d8573d"/><path d="M460 70h290v290H460z" fill="url(#sh)"/></g>
+</svg>
+</header>
+<main>
+<section><div class="in">
+<h2>1. 스펙트럼은 어떻게 만들어질까?</h2>
+<h3>먼저 예측하기: 같은 수소라면 흡수선과 방출선의 위치는?</h3>
+<div id="pre" class="row"></div>
+<svg id="lab" viewBox="0 0 640 230" role="img" aria-label="빛이 프리즘을 지나는 실험 그림" style="width:100%;background:var(--deep);border-radius:14px"></svg>
+<div id="mode" class="row"></div>
+<div><div class="cap"><span id="mt"></span></div><div class="strip" id="s1"></div></div>
+<div id="cmp" hidden><div class="cap"><span>수소의 흡수 스펙트럼</span></div><div class="strip" id="c1"></div><div class="cap" style="margin-top:10px"><span>수소의 방출 스펙트럼</span></div><div class="strip" id="c2"></div></div>
+<p id="m1" class="msg" role="status"></p>
+</div></section>
+<style>
+#pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#pick button{padding:8px 2px;border-color:transparent;font-size:15px}#pick svg{display:block;width:min(100%,86px);margin:0 auto 4px}
+#pick button[aria-pressed=true]{background:#3b2548;color:var(--ink);border-color:var(--sun)}
+#board{position:relative;display:grid;gap:14px;background:var(--bg);border-radius:14px;padding:16px 14px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hot);cursor:pointer}
+label{display:grid;font-weight:500}
+.strip b{position:absolute;top:0;bottom:0;border-left:2px dashed #fff;mix-blend-mode:difference}
+</style>
+<section><div class="in">
+<h2>2. 행성의 대기에서 원소 찾기</h2>
+<p>원소마다 선이 나타나는 위치가 달라서, 선은 원소의 지문과 같습니다. 아래 원소를 눌러 방출선을 꺼내고, 분석할 스펙트럼의 선과 위치가 <b>모두</b> 맞는지 비교하세요.</p>
+<div id="pick"></div>
+<div id="board">
+<div><div class="cap"><span id="tt"></span></div><div class="strip" id="tg" style="height:84px"></div><div class="ax" id="ax"></div></div>
+<div id="refs" style="display:grid;gap:12px"></div>
+<label><span id="gl"></span><input type="range" id="guide" min="0" max="1000" value="500"></label>
+</div>
+<div><h3 style="margin-bottom:10px">확대해서 보기</h3><div id="zoom" class="row"></div></div>
+<div><h3 style="margin-bottom:10px">들어 있다고 생각하는 원소</h3><div id="els" class="row"></div></div>
+<div><button id="chk" class="main">분석 결과 확인</button></div>
+<p id="m2" class="msg" role="status"></p>
+</div></section>
+<style>
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:12px 10px 12px 0;border-bottom:1px solid #5a4167}th{color:var(--dim);font-weight:500}td:first-child{font-weight:700;white-space:nowrap}
+@media(max-width:600px){table{font-size:15px}}
+</style>
+<section><div class="in">
+<h2>3. 분석 기록</h2>
+<table><thead><tr><th>행성</th><th>찾은 원소</th><th>결정적 단서</th></tr></thead><tbody id="log"></tbody></table>
+<p>이 활동의 행성은 가상의 행성이고, 선의 수와 진하기는 단순하게 나타냈습니다. 실제로 외계 가스 행성의 대기에서 이 방법으로 나트륨을 찾아냈습니다. 실제 관측에서는 별빛에 원래 있던 흡수선과 구별하려고, 행성이 별 앞을 지날 때와 지나지 않을 때를 비교합니다.</p>
+</div></section>
+<section><div class="in">
+<h2>4. 확인 문제</h2>
+<div id="quiz" style="display:grid;gap:32px"></div>
+</div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const E={H:['수소',[410.2,434,486.1,656.3]],He:['헬륨',[447.1,471.3,492.2,501.6,587.6,667.8]],Li:['리튬',[610.4,670.8]],Na:['나트륨',[589,589.6]],Mg:['마그네슘',[516.7,517.3,518.4]]};
+const K=Object.keys(E);
+const T=[
+{n:'연습',t:'기체 X의 방출 스펙트럼',s:['H','Li'],em:1,c:['#ff8262','#ffdf9a'],h:'X는 두 가지 원소를 섞은 기체입니다. 두 원소의 선이 함께 나타납니다.'},
+{n:'행성 가',t:'행성 가의 흡수 스펙트럼',s:['H','He'],c:['#e9b58a','#a4523f'],h:'검은 선이 10개 보입니다. 어떤 원소들의 선일까요?',w:'수소 선 4개와 헬륨 선 6개로 모든 선이 설명됩니다.'},
+{n:'행성 나',t:'행성 나의 흡수 스펙트럼',s:['H','He','Na'],c:['#f0cf6a','#b87a2c'],h:'노란색 부분의 선이 정말 한 개일까요? 확대해서 확인하세요.',w:'노란색을 확대하면 헬륨 선(588 nm) 옆에 나트륨 선 2개(589 nm 부근)가 따로 보입니다.'},
+{n:'행성 다',t:'행성 다의 흡수 스펙트럼',s:['H','He','Li'],c:['#d98aa8','#8a3a63'],h:'빨간색 부분을 확대해서 확인하세요.',w:'빨간색을 확대하면 헬륨 선(668 nm) 옆에 리튬 선(671 nm)이 따로 보입니다. 610 nm의 선도 리튬의 것입니다.'},
+{n:'행성 라',t:'행성 라의 흡수 스펙트럼',s:['H','He','Na','Mg'],c:['#8fc4c9','#3f7687'],h:'가장 복잡한 행성입니다. 초록색과 노란색을 모두 확대해 보세요.',w:'초록색의 선 3개(517~518 nm)는 마그네슘, 노란색 589 nm 부근의 선 2개는 나트륨의 것입니다.'}];
+const Z=[['전체',380,720],['파란색 쪽',400,500],['초록색',495,525],['노란색',580,597],['빨간색',650,680]];
+const lin=s=>[...new Set(s.flatMap(k=>E[k][1]))].sort((a,b)=>a-b);
+const col=w=>{let r=0,g=0,b=0;if(w<440){r=(440-w)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=(510-w)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=(645-w)/65}else r=1;
+ const f=w<420?.45+.55*(w-380)/40:w>670?1-.5*(w-670)/50:1;return `rgb(${[r,g,b].map(v=>Math.round(255*Math.pow(Math.max(0,v)*f,.8))).join()})`};
+const grad=(a,b)=>`linear-gradient(90deg,${Array.from({length:41},(_,i)=>col(a+(b-a)*i/40)).join()})`;
+const paint=(el,ls,em,z=Z[0],marks=[],g=null)=>{const [,a,b]=z,p=w=>(w-a)/(b-a)*100,v=w=>w>=a&&w<=b;
+ el.style.background=em?'#09060c':grad(a,b);
+ el.innerHTML=ls.filter(v).map(w=>`<i style="left:${p(w)}%;background:${em?col(w):'#09060c'}"></i>`).join('')+marks.filter(v).map(w=>`<u style="left:${p(w)}%"></u>`).join('')+(g==null?'':`<b style="left:${g/10}%"></b>`)};
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+
+let mode=0,seen={0:1},guess=null;
+const M=[['별빛만','연속 스펙트럼: 모든 색이 이어져 나타난다'],['별빛 + 저온의 수소','흡수 스펙트럼: 연속 스펙트럼에 검은 선이 생긴다'],['고온의 수소만','방출 스펙트럼: 검은 바탕에 밝은 선만 나타난다']];
+const one=()=>{
+ press($('mode'),i=>i===mode);$('mt').textContent=M[mode][1];paint($('s1'),mode?E.H[1]:[],mode===2);
+ const bow=[410,455,490,540,580,610,660],hl=[410,434,486,656],ry=w=>78+(660-w)/250*110;
+ $('lab').innerHTML=(mode<2?'<circle cx="62" cy="115" r="44" fill="#ffdf9a"/><text x="62" y="195" fill="#fff1df" text-anchor="middle" font-size="22">별</text><path d="M106 115H415" stroke="#fff4cf" stroke-width="9"/>':'<path d="M260 115H415" stroke="#e58bc0" stroke-width="7"/>')+
+ (mode?`<ellipse cx="240" cy="115" rx="66" ry="48" fill="${mode===1?'#5d86c9':'#f0689e'}" opacity=".85"/><text x="240" y="195" fill="#fff1df" text-anchor="middle" font-size="22">${mode===1?'저온':'고온'}의 수소</text>`:'')+
+ (mode===2?hl.map(w=>`<path d="M440 115L600 ${ry(w)}" stroke="${col(w)}" stroke-width="4"/>`).join(''):bow.map(w=>`<path d="M440 115L600 ${ry(w)-9}V${ry(w)+10}Z" fill="${col(w)}"/>`).join('')+(mode?hl.map(w=>`<path d="M440 115L600 ${ry(w)}" stroke="#170b1f" stroke-width="3"/>`).join(''):''))+
+ '<path d="M430 62l46 100h-92z" fill="#e9e3f3" opacity=".8"/><text x="430" y="195" fill="#fff1df" text-anchor="middle" font-size="22">프리즘</text>';
+ const ok=seen[1]&&seen[2];$('cmp').hidden=!ok;paint($('c1'),E.H[1],0);paint($('c2'),E.H[1],1);
+ $('m1').className='msg'+(ok?' ok':'');
+ $('m1').innerHTML=ok?`<b>${guess==null?'비교 완료!':guess===0?'예측이 맞았어요.':'예측과 결과가 달랐네요.'}</b> 두 스펙트럼을 나란히 놓으면 선의 위치가 똑같습니다. 원소는 자기가 방출하는 빛과 같은 파장의 빛을 흡수하기 때문입니다.`:'<b>미션</b> 세 가지 조건을 모두 눌러 스펙트럼을 비교하세요.'};
+chips($('pre'),['같다','다르다'],i=>{guess=i;press($('pre'),j=>j===i);one()});
+chips($('mode'),M.map(m=>m[0]),i=>{mode=i;seen[i]=1;one()});one();
+
+let cur=0,z=0,g=500,sel=[],done={},checked=false;
+try{done=JSON.parse(localStorage.getItem('gas-done'))||{}}catch(e){}
+const ball=(c,x)=>x?`<svg viewBox="0 0 80 80"><rect x="28" y="6" width="24" height="68" rx="10" fill="${c[0]}"/><path d="M32 6h16M32 74h16" stroke="#fff1df" stroke-width="7"/></svg>`:`<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="${c[0]}"/><path d="M8 26q32 9 64 0l3 11q-35 10-70 0zM9 55q31 9 62 0l-6 9q-25 7-50 0z" fill="${c[1]}"/><path d="M52 7a35 35 0 0 1 0 66 48 48 0 0 0 0-66z" fill="#170b1f" opacity=".45"/></svg>`;
+chips($('pick'),T.map(t=>ball(t.c,t.em)+`<span>${t.n}</span>`),i=>{cur=i;z=0;sel=[];checked=false;two()});
+chips($('zoom'),Z.map(x=>x[0]),i=>{z=i;two()});
+chips($('els'),K.map(k=>`${E[k][0]} ${k}`),i=>{const k=K[i];sel=sel.includes(k)?sel.filter(x=>x!==k):[...sel,k];checked=false;two()});
+const strips=()=>{const t=T[cur],L=lin(t.s),S=lin(sel),left=checked?L.filter(w=>!S.includes(w)):[];
+ paint($('tg'),L,t.em,Z[z],left,g);
+ [...$('refs').children].forEach((d,i)=>paint(d.lastElementChild,E[sel[i]][1],1,Z[z],[],g));
+ const w=Z[z][1]+(Z[z][2]-Z[z][1])*g/1000;$('gl').textContent=`기준선 옮기기: ${z?w.toFixed(1):Math.round(w)} nm`};
+const two=()=>{
+ const t=T[cur],L=lin(t.s),bad=sel.filter(k=>!t.s.includes(k)),miss=L.filter(w=>!lin(sel).includes(w));
+ press($('pick'),i=>i===cur);press($('zoom'),i=>i===z);press($('els'),i=>sel.includes(K[i]));
+ [...$('pick').children].forEach((b,i)=>b.lastElementChild.textContent=T[i].n+(done[i]?' ✓':''));
+ $('tt').textContent=t.t;$('ax').innerHTML=`<span>${Z[z][1]} nm</span><span>파장</span><span>${Z[z][2]} nm</span>`;
+ $('refs').innerHTML=sel.map(k=>`<div><div class="cap"><span>${E[k][0]}(${k})의 방출선</span></div><div class="strip" style="height:44px"></div></div>`).join('');
+ strips();
+ const ok=checked&&!bad.length&&!miss.length,m=$('m2');m.className='msg'+(ok?' ok':'');
+ const nm=a=>a.map(k=>E[k][0]).join(', ');
+ if(ok)m.innerHTML=`<b>분석 성공!</b> ${t.w||'수소 선 4개와 리튬 선 2개가 함께 보입니다. 이제 행성을 골라 검은 선을 같은 방법으로 분석하세요.'}`;
+ else if(checked&&!sel.length)m.innerHTML='먼저 원소를 하나 이상 골라 주세요.';
+ else if(checked)m.innerHTML='<b>다시 살펴보세요.</b> '+(bad.length?`${nm(bad)}의 선 중에 이 스펙트럼에 없는 것이 있습니다. `:'')+(miss.length?`아직 설명하지 못한 선이 ${miss.length}개 있습니다. 전체 화면에서 흰 삼각형으로 표시된 선을 보세요.`:'');
+ else m.innerHTML=`<b>미션</b> ${t.h}`};
+$('chk').onclick=()=>{checked=true;const t=T[cur];if(sel.length===t.s.length&&sel.every(k=>t.s.includes(k))){done[cur]=1;try{localStorage.setItem('gas-done',JSON.stringify(done))}catch(e){}}two();log()};
+$('guide').oninput=e=>{g=+e.target.value;strips()};
+$('board').onclick=e=>{const s=e.target.closest('.strip');if(!s)return;const r=s.getBoundingClientRect();g=Math.max(0,Math.min(1000,(e.clientX-r.left)/r.width*1000));$('guide').value=g;strips()};
+const log=()=>$('log').innerHTML=T.slice(1).map((t,i)=>`<tr><td>${t.n}</td>${done[i+1]?`<td>${t.s.map(k=>E[k][0]).join(', ')}</td><td>${t.w}</td>`:'<td>분석 전</td><td>2번 활동에서 분석하세요.</td>'}</tr>`).join('');
+two();log();
+
+const Q=[
+{q:'흡수 스펙트럼이 만들어지는 경우는?',o:['고온의 기체가 스스로 빛을 낼 때','별빛이 저온의 기체를 통과했을 때','별빛이 아무것도 거치지 않았을 때'],a:1,w:'저온의 기체가 특정한 파장의 빛을 흡수해서, 그 자리에 검은 선이 남습니다.'},
+{q:'네 행성의 대기에서 공통으로 찾은 원소는?',o:['수소와 헬륨','수소와 나트륨','헬륨과 리튬'],a:0,w:'네 행성 모두에 수소와 헬륨이 있습니다. 태양계의 목성과 토성도 주로 수소와 헬륨으로 이루어져 있습니다.'},
+{q:'어떤 행성의 흡수 스펙트럼에 원소 A의 방출선과 같은 위치의 검은 선이 모두 나타났다. 옳은 것만을 모두 고른 것은?',b:['ㄱ. 이 행성의 대기에는 A가 있다.','ㄴ. A의 흡수선과 방출선은 파장이 같다.','ㄷ. 선의 수가 많은 원소일수록 대기에 더 많이 들어 있다.'],o:['ㄱ','ㄱ, ㄴ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],a:1,w:'선의 수와 위치는 원소의 종류에 따라 정해집니다. 선이 많다고 그 원소의 양이 많은 것은 아니므로 ㄷ은 틀렸습니다.'}];
+$('quiz').innerHTML=Q.map((q,i)=>`<div style="display:grid;gap:12px"><h3>${q.q}</h3>${q.b?`<p>${q.b.join('<br>')}</p>`:''}<div class="row" id="q${i}"></div><p class="msg" id="r${i}" role="status" hidden></p></div>`).join('');
+Q.forEach((q,i)=>chips($('q'+i),q.o,j=>{press($('q'+i),n=>n===j);const r=$('r'+i),ok=j===q.a;r.hidden=false;r.className='msg'+(ok?' ok':'');r.innerHTML=ok?`<b>맞았어요.</b> ${q.w}`:'<b>다시 생각해 보세요.</b> 위 활동으로 돌아가 확인해 보세요.'}));
+}
+</script>
+</body>
+</html>
