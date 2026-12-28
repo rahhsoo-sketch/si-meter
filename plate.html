@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>판의 경계 실험실</title>
+<meta name="claude:search" content="판 구조론을 조작으로 배우는 한국어 지구과학 페이지. 대륙 지각, 해양 지각, 맨틀, 암석권을 눌러 보고, 판의 종류와 방향을 골라 발산형, 수렴형, 보존형 경계를 만들고, 맨틀 대류를 조절한다. 벽돌색, 옅은 바다색, 주황, 청록 화면의 해령, 해구, 습곡 산맥, 변환 단층 시뮬레이션.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#2a1711;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.1}h2{font-size:clamp(26px,5vw,36px);line-height:1.2}h3{font-size:19px}
+section{--b:#7a2e1d;--i:#fff;background:var(--b);color:var(--i);padding:clamp(28px,4.5vw,56px) 0}
+.in{max-width:1000px;margin:auto;padding:0 max(5vw,16px);display:grid;gap:18px}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:46px;padding:9px 16px;border:2px solid var(--i);border-radius:10px;background:none;color:var(--i);cursor:pointer}
+button[aria-pressed=true]{background:var(--i);color:var(--b)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ffb800;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{border:2px solid var(--i);border-radius:12px;padding:14px 16px}.msg.ok{background:var(--i);color:var(--b)}
+canvas,.pic{display:block;width:100%;border-radius:16px}.pic text{font-family:inherit}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--i);cursor:pointer}
+label{display:grid;font-weight:500}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}.out b{display:block;font-size:clamp(17px,4.4vw,23px);line-height:1.35}.out span{font-size:14px}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}.sw h3{margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section><div class="in">
+<div><h1>판의 경계 실험실</h1><p style="margin-top:8px">지구의 겉은 10여 개의 판으로 나뉘어 1년에 몇 cm씩 움직입니다. 판이 무엇으로 이루어졌는지부터 살펴보세요.</p></div>
+<h2>1. 지각, 맨틀, 그리고 판</h2>
+<div id="vw" class="row"></div>
+<svg id="lay" class="pic" viewBox="0 0 640 430" role="img" aria-label="땅속 단면"></svg>
+<div id="ly" class="row"></div>
+<div id="o1" class="out"></div>
+<p id="m1" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#d2ede8;--i:#12302f"><div class="in">
+<h2>2. 판을 움직여 경계 만들기</h2>
+<h3>먼저 예측하기: 해양판과 대륙판이 부딪히면 어느 쪽이 가라앉을까?</h3>
+<div id="pre" class="row"></div>
+<div class="sw"><div><h3>왼쪽 판</h3><div id="pl" class="row"></div></div><div><h3>오른쪽 판</h3><div id="pr" class="row"></div></div></div>
+<div><h3 style="margin-bottom:8px">움직이는 방향</h3><div id="mv" class="row"></div></div>
+<canvas id="c2" style="height:clamp(320px,44vw,420px)" role="img" aria-label="판의 경계 단면"></canvas>
+<label><span>시간 흘리기</span><input type="range" id="tm" min="0" max="100" value="0"></label>
+<div id="o2" class="out"></div>
+<p id="m2" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#ff9255;--i:#2c1206"><div class="in">
+<h2>3. 판은 왜 움직일까?</h2>
+<p>맨틀은 단단한 고체지만, 아주 오랜 시간에 걸쳐 천천히 흐릅니다. 뜨거운 맨틀은 올라오고 식은 맨틀은 가라앉습니다. 지구 속 열을 조절해 보세요.</p>
+<canvas id="c3" style="height:340px" role="img" aria-label="맨틀 대류와 판의 이동"></canvas>
+<label><span id="hl"></span><input type="range" id="ht" min="0" max="100" value="60"></label>
+<p id="m3" class="msg" role="status"></p>
+</div></section>
+<style>
+#cards{display:flex;flex-wrap:wrap;gap:8px}#bx{display:grid;gap:8px}
+#bx button{text-align:left;min-height:78px;border:0;color:#fff;font-size:18px;font-weight:700;padding:12px 14px}#bx small{display:block;font-size:15px;font-weight:400;line-height:1.5}
+</style>
+<section style="--b:#1b4c60"><div class="in">
+<h2>4. 세계의 실제 경계 분류하기</h2>
+<p>카드를 하나 누른 다음, 알맞은 경계를 누르세요.</p>
+<div id="cards"></div><div id="bx"></div>
+<p id="m4" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#2a1711"><div class="in">
+<h2>확인 문제</h2>
+<div id="quiz" style="display:grid;gap:32px"></div>
+<p style="border-top:1px solid #7a5a4e;padding-top:18px">두께, 높이, 속도는 실제 비율이 아닌 모형입니다. 두께와 밀도는 대략적인 평균값입니다. 판을 움직이는 힘은 맨틀 대류와 함께, 가라앉는 판이 뒤쪽 판을 잡아당기는 힘이 크게 작용하는 것으로 알려져 있습니다.</p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mx=(a,b,t)=>a+(b-a)*t,md=(a,n)=>((a%n)+n)%n,ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+const msg=(id,h,ok)=>{$(id).className='msg'+(ok?' ok':'');$(id).innerHTML=h};
+const out=(id,r)=>$(id).innerHTML=r.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),V=[],redraw=()=>{if(calm.matches)V.forEach(v=>v.draw(1.3,0))};
+const view=(id,draw)=>{const c=$(id),g=c.getContext('2d'),v={on:true,W:0,H:0,draw:(t,d)=>{if(v.W){g.globalAlpha=1;g.setLineDash([]);draw(g,v.W,v.H,calm.matches?1.3:t,d)}}};
+ v.ro=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);v.W=c.clientWidth;v.H=c.clientHeight;c.width=v.W*d;c.height=v.H*d;g.setTransform(d,0,0,d,0,0);v.draw(performance.now()/1000,0)});v.ro.observe(c);v.io=new IntersectionObserver(e=>v.on=e[0].isIntersecting);v.io.observe(c);V.push(v)};
+const K={cc:'#c99a62',oc:'#4b4f58',lm:'#8d9a6b',as:'#e8743a',sea:'#4aa3d8',sky:'#e9f6fb',ink:'#241510',mag:'#ff4a1c'};
+const lab=(g,W,s,x,y,z=15,c=K.ink)=>{g.font=`700 ${z}px "IBM Plex Sans KR","Noto Sans KR",sans-serif`;g.textAlign='center';const w=g.measureText(s).width/2+5;x=cl(x,w,W-w);y=Math.max(y,20);g.lineJoin='round';g.lineWidth=4;g.strokeStyle='rgba(255,255,255,.9)';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)};
+const line=(g,p,c,w=3)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()};
+const arrow=(g,x,y,u,v,c,w=6)=>{const a=Math.atan2(v-y,u-x);line(g,[[x,y],[u,v]],c,w);line(g,[[u+Math.cos(a+2.5)*w*2.3,v+Math.sin(a+2.5)*w*2.3],[u,v],[u+Math.cos(a-2.5)*w*2.3,v+Math.sin(a-2.5)*w*2.3]],c,w)};
+
+/* 1. 층 */
+let vm=0,ls=0;const lseen={};
+const L0=[['대륙 지각','평균 약 35 km','약 2.7 g/cm³','화강암질 암석이 많아 가볍습니다. 두껍고 가벼워서 맨틀 위에 높이 떠 있습니다.'],['해양 지각','약 5~10 km','약 3.0 g/cm³','현무암질 암석이라 대륙 지각보다 얇고 무겁습니다. 그래서 낮은 곳에 자리 잡아 바다가 됩니다.'],['맨틀','약 2900 km 깊이까지','약 3.3 g/cm³ 이상','지구 부피의 약 80 %를 차지합니다. 고체지만 뜨거워서 아주 천천히 흐릅니다.']];
+const L1=[['암석권 = 판','평균 약 100 km','단단함','<b>지각과 맨틀의 윗부분</b>을 합친 단단한 층입니다. 이것이 조각난 것이 판입니다. 판은 지각만을 뜻하지 않습니다.'],['연약권','약 100~400 km 깊이','무르고 잘 흐름','암석권 아래의 맨틀입니다. 고체지만 일부가 녹아 있어 무르고, 판이 그 위에서 움직입니다.']];
+const one=()=>{const D=vm?L1:L0,s=ls;lseen[vm+''+s]=1;const op=i=>i===s?1:.42,CT='M0 92L60 78L110 60L150 84L210 70L270 96L330 118L372 168L372 200Q250 240 120 232L0 236Z',OC='M372 168L640 172V200L372 200Z',LM='M0 236L120 232Q250 240 372 200L640 200V275Q420 285 300 310L0 316Z',AS='M0 316L300 310Q420 285 640 275V430H0Z',pt=(d,f,o,k)=>`<path d="${d}" fill="${f}" opacity="${o}" data-k="${k}" style="cursor:pointer"/>`;
+ $('lay').innerHTML=`<rect width="640" height="430" fill="${K.sky}"/><path d="M325 118H640V175H360Z" fill="${K.sea}"/><rect y="118" width="640" height="312" fill="#fff" opacity="0"/>`+(vm?`<g opacity="${op(0)}" data-k="0" style="cursor:pointer">${pt(CT,K.cc,1,0)+pt(OC,K.oc,1,0)+pt(LM,K.lm,1,0)}</g>`+pt(AS,K.as,op(1),1):pt(CT,K.cc,op(0),0)+pt(OC,K.oc,op(1),1)+`<g opacity="${op(2)}">${pt(LM,K.lm,1,2)+pt(AS,'#c98a4a',1,2)}</g>`)+
+ (vm?`<path d="M620 176V272M612 176h16M612 272h16" stroke="${K.ink}" stroke-width="4" fill="none"/>`:'')+[['바다',500,154],...(vm?[['암석권(판)',230,180],['연약권',330,380]]:[['대륙 지각',170,160],['해양 지각',505,193],['맨틀',330,350]])].map(([t,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${t==='해양 지각'?21:26}" font-weight="700" fill="${t==='해양 지각'?'#fff':K.ink}">${t}</text>`).join('');
+ press($('vw'),i=>i===vm);chips($('ly'),D.map(x=>x[0]),i=>{ls=i;one()});press($('ly'),i=>i===s);out('o1',[[vm?'두께 또는 깊이':'두께 또는 깊이',D[s][1]],[vm?'성질':'평균 밀도',D[s][2]]]);const n=Object.keys(lseen).length;msg('m1',`<b>${D[s][0]}:</b> ${D[s][3]}`+(n===5?'<br><b>모두 확인했어요!</b> 해양판은 대륙판보다 얇고 무겁습니다. 이 차이가 아래 실험의 열쇠입니다.':'<br><b>미션</b> 두 가지 방법으로 나누어 다섯 층을 모두 눌러 보세요.'),n===5)};
+$('lay').onclick=e=>{const k=e.target.dataset.k;if(k!=null){ls=+k;one()}};chips($('vw'),['재료로 나누기: 지각과 맨틀','단단함으로 나누기: 판'],i=>{vm=i;ls=0;one()});one();
+
+/* 2. 경계: 세로 줄 단위로 그리는 단면. 0 대륙판, 1 해양판 */
+let A=1,B=0,mv=1,u=0,guess=null;const found={};
+const key=()=>mv===0?(A?'od':'dc'):mv===2?'t':A+B===0?'cc':A+B===2?'oo':'oc';
+const flash=(g,x,y,t,f)=>{const p=md(t*.9+f,1);if(p<.5){g.globalAlpha=1-p*2;g.strokeStyle='#d4145a';g.lineWidth=3;[6,12].forEach(r=>{g.beginPath();g.arc(x,y,r*(.5+p*2.2),0,7);g.stroke()})}g.globalAlpha=1;g.fillStyle='#d4145a';g.beginPath();g.arc(x,y,3.5,0,7);g.fill()};
+view('c2',(g,W,H,t)=>{const k=key(),X0=W/2,sea=H*.3,ct=H*.15,ot=H*.05,lt=H*.13,yc=sea-H*.05,yo=sea+H*.075,e=u;
+ if(k==='t'){const d=e*H*.17;g.fillStyle='#7fae6a';g.fillRect(0,0,W,H);[[0,X0,-1,'#8fba74'],[X0,W,1,'#7aa865']].forEach(([a,b,s,c])=>{g.save();g.beginPath();g.rect(a,0,b-a,H);g.clip();g.fillStyle=c;g.fillRect(a,0,b-a,H);g.translate(0,s*d);
+   for(let i=-3;i<9;i++){const y=i*H*.17;g.globalAlpha=.25;line(g,[[a,y],[b,y]],'#fff',1.5);g.globalAlpha=1}line(g,[[0,H*.5],[W,H*.5]],'#4aa3d8',15);line(g,[[0,H*.36],[W,H*.36]],'#5b4a3f',11);line(g,[[0,H*.36],[W,H*.36]],'#fff',1.5);for(let i=0;i<8;i++){const x=a+(b-a)*(.12+.11*i),y=H*(.62+.07*(i%2));g.fillStyle='#2f6b3a';g.beginPath();g.arc(x,y,8,0,7);g.fill()}g.restore()});
+  line(g,Array.from({length:13},(_,i)=>[X0+(i%2?3:-3),i*H/12]),'#3a241a',4);if(e>.03)[.15,.36,.57,.8].forEach((y,i)=>flash(g,X0,H*y,t,i*.27));arrow(g,W*.14,H*.72,W*.14,H*.72-H*.26,'#fff',7);arrow(g,W*.86,H*.24,W*.86,H*.24+H*.26,'#fff',7);lab(g,W,'위에서 내려다본 모습',X0,22,14);lab(g,W,'변환 단층',X0,H-14,17);if(e>.3)lab(g,W,'어긋난 강과 도로',W*.3,H*.58,14);return}
+ g.fillStyle=K.sky;g.fillRect(0,0,W,H);const q=g.createLinearGradient(0,sea,0,H);q.addColorStop(0,'#e8743a');q.addColorStop(1,'#c23a1a');g.fillStyle=q;g.fillRect(0,sea,W,H);
+ const col=(x,top,th,c,l,w=2.2)=>{g.fillStyle=K.lm;g.fillRect(x,top+th-1,w,l+1);g.fillStyle=c;g.fillRect(x,top,w,th)};const water=(f,c=K.sea)=>{g.fillStyle=c;for(let x=0;x<W;x+=2){const y=f(x);if(y>sea)g.fillRect(x,sea,2.2,y-sea)}g.globalAlpha=1};
+ const pa=(s)=>{const y=(s<0?(A?yo+ot:yc+ct):(B?yo+ot:yc+ct))+lt*.5,o=mv?1:-1,a=mv?(s<0?W*.1:W*.9):(s<0?W*.17:W*.83);arrow(g,a,y,a+(-s*o)*W*.1,y,'#fff',6)};
+ if(mv===0){const D=W*.34,d=e*D,o=A,E=o?d:cl((e-.42)/.58)*D*.8,S=W*.13,dep=o?1:cl(e/.42),tops=[];for(let x=0;x<W;x+=2){const a=Math.abs(x-X0);let c=o?0:mx(1,ss(E,E+S,a),dep);const rg=(o?e:cl((e-.45)*2.2))*H*.055*Math.exp(-a/(W*.09)),top=mx(yo,yc,c)-rg,th=mx(ot,ct,c),new_=o?a<d:a<E+S*.3&&E>0;let cc=c>.45||(!o&&E===0)?K.cc:K.oc;if(new_&&c<.45)cc=Math.floor((E+(o?0:S*.3)-a)/(W*.035))%2?'#8a5a4a':'#6b6f7b';const thin=(o||E>0?cl(a/(W*.3)+.12+(1-e)*.6*(o?1:0),0,1):mx(1,cl(a/(W*.3)+.25),dep));col(x,top,th,cc,lt*thin);tops.push(top)}
+  water(x=>tops[x/2|0],o||e>.62?K.sea:K.sky);const ty=tops[X0/2|0];if(e>.08){g.fillStyle=K.mag;g.beginPath();g.moveTo(X0-W*.045,H);g.quadraticCurveTo(X0-4,H*.66,X0-2,ty+2);g.lineTo(X0+2,ty+2);g.quadraticCurveTo(X0+4,H*.66,X0+W*.045,H);g.fill();for(let i=0;i<4;i++){const p=md(t*.35+i/4,1);g.globalAlpha=Math.sin(p*3.14);g.fillStyle='#ffd34d';g.beginPath();g.arc(X0,mx(H-6,ty+10,p),3.5,0,7);g.fill()}g.globalAlpha=1;flash(g,X0-10,ty+ot*1.4+4,t,0);flash(g,X0+12,ty+ot*1.8+6,t,.5)}
+  pa(-1);pa(1);lab(g,W,o?(e>.1?'해령':'해양판과 해양판'):e<.12?'대륙판과 대륙판':e<.62?'열곡대':'새로운 바다와 해령',X0,(o||e>.62?sea:yc)-14,17);if(o&&e>.35){lab(g,W,'새로 생긴 해양 지각',X0,yo+ot+lt+26,14)}lab(g,W,'맨틀',W*.12,H-14,15)}
+ else if(k==='cc'){const tops=[];for(let x=0;x<W;x+=2){const a=(x-X0)/(W*.17),b=Math.exp(-a*a)*e,j=b*H*.03*(Math.sin(x*.21)+.6*Math.sin(x*.47+1)),top=yc-b*H*.11-j,th=ct+b*(H*.11+H*.13);col(x,top,th,K.cc,lt);tops.push(top)}
+  for(let n=1;n<4;n++){g.globalAlpha=.4;line(g,Array.from({length:Math.floor(W/6)},(_,i)=>{const x=i*6,a=(x-X0)/(W*.17),b=Math.exp(-a*a)*e;return[x,tops[Math.min(tops.length-1,x/2|0)]+(ct+b*H*.24)*n/4+b*Math.sin(x*.12+n)*7]}),'#7a5226',2);g.globalAlpha=1}
+  if(e>.4){g.fillStyle='#fff';for(let x=0;x<W;x+=2){const y=tops[x/2|0];if(y<yc-H*.085)g.fillRect(x,y,2.2,Math.min(9,yc-H*.085-y))}}if(e>.1)[[-.06,.5],[.05,.8],[.0,1.2],[.12,.6]].forEach(([a,b],i)=>flash(g,X0+W*a,yc+ct*b,t,i*.23));pa(-1);pa(1);lab(g,W,e>.25?'습곡 산맥':'대륙판과 대륙판',X0,yc-e*H*.19-16,17);lab(g,W,'맨틀',W*.12,H-14,15)}
+ else{const mir=k==='oc'&&A===0;g.save();if(mir){g.translate(W,0);g.scale(-1,1)}const oR=k==='oo',XT=W*.42,ang=.82,len=e*Math.min(W*.62,H*.75),R=Math.min(W*.12,H*.17),pt=s=>{if(s<0)return[XT+s,yo,0];const as=R*ang;if(s<as){const a=s/R;return[XT+R*Math.sin(a),yo+R*(1-Math.cos(a)),a]}const r=s-as;return[XT+R*Math.sin(ang)+r*Math.cos(ang),yo+R*(1-Math.cos(ang))+r*Math.sin(ang),ang]};
+  const band=(o,w,c)=>{const p=[];for(let s=-XT-10;s<=len;s+=5){const[x,y,a]=pt(s);p.push([x-Math.sin(a)*o,y+Math.cos(a)*o])}g.strokeStyle=c;g.lineWidth=w;g.lineCap='butt';g.lineJoin='round';g.beginPath();p.forEach((a,i)=>i?g.lineTo(...a):g.moveTo(...a));g.stroke()};
+  const vx=XT+Math.min(W*.27,H*.36),tops=[];band(ot+lt/2,lt+1,K.lm);band(ot/2,ot,K.oc);
+  for(let x=0;x<W;x+=2){if(x<XT){tops.push(yo);continue}const a=x-XT,f=ss(0,W*.09,a),base=oR?yo:yc,mt=oR?Math.exp(-Math.pow((x-vx)/(W*.05),2))*e*H*.12:Math.exp(-Math.pow((x-vx)/(W*.1),2))*e*(H*.1+H*.018*Math.sin(x*.33)),top=mx(yo+e*H*.05,base-mt,f),bt=base+(oR?ot:ct)+lt,sl=yo+(a<R*Math.sin(ang)?R-Math.sqrt(Math.max(0,R*R-a*a)):R*(1-Math.cos(ang))+(a-R*Math.sin(ang))*Math.tan(ang)),bot=Math.min(bt,Math.max(top+3,e>.02?sl:bt)),th=Math.min(oR?ot+mt:ct+mt,bot-top);g.fillStyle=K.lm;g.fillRect(x,top,2.2,bot-top);g.fillStyle=oR?K.oc:K.cc;g.fillRect(x,top,2.2,th);tops.push(top)}
+  water(x=>x<XT+W*.09||oR?tops[x/2|0]:0);
+  const vt=tops[Math.min(tops.length-1,vx/2|0)];if(e>.55){const a=cl((e-.55)*3);const sy=yo+R*(1-Math.cos(ang))+(vx-XT-R*Math.sin(ang))*Math.tan(ang);g.globalAlpha=a;line(g,[[vx,sy-4],[vx,vt+4]],K.mag,7);for(let i=0;i<4;i++){const p=md(t*.4+i/4,1);g.fillStyle='#ffd34d';g.globalAlpha=a*Math.sin(p*3.14);g.beginPath();g.arc(vx,mx(sy-6,vt+6,p),3.2,0,7);g.fill()}g.globalAlpha=a;g.fillStyle='#8d8580';[0,1,2].forEach(i=>{const p=md(t*.25+i/3,1);g.globalAlpha=a*(1-p)*.7;g.beginPath();g.arc(vx+p*12,vt-6-p*30,5+p*9,0,7);g.fill()});g.globalAlpha=1}
+  if(e>.12)[.12,.32,.55,.8].forEach((f,i)=>{const s=f*len*1.02,[x,y]=pt(Math.max(8,s));if(s<len)flash(g,x,y+3,t,i*.27)});g.restore();
+  const m=x=>mir?W-x:x,sd=mir?-1:1;arrow(g,m(W*.05),yo+ot+lt*.5,m(W*.2),yo+ot+lt*.5,'#fff',6);const by=(oR?yo+ot:yc+ct)+lt*.5;arrow(g,m(W*.97),by,m(W*.84),by,'#fff',6);
+  lab(g,W,e>.12?'해구':'경계',m(XT+W*.005),sea-12,17);if(e>.55)lab(g,W,oR?'호상 열도':'화산과 습곡 산맥',m(vx+W*.07),vt-44<16?16:vt-44,16);if(e>.6)lab(g,W,'섭입하는 해양판',m(XT+Math.min(W*.2,H*.16)),Math.min(H-34,yo+H*.47),14);lab(g,W,'맨틀',m(W*.12),H-14,15)}});
+const R2={'od':['발산형','해령, 열곡','천발 지진','활발함','대서양 중앙 해령','두 해양판이 멀어지면 빈틈으로 마그마가 올라와 굳어 <b>새 해양 지각</b>이 만들어집니다. 줄무늬처럼 해령에서 멀수록 나이가 많습니다.'],
+ dc:['발산형','열곡대 → 새 바다','천발 지진','활발함','동아프리카 열곡대','대륙이 양쪽으로 당겨져 얇아지고 갈라져 <b>열곡대</b>가 됩니다. 더 벌어지면 바닷물이 들어와 홍해처럼 새로운 바다가 됩니다.'],
+ oc:['수렴형 (섭입)','해구, 습곡 산맥','천발~심발 지진','활발함','페루-칠레 해구와 안데스산맥','<b>무거운 해양판</b>이 가벼운 대륙판 아래로 가라앉아 해구가 생깁니다. 깊은 곳에서 물이 빠져나와 맨틀을 녹이면 마그마가 올라와 화산이 됩니다. 해양 지각은 여기서 맨틀로 돌아가 사라집니다.'],
+ oo:['수렴형 (섭입)','해구, 호상 열도','천발~심발 지진','활발함','마리아나 해구','둘 다 해양판이면 <b>더 오래되고 차가워 무거운 쪽</b>이 가라앉습니다. 화산이 바다 위로 솟아 활 모양으로 늘어선 섬, 호상 열도가 됩니다.'],
+ cc:['수렴형 (충돌)','거대한 습곡 산맥','천발~중발 지진','거의 없음','히말라야산맥','대륙판은 둘 다 가벼워 깊이 가라앉지 못합니다. 서로 밀어 지각이 휘고 두꺼워지며 <b>높은 습곡 산맥</b>이 솟습니다.'],
+ t:['보존형','변환 단층','천발 지진','거의 없음','산안드레아스 단층','두 판이 스치듯 어긋나 지각이 <b>만들어지지도 사라지지도 않습니다.</b> 마그마가 올라올 틈이 없어 화산은 거의 없고, 지진은 자주 일어납니다.']};
+const two=()=>{u=$('tm').value/100;const k=key(),r=R2[k];press($('pl'),i=>i===(A?1:0));press($('pr'),i=>i===(B?1:0));press($('mv'),i=>i===mv);const f=u>=.97;if(f)found[mv===1&&k!=='cc'?'s':k==='cc'?'c':mv===0?'d':'t']=1;const n=Object.keys(found).length;
+ out('o2',f||u>.5?[['경계의 종류',r[0]],['지형',r[1]],['지진',r[2]],['화산 활동',r[3]]]:[['경계의 종류',r[0]],['지형','시간을 더 흘려 보세요']]);
+ msg('m2',(f?`<b>${r[0]} 경계 완성!</b> ${r[5]}<br><b>실제 예:</b> ${r[4]}`+(k==='oc'&&guess!=null?`<br><b>${guess===0?'예측이 맞았어요.':'예측과 결과가 달랐네요.'}</b>`:''):'<b>미션</b> 막대를 끝까지 밀어 어떤 지형이 생기는지 보세요.')+(n===4?'<br><b>모든 경계를 만들었어요!</b> 발산형에서는 판이 만들어지고, 섭입하는 수렴형에서는 사라지고, 보존형에서는 그대로 보존됩니다.':`<br>발산, 섭입, 충돌, 보존 중 ${n}가지를 확인했습니다.`),f);redraw()};
+const setP=(l,r)=>{A=l;B=r;if(mv===0&&A!==B)B=A;$('tm').value=0;two()};
+chips($('pre'),['해양판','대륙판'],i=>{guess=i;press($('pre'),j=>j===i);two()});
+chips($('pl'),['대륙판','해양판'],i=>{if(mv===0)setP(i,i);else setP(i,B)});chips($('pr'),['대륙판','해양판'],i=>{if(mv===0)setP(i,i);else setP(A,i)});
+chips($('mv'),['멀어지기 (발산형)','가까워지기 (수렴형)','어긋나기 (보존형)'],i=>{mv=i;setP(A,B)});$('tm').oninput=two;two();
+
+/* 3. 대류 */
+let heat=.6,ph=0,pp=0;const Z=Array.from({length:90},(_,i)=>({s:i%2,r:.25+.72*Math.sqrt(Math.abs(Math.sin(i*12.9898+1)*43758.5)%1),f:i*2.4}));
+view('c3',(g,W,H,t,d)=>{ph+=d*heat*1.1;pp+=d*heat*16;const y0=62,yl=92,y1=H-26,q=g.createLinearGradient(0,yl,0,y1);q.addColorStop(0,'#f0a35c');q.addColorStop(1,`rgb(${mx(190,225,heat)},${mx(110,45,heat)},${mx(70,15,heat)})`);g.fillStyle=K.sky;g.fillRect(0,0,W,H);g.fillStyle=K.sea;g.globalAlpha=.8;g.fillRect(0,38,W,30);g.globalAlpha=1;g.fillStyle=q;g.fillRect(0,yl-6,W,y1-yl+6);g.fillStyle='#ffd34d';g.fillRect(0,y1,W,H-y1);lab(g,W,'뜨거운 핵',W/2,H-7,14);
+ Z.forEach(p=>{const cx=W*(p.s?.75:.25),a=p.f+ph*(p.s?1:-1),x=cx+Math.cos(a+Math.PI)*W*.225*p.r*(p.s?1:1),y=(yl+y1)/2+Math.sin(a+Math.PI)*(y1-yl)*.45*p.r,h=cl(((p.s?cx-x:x-cx)/(W*.225)+1)/2);g.globalAlpha=.9;g.fillStyle=`rgb(${Math.round(mx(120,255,h))},${Math.round(mx(60,225,h))},${Math.round(mx(45,120,h))})`;g.beginPath();g.arc(x,y,4.5,0,7);g.fill()});g.globalAlpha=1;
+ const top=x=>y0-Math.exp(-Math.abs(x-W/2)/(W*.06))*14;for(let x=0;x<W;x+=2){const y=top(x),a=Math.abs(x-W/2);g.fillStyle='#f0a35c';g.fillRect(x,y+8,2.2,yl-y-8);g.fillStyle=K.lm;g.fillRect(x,y+8,2.2,6+20*cl(a/(W*.35)));g.fillStyle=Math.floor(md(a-pp,48)/24)?K.oc:'#6b6f7b';g.fillRect(x,y,2.2,9)}
+ if(heat>.03){line(g,[[W/2,y1-6],[W/2,top(W/2)+3]],K.mag,5);[[W*.36,W*.2],[W*.64,W*.8]].forEach(([a,b])=>arrow(g,a,26,mx(a,b,.4+heat*.6),26,'#b02a10',5));[[W*.035,yl+26,W*.035,y1-44],[W*.965,yl+26,W*.965,y1-44]].forEach(a=>arrow(g,...a,'#5a2412',5))}
+ lab(g,W,'해령',W/2,y0-26<14?14:y0-26,15);lab(g,W,'가라앉음',W*.1,y1-12,13);lab(g,W,'가라앉음',W*.9,y1-12,13);lab(g,W,'솟아오름',W/2,y1-12,13)});
+const h3={};const three=()=>{const v=+$('ht').value;heat=v/100;if(v===0)h3.z=1;if(v>=90)h3.h=1;const ok=h3.z&&h3.h;$('hl').textContent=`지구 속 열: ${v===0?'없음':v<35?'적음':v<75?'보통':'많음'}`;msg('m3',(v===0?'<b>열이 없으면</b> 맨틀이 흐르지 않아 판도 멈춥니다. 새로운 산맥도, 화산도, 지진도 거의 생기지 않는 죽은 행성이 됩니다.':'가운데에서 솟아오른 맨틀이 양옆으로 퍼지며 판이 멀어지고, 식어서 가라앉는 곳에서는 판도 함께 내려갑니다. 솟는 곳이 <b>발산형</b>, 가라앉는 곳이 <b>수렴형</b> 경계입니다.')+(ok?'<br><b>정리:</b> 판을 움직이는 에너지는 지구 내부의 열입니다. 실제 판은 1년에 수 cm, 손톱이 자라는 정도로 움직입니다.':'<br><b>미션</b> 열을 완전히 없애 보고, 가장 많게도 해 보세요.'),ok);redraw()};$('ht').oninput=three;three();
+
+let last=0;const loop=n=>{const t=n/1000,d=Math.min(.05,t-last);last=t;if(!calm.matches)V.forEach(v=>v.on&&v.draw(t,d));requestAnimationFrame(loop)};requestAnimationFrame(loop);
+
+/* 4. 분류 */
+const C=[['대서양 중앙 해령',0,'해양판이 멀어지며 새 해양 지각이 만들어집니다.'],['히말라야산맥',1,'인도판과 유라시아판, 두 대륙판이 충돌했습니다.'],['산안드레아스 단층',2,'태평양판과 북아메리카판이 어긋납니다.'],['일본 해구',1,'태평양판이 가라앉아 지진과 화산이 많습니다.'],['동아프리카 열곡대',0,'대륙이 갈라지고 있습니다.'],['안데스산맥',1,'해양판인 나스카판이 남아메리카판 아래로 들어갑니다.'],['아이슬란드',0,'해령이 바다 위로 드러난 섬입니다.'],['마리아나 해구',1,'세계에서 가장 깊은 해구로, 해양판이 해양판 아래로 들어갑니다.']];
+const BX=[['발산형 경계','판이 만들어짐','#b8401f'],['수렴형 경계','판이 사라지거나 충돌함','#2f6fa8'],['보존형 경계','판이 그대로 보존됨','#4d7a3a']];let pk=0,put={},note='';
+const four=()=>{$('cards').innerHTML=C.map((c,i)=>put[i]?'':`<button data-i="${i}" aria-pressed="${pk===i}">${c[0]}</button>`).join('');$('bx').innerHTML=BX.map((l,i)=>`<button data-k="${i}" style="background:${l[2]}">${l[0]} <small style="display:inline">${l[1]}</small><small>${C.filter((c,j)=>put[j]&&c[1]===i).map(c=>c[0]).join(' · ')||'&nbsp;'}</small></button>`).join('');const n=Object.keys(put).length,ok=n===C.length;msg('m4',(note?note+'<br>':'')+(ok?'<b>모두 분류했어요!</b>':`<b>미션</b> 카드 ${C.length-n}장이 남았습니다. 지금 고른 카드는 ‘${C[pk][0]}’입니다.`),ok)};
+$('cards').onclick=e=>{const b=e.target.closest('button');if(b){pk=+b.dataset.i;note='';four()}};$('bx').onclick=e=>{const b=e.target.closest('button');if(!b||pk==null)return;const c=C[pk];if(+b.dataset.k===c[1]){put[pk]=1;note=`<b>맞았어요.</b> ${c[0]}: ${c[2]}`;const n=C.findIndex((_,i)=>!put[i]);pk=n<0?null:n}else note=`<b>${BX[+b.dataset.k][0]}가 아닙니다.</b> 판이 어떻게 움직여야 생기는 지형일까요?`;four()};four();
+
+/* 문제 */
+const Q=[
+{q:'해양판과 대륙판이 만날 때 해양판이 아래로 들어가는 까닭은?',o:['해양 지각이 더 두껍기 때문','해양판의 밀도가 더 크기 때문','바닷물이 누르기 때문'],a:1,w:'해양 지각은 약 3.0, 대륙 지각은 약 2.7 g/cm³로 해양판이 더 무겁습니다.'},
+{q:'‘판’이 뜻하는 것은?',o:['지각만','맨틀 전체','지각과 맨틀의 윗부분을 합친 단단한 부분'],a:2,w:'판은 암석권의 조각입니다. 그 아래의 무른 연약권 위에서 움직입니다.'},
+{q:'판의 경계에 대한 설명으로 옳은 것만을 모두 고른 것은?',b:['ㄱ. 해령에서는 새로운 해양 지각이 만들어진다.','ㄴ. 보존형 경계에서는 화산 활동이 활발하다.','ㄷ. 두 대륙판이 충돌하면 습곡 산맥이 만들어진다.'],o:['ㄱ','ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄷ'],a:2,w:'보존형 경계에서는 지진은 자주 일어나지만 마그마가 올라올 틈이 없어 화산 활동은 거의 없습니다. ㄴ은 틀렸습니다.'}];
+$('quiz').innerHTML=Q.map((x,i)=>`<div style="display:grid;gap:12px"><h3>${x.q}</h3>${x.b?`<p>${x.b.join('<br>')}</p>`:''}<div class="row" id="q${i}"></div><p class="msg" id="r${i}" role="status" hidden></p></div>`).join('');
+Q.forEach((x,i)=>chips($('q'+i),x.o,k=>{press($('q'+i),n=>n===k);const y=k===x.a;$('r'+i).hidden=false;msg('r'+i,y?`<b>맞았어요.</b> ${x.w}`:'<b>다시 생각해 보세요.</b> 위 활동으로 돌아가 확인해 보세요.',y)}));
+}
+</script>
+</body>
+</html>
