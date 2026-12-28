@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DNA와 RNA 공방</title>
+<meta name="claude:search" content="DNA와 RNA를 직접 만들어 보는 한국어 생명과학 체험 페이지. 뉴클레오타이드를 5′에서 3′ 방향으로 잇고, 염기쌍을 맞추고, 사다리를 비틀어 이중나선을 만들고, RNA를 접어 리보자임으로 일을 시킨다. 민트색, 산호색, 파랑, 분홍 화면의 핵산 구조 시뮬레이션.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#14213d;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.1}h2{font-size:clamp(26px,5vw,36px);line-height:1.2}h3{font-size:19px}
+section{--b:#c3f0e0;--i:#14213d;background:var(--b);color:var(--i);padding:clamp(28px,4.5vw,56px) 0}
+.in{max-width:1000px;margin:auto;padding:0 max(5vw,16px);display:grid;gap:18px}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:46px;padding:9px 16px;border:2px solid var(--i);border-radius:10px;background:none;color:var(--i);cursor:pointer}
+button[aria-pressed=true]{background:var(--i);color:var(--b)}button:disabled{opacity:.4;cursor:default}
+.bs button{min-width:58px;font-size:20px;font-weight:700;color:#fff;border-color:#fff}
+:focus-visible{outline:3px solid #ff7a00;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{border:2px solid var(--i);border-radius:12px;padding:14px 16px}.msg.ok{background:var(--i);color:var(--b)}
+.pic,canvas{display:block;width:100%;border-radius:16px;background:#fff}.pic text{font-family:inherit}
+canvas{height:clamp(290px,38vw,360px)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--i);cursor:pointer}
+label{display:grid;font-weight:500}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}.out b{display:block;font-size:clamp(19px,4.8vw,26px);line-height:1.3}.out span{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section><div class="in">
+<div><h1>DNA와 RNA 공방</h1><p style="margin-top:8px">같은 재료로 만들어지는데 DNA는 정보를 보관하고, RNA는 일까지 합니다. 직접 만들며 까닭을 찾아보세요.</p></div>
+<h2>1. 뉴클레오타이드 잇기</h2>
+<p>뉴클레오타이드는 <b>인산(P), 당, 염기</b>로 이루어집니다. 염기를 눌러 가닥을 길게 이어 보세요.</p>
+<div id="ty" class="row"></div>
+<svg id="st" class="pic" viewBox="-28 0 696 256" role="img" aria-label="뉴클레오타이드가 이어진 가닥"></svg>
+<h3>어느 끝에 붙일까?</h3>
+<div id="en" class="row"></div>
+<div id="b1" class="row bs"></div>
+<div class="row"><button id="u1">비우기</button></div>
+<p id="m1" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#ffb8a3"><div class="in">
+<h2>2. 염기쌍 맞추기</h2>
+<p>위 가닥이 주어졌을 때 짝이 되는 아래 가닥을 만드세요. 새 가닥은 5′에서 3′ 방향으로 자랍니다.</p>
+<div id="md" class="row"></div>
+<svg id="pr" class="pic" viewBox="0 0 640 330" role="img" aria-label="두 가닥의 염기쌍"></svg>
+<div id="b2" class="row bs"></div>
+<div class="row"><button id="u2">처음부터</button></div>
+<p id="m2" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#0f2c6b;--i:#fff"><div class="in">
+<h2>3. DNA는 왜 비틀려 이중나선이 될까?</h2>
+<p>DNA는 물이 가득한 세포 속에 있습니다. 염기는 물을 싫어하고, 바깥쪽의 인산은 (−)전하를 띠어 물과 잘 어울립니다. 사다리를 비틀어 염기 사이의 물을 몰아내 보세요.</p>
+<h3>먼저 예측하기: 사다리를 비틀면 염기 사이의 간격은?</h3>
+<div id="pre" class="row"></div>
+<canvas id="hx" role="img" aria-label="사다리 모양 DNA를 비트는 모습"></canvas>
+<label><span>비틀기</span><input type="range" id="tw" min="0" max="36" value="0"></label>
+<div id="o3" class="out"></div>
+<p id="m3" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#ffd3e8"><div class="in">
+<h2>4. RNA는 왜 여러 모양이 될까?</h2>
+<p>RNA는 보통 짝이 되는 가닥 없이 <b>한 가닥</b>으로 있습니다. 그래서 자기 안에서 짝을 찾습니다. 염기 순서를 고르거나 직접 만들고, 접어 보세요.</p>
+<div id="ps" class="row"></div>
+<svg id="fd" class="pic" role="img" aria-label="RNA가 접히는 모습"></svg>
+<label><span>접기</span><input type="range" id="fu" min="0" max="100" value="0"></label>
+<p id="sq" style="font-weight:700;letter-spacing:.06em;overflow-wrap:anywhere"></p>
+<div id="b4" class="row bs"></div>
+<div class="row"><button id="bk">하나 빼기</button><button id="u4">비우기</button></div>
+<p id="m4" class="msg" role="status"></p>
+<h2 style="margin-top:22px">5. RNA에게 일 시키기: 리보자임</h2>
+<p>다른 RNA를 붙잡아 자르는 일을 맡길 분자를 골라 보세요.</p>
+<div id="wk" class="row"></div>
+<svg id="rz" class="pic" viewBox="0 0 640 320" role="img" aria-label="분자가 RNA를 자르는 모습"></svg>
+<label><span>표적 RNA 가져오기</span><input type="range" id="ru" min="0" max="100" value="0"></label>
+<p id="m5" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#14213d;--i:#fff"><div class="in">
+<h2>확인 문제</h2>
+<div id="quiz" style="display:grid;gap:32px"></div>
+<p style="border-top:1px solid #54628a;padding-top:18px">그림은 구조를 단순하게 나타낸 모형입니다. RNA 접기는 염기쌍이 많이 생기는 모양을 찾는 간단한 계산이고, 실제 RNA는 여기서 한 번 더 입체로 접힙니다. RNA도 두 가닥으로 짝을 이룰 수 있고, 바이러스 중에는 두 가닥 RNA를 가진 것도 있습니다.</p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mx=(a,b,t)=>a+(b-a)*t,ez=v=>v*v*(3-2*v),sg=(v,a,b)=>ez(cl((v-a)/(b-a)));
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+const msg=(id,h,ok)=>{$(id).className='msg'+(ok?' ok':'');$(id).innerHTML=h};
+const out=(id,r)=>$(id).innerHTML=r.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),INK='#14213d',PO='#e07b1a',DS='#5877b8',RS='#c2487f';
+const BC={A:'#1f8a55',T:'#cf2f45',U:'#c25a00',G:'#2459c4',C:'#7a42b8'},NM={A:'아데닌',T:'타이민',U:'유라실',G:'구아닌',C:'사이토신'};
+const tx=(x,y,s,z=22,c=INK,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="700" fill="${c}">${s}</text>`;
+const ci=(x,y,r,f,s='',z=20)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>${s?tx(x,y+z*.36,s,z,'#fff'):''}`;
+const ln=(d,c=INK,w=4,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const pent=(x,y,r,f)=>`<path d="M${[0,1,2,3,4].map(i=>`${(x+Math.sin(i*1.2566)*r).toFixed(1)} ${(y-Math.cos(i*1.2566)*r).toFixed(1)}`).join('L')}Z" fill="${f}"/>`;
+const bases=(id,s,f)=>{$(id).innerHTML=[...s].map(b=>`<button data-b="${b}" style="background:${BC[b]}" aria-label="${NM[b]}">${b}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset.b)}};
+
+/* 1. 가닥 잇기 */
+let R=0,S=['A'],end=0,bad=0;const made={};
+const one=()=>{const n=S.length,x0=320-n*51+4,c=R?RS:DS;press($('ty'),i=>i===R);press($('en'),i=>i===(end?0:1));[...$('b1').children].forEach(b=>b.disabled=n>=6&&end===0);
+ let s='';S.forEach((b,i)=>{const x=x0+i*102;s+=ln(`M${x} 86H${x+94}`,INK,5)+ln(`M${x+44} 100V170`,INK,5)});
+ S.forEach((b,i)=>{const x=x0+i*102;s+=ci(x,86,19,PO,'P')+pent(x+44,92,30,c)+tx(x+44,100,'당',19,'#fff')+ln(`M${x+58} 114L${x+70} 132`,INK,3)+ci(x+73,138,R?17:12,R?'#cf2f45':'#7d859e',R?'OH':'H',R?16:15)+`<rect x="${x+20}" y="158" width="48" height="48" rx="9" fill="${BC[b]}"/>`+tx(x+44,191,b,28,'#fff')});
+ s+=tx(x0-2,48,'5′',30)+tx(x0+(n-1)*102+92,48,'3′',30)+ln(`M${x0+36} 38H${x0+(n-1)*102+58}m-10 -8l10 8l-10 8`,INK,4)+ci(x0+n*102-2,86,18,'#cf2f45','OH',17);
+ if(bad)s+=ln(`M${x0-44} 70l26 30m0 -30l-26 30`,'#cf2f45',7);$('st').innerHTML=s+tx(320,238,R?'RNA: 당은 리보스, 염기는 A G U C':'DNA: 당은 디옥시리보스, 염기는 A G T C',20);
+ if(n>=4)made[R]=1;const all=made[0]&&made[1];
+ msg('m1',bad?'<b>5′ 끝에는 붙지 않습니다.</b> 가닥을 만드는 효소는 <b>3′ 끝의 OH</b>에만 새 뉴클레오타이드의 인산을 연결합니다. 그래서 DNA와 RNA는 항상 5′에서 3′ 방향으로 길어집니다.':
+ n<4?`<b>미션</b> ${R?'RNA':'DNA'}를 뉴클레오타이드 4개 이상으로 이으세요. 5′ 끝에는 인산이, 3′ 끝에는 OH가 있습니다.`:`<b>${R?'RNA':'DNA'} 가닥 완성!</b> 순서는 5′-${S.join('')}-3′입니다. 인산과 당이 번갈아 이어져 뼈대를 이룹니다.`+(all?' <b>DNA와 RNA의 차이</b>는 두 가지입니다. RNA의 당에는 OH가 하나 더 있고, T 대신 U를 씁니다.':` 이제 ${R?'DNA':'RNA'}도 만들어 비교하세요.`),n>=4&&!bad)};
+const add1=b=>{if(end){bad=1;one();return}bad=0;if(S.length<6)S.push(b);one()};
+const setT=i=>{R=i;S=['A'];bad=0;bases('b1',i?'AGUC':'AGTC',add1);one()};
+chips($('ty'),['DNA 만들기','RNA 만들기'],setT);chips($('en'),['5′ 끝','3′ 끝'],i=>{end=i?0:1;bad=0;one()});
+setT(0);$('u1').onclick=()=>{S=['A'];bad=0;one()};
+
+/* 2. 염기쌍 */
+const TP='TACGGA';let mode=0,B=[],wrong='',fin={};
+const mate=(b,r)=>({A:r?'U':'T',T:'A',G:'C',C:'G'})[b],pur=b=>'AG'.includes(b),hb=b=>'GC'.includes(b)?3:2;
+const two=()=>{press($('md'),i=>i===mode);let s=ln('M40 62H610',DS,12)+ln('M40 268H610',mode?RS:DS,12,'opacity=".2"')+(B.length?ln(`M40 268H${B.length>5?610:20+B.length*98}`,mode?RS:DS,12):'');const k=B.length;
+ [...TP].forEach((b,i)=>{const x=80+i*98,h=pur(b)?88:62;s+=ci(x+46,62,14,PO,'P',15)+`<rect x="${x-26}" y="66" width="52" height="${h}" rx="8" fill="${BC[b]}"/>`+tx(x,66+h/2+11,b,30,'#fff');
+  const q=B[i]||(i===k?wrong:'');if(q){const g=pur(q)?88:62,w=!B[i];s+=ci(x-46,268,14,PO,'P',15)+`<rect x="${x-26}" y="${264-g}" width="52" height="${g}" rx="8" fill="${BC[q]}" ${w?'stroke="#cf2f45" stroke-width="6" stroke-dasharray="9 6"':''}/>`+tx(x,264-g/2+11,q,30,'#fff');
+   if(!w)for(let j=0;j<hb(b);j++){const X=x+(j-(hb(b)-1)/2)*14;s+=ln(`M${X} ${66+h+7}V${264-g-7}`,INK,4,'stroke-dasharray="1 9"')}}
+  else if(i===k)s+=`<rect x="${x-26}" y="202" width="52" height="62" rx="8" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="7 7"/>`+tx(x,243,'?',28)});
+ s+=tx(18,38,'3′',28,INK,'start')+tx(622,38,'5′',28,INK,'end')+tx(18,316,'5′',28)+tx(622,316,'3′',28,INK,'end')+tx(320,316,`${mode?'새로 만드는 RNA':'새로 만드는 DNA'} →`,21);$('pr').innerHTML=s;
+ const t=TP[k];[...$('b2').children].forEach(b=>b.disabled=k>=6);
+ if(k>=6){fin[mode]=1;msg('m2',`<b>완성!</b> 두 가닥은 <b>방향이 서로 반대</b>입니다. A와 ${mode?'U':'T'}는 수소 결합 2개, G와 C는 3개로 이어집니다. `+(fin[0]&&fin[1]?'DNA를 틀로 삼아 DNA를 만들면 복제, RNA를 만들면 전사입니다.':mode?'이렇게 DNA의 정보를 RNA로 옮기는 과정이 전사입니다. DNA 만들기도 해 보세요.':'짝이 정해져 있어서 한 가닥만 있어도 다른 가닥을 똑같이 만들 수 있습니다. RNA 만들기도 해 보세요.'),1)}
+ else msg('m2',wrong?`<b>${t}, ${wrong}는 짝이 되지 않습니다.</b> `+(pur(t)&&pur(wrong)?'둘 다 큰 염기라 자리가 모자라 부딪힙니다.':!pur(t)&&!pur(wrong)?'둘 다 작은 염기라 서로 닿지 않습니다.':'크기는 맞지만 수소 결합을 하는 자리가 서로 맞지 않습니다.'):`<b>미션</b> ${t}(${NM[t]})의 짝을 찾으세요. 큰 염기(A, G)와 작은 염기(T, U, C)가 만나야 폭이 일정합니다.`)};
+const setM=i=>{mode=i;B=[];wrong='';bases('b2',i?'AGUC':'AGTC',b=>{if(B.length>=6)return;if(b===mate(TP[B.length],mode)){B.push(b);wrong=''}else wrong=b;two()});two()};
+chips($('md'),['DNA 만들기 (복제)','RNA 만들기 (전사)'],setM);$('u2').onclick=()=>setM(mode);setM(0);
+
+/* 3. 이중나선: 뼈대 간격 0.705 nm, 반지름 1 nm로 고정하면 36°에서 염기 간격이 0.34 nm가 된다 */
+let th=0,guess=null,max3=false;const rise=a=>Math.sqrt(.705**2-(2*Math.sin(a*Math.PI/360))**2);
+const cv=$('hx'),g=cv.getContext('2d');let W=0,H=0,on=true;const DQ='ATGCCATAGCT',NP={A:'T',T:'A',G:'C',C:'G'};
+const wt=Array.from({length:70},(_,i)=>({x:Math.abs(Math.sin(i*12.9898)*43758.5)%1,y:Math.abs(Math.sin(i*78.233+2)*24634.6)%1,f:i}));
+const hel=t=>{if(!W)return;t=calm.matches?1.2:t;g.fillStyle='#eaf5ff';g.fillRect(0,0,W,H);const n=DQ.length,rs=rise(th),L=rs*(n-1),sc=Math.min(W*.8/L,H*.33),cx=W/2-L*sc/2,cy=H/2;
+ const drop=(x,y,a,r=4)=>{g.globalAlpha=a;g.fillStyle='#3a9be0';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.globalAlpha=1};
+ wt.forEach(p=>{const y=p.y*H;if(Math.abs(y-cy)>sc*1.18)drop(p.x*W+Math.sin(t+p.f)*5,y+Math.cos(t*.8+p.f)*5,.55)});
+ const it=[],pt=(i,s)=>{const a=i*th*Math.PI/180+t*.45+(s?Math.PI:0);return[cx+i*rs*sc,cy+Math.sin(a)*sc,Math.cos(a)]};
+ for(let i=0;i<n;i++){const p=pt(i,0),q=pt(i,1);[[p,DQ[i]],[q,NP[DQ[i]]]].forEach(([e,b])=>it.push({z:e[2]*.5,d(){g.strokeStyle=BC[b];g.lineCap='butt';g.lineWidth=.31*sc;g.beginPath();g.moveTo(e[0],mx(cy,e[1],.93));g.lineTo(e[0],cy);g.stroke()}}));
+  [0,1].forEach(s=>{const e=pt(i,s);it.push({z:e[2],d(){g.fillStyle=PO;g.beginPath();g.arc(e[0],e[1],.17*sc*(1+e[2]*.15),0,7);g.fill();g.fillStyle='#fff';g.fillRect(e[0]-.08*sc,e[1]-1.2,.16*sc,2.4)}});if(i<n-1){const f=pt(i+1,s);it.push({z:(e[2]+f[2])/2-.02,d(){g.strokeStyle=s?'#8fa6d8':'#3f61b0';g.lineCap='round';g.lineWidth=.13*sc;g.beginPath();g.moveTo(e[0],e[1]);g.lineTo(f[0],f[1]);g.stroke()}})}})
+  ;if(i<n-1){const gap=cl((rs-.35)/.35);if(gap>.02)[-.55,0,.5].forEach((k,j)=>it.push({z:.4,d(){drop(cx+(i+.5)*rs*sc,cy+k*sc*.9+Math.sin(t*1.5+i+j*2)*4,cl(gap*1.6),Math.min(5,.16*sc*gap+1.5))}}))}}
+ it.sort((a,b)=>a.z-b.z).forEach(o=>o.d());g.fillStyle=INK;g.font='700 17px "IBM Plex Sans KR","Noto Sans KR",sans-serif';g.textAlign='center';[[0,'5′','3′',-1],[n-1,'3′','5′',1]].forEach(([i,a,b,s])=>{g.fillText(a,pt(i,0)[0]+s*22,pt(i,0)[1]+6);g.fillText(b,pt(i,1)[0]+s*22,pt(i,1)[1]+6)});
+ g.textAlign='left';g.font='700 14px "IBM Plex Sans KR","Noto Sans KR",sans-serif';g.fillStyle='#1d6fae';g.fillText('파란 점: 물',12,24)};
+const ro=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);hel(1)});ro.observe(cv);const io=new IntersectionObserver(e=>on=e[0].isIntersecting);io.observe(cv);
+const three=()=>{th=+$('tw').value;const r=rise(th),f=th>=35;if(f)max3=true;out('o3',[['염기쌍마다 비튼 각도',th+'°'],['염기 사이 간격',r.toFixed(2)+' nm']]);
+ msg('m3',f?`<b>이중나선 완성!${guess==null?'':guess===0?' 예측이 맞았어요.':' 예측과 결과가 달랐네요.'}</b> 염기의 두께는 약 0.34 nm입니다. 약 36° 비틀면 간격이 딱 0.34 nm가 되어 물이 들어갈 틈이 사라지고, <b>염기가 빈틈없이 포개집니다.</b> 물을 싫어하는 염기는 안쪽에 숨고, (−)전하를 띤 인산은 바깥에서 물과 만납니다. 10쌍마다 한 바퀴를 돕니다.`:
+ th<12?'<b>미션</b> 염기 사이로 물이 드나들고 있습니다. 뼈대의 길이는 정해져 있으니, 비틀어서 틈을 없애 보세요.':'간격이 좁아지며 물이 밀려나고 있습니다. 뼈대가 비스듬히 누우면서 염기끼리 가까워지는 것을 보세요.',f);if(calm.matches)hel(1)};
+chips($('pre'),['좁아진다','그대로다','넓어진다'],i=>{guess=i;press($('pre'),j=>j===i);three()});$('tw').oninput=three;three();
+const loop=n=>{if(on&&!calm.matches)hel(n/1000);requestAnimationFrame(loop)};requestAnimationFrame(loop);
+
+/* 4. RNA 접기: 이어진 염기쌍에 점수를 주는 간단한 동적 계획법 */
+const can=(a,b)=>['AU','UA','GC','CG'].includes(a+b);
+const fold=s=>{const n=s.length,V=[],M=[],pr=Array(n).fill(-1);for(let i=0;i<=n;i++){V[i]=Array(n+1).fill(-99);M[i]=Array(n+1).fill(0)}const w=(i,j)=>i>j?0:M[i][j],e=(i)=>'GC'.includes(s[i])?2:1;
+ for(let L=4;L<n;L++)for(let i=0;i+L<n;i++){const j=i+L;if(can(s[i],s[j]))V[i][j]=e(i)+Math.max(-5,(L>5?V[i+1][j-1]:-99)+2,w(i+1,j-1)-5);let b=Math.max(w(i+1,j),w(i,j-1),V[i][j]);for(let k=i+4;k<j-3;k++)b=Math.max(b,w(i,k)+w(k+1,j));M[i][j]=Math.max(0,b)}
+ const tM=(i,j)=>{if(i>=j||w(i,j)<=0)return;const v=w(i,j);if(v===V[i][j])return tV(i,j);if(v===w(i+1,j))return tM(i+1,j);if(v===w(i,j-1))return tM(i,j-1);for(let k=i+4;k<j-3;k++)if(v===w(i,k)+w(k+1,j)){tM(i,k);tM(k+1,j);return}};
+ const tV=(i,j)=>{pr[i]=j;pr[j]=i;const v=V[i][j]-e(i);if(v===-5)return;if(j-i>5&&v===V[i+1][j-1]+2)return tV(i+1,j-1);tM(i+1,j-1)};if(n)tM(0,n-1);return pr};
+// 모든 고리를 정다각형으로 놓는 배치
+const lay=(s,pr)=>{const P=[];const loopAt=(a,b)=>{const el=[a];for(let i=a+1;i<b;i++){el.push(i);if(pr[i]>i){i=pr[i];el.push(i)}}el.push(b);const m=el.length,A=P[a],Z=P[b],an=2*Math.PI/m;let dx=A[0]-Z[0],dy=A[1]-Z[1],x=A[0],y=A[1];
+  for(let k=1;k<m-1;k++){const c=Math.cos(an),q=Math.sin(an);[dx,dy]=[dx*c-dy*q,dx*q+dy*c];x+=dx;y+=dy;P[el[k]]=[x,y]}for(let k=1;k<m-2;k++)if(pr[el[k]]===el[k+1])loopAt(el[k],el[k+1])};
+ let x=0;for(let i=0;i<s.length;i++){P[i]=[x,0];x++;if(pr[i]>i){const j=pr[i];P[j]=[x,0];x++;loopAt(i,j);i=j}}return P};
+const PS=[['머리핀','GGCACUUCGGUGCC'],['가지 여러 개','GGGCAGCAGUUCGCUGCACGUCGAAAGACGAGCCC'],['짝이 없는 순서','AACAACCAACAACCAAC'],['직접 만들기','GGC']];
+let pi=0,rq=[...PS[0][1]],seen4={};
+const four=()=>{const s=rq.join(''),n=s.length,u=ez($('fu').value/100),pr=fold(s),P=lay(s,pr),pc=pr.filter((v,i)=>v>i).length,done=$('fu').value>=98;
+ const w=Math.ceil(Math.sqrt(n*3.2)),ST=[...s].map((_,i)=>{const r=Math.floor(i/w),c=i%w;return[(r%2?w-1-c:c)*1.15,r*1.6]});const cen=Q=>{const X=Q.map(p=>p[0]),Y=Q.map(p=>p[1]),a=[Math.min(...X),Math.max(...X),Math.min(...Y),Math.max(...Y)];return{x:(a[0]+a[1])/2,y:(a[2]+a[3])/2,w:a[1]-a[0],h:a[3]-a[2]}};
+ if(!n){$('fd').setAttribute('viewBox','0 0 16 10');$('fd').innerHTML='<text x="8" y="5.2" text-anchor="middle" font-size=".75" fill="#14213d">염기를 눌러 RNA를 만드세요</text>'}else{
+ const a=cen(ST),b=cen(P),Q=P.map((p,i)=>[mx(ST[i][0]-a.x,p[0]-b.x,u),mx(ST[i][1]-a.y,p[1]-b.y,u)]),h=Math.max(6.5,mx(a.h,b.h,u)+2.6),vw=Math.max(h*1.35,mx(a.w,b.w,u)+3,10),vh=vw/1.35;$('fd').setAttribute('viewBox',`${-vw/2} ${-vh/2} ${vw} ${vh}`);
+ const t=(x,y,z,s,c)=>`<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" font-size="${z}" font-weight="700" fill="${c}">${s}</text>`,E=(i,k,s)=>{const p=Q[i],o=Q[k]||[p[0]+(i?-1:1),p[1]],d=Math.hypot(p[0]-o[0],p[1]-o[1])||1;return t(p[0]+(p[0]-o[0])/d*.85,p[1]+(p[1]-o[1])/d*.85+.22,.7,s,INK)};
+ $('fd').innerHTML=ln('M'+Q.map(p=>p.map(v=>v.toFixed(2)).join(' ')).join('L'),RS,.17)+(u>.9?pr.map((v,i)=>v>i?ln(`M${Q[i].join(' ')}L${Q[v].join(' ')}`,INK,.12,'stroke-dasharray=".02 .2"'):'').join(''):'')+Q.map((p,i)=>`<circle cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r=".4" fill="${BC[s[i]]}"/>`+t(p[0],p[1]+.19,.52,s[i],'#fff')).join('')+E(0,1,'5′')+E(n-1,n-2,'3′')}
+ $('sq').textContent=`5′-${s}-3′`;press($('ps'),i=>i===pi);[...$('b4').children].forEach(b=>b.disabled=n>=36);$('bk').disabled=$('u4').disabled=!n;
+ if(done)seen4[pi]=1;msg('m4',done&&n?(pc?`<b>염기쌍 ${pc}개가 생기며 접혔습니다.</b> 멀리 떨어진 부분이 A와 U, G와 C로 짝을 이뤄 줄기가 되고, 짝이 없는 부분은 고리가 됩니다. <b>순서가 바뀌면 모양도 바뀝니다.</b>${seen4[2]?'':' 짝이 없는 순서도 접어 비교하세요.'}`:'<b>접히지 않습니다.</b> 서로 짝이 되는 부분이 없으면 모양을 유지할 수 없습니다. RNA의 모양은 염기 순서가 정한다는 뜻입니다.'+(seen4[0]||seen4[1]?'':' 머리핀도 접어 보세요.')):'<b>미션</b> 막대를 끝까지 밀어 접어 보세요. 직접 만들 때는 앞부분과 짝이 되는 순서를 뒤쪽에 거꾸로 넣으면 머리핀이 됩니다. 예: GGCA 뒤에 UUUU, 그다음 UGCC',done&&n&&pc)};
+const cust=b=>{if(pi!==3){pi=3}if(rq.length<36)rq.push(b);four()};bases('b4','AGUC',cust);
+chips($('ps'),PS.map(x=>x[0]),i=>{pi=i;rq=[...PS[i][1]];$('fu').value=0;four()});$('fu').oninput=four;$('bk').onclick=()=>{pi=3;rq.pop();four()};$('u4').onclick=()=>{pi=3;rq=[];four()};four();
+
+/* 5. 리보자임 */
+let wi=1;const tried={};
+const chain=(p,c,w=9)=>ln('M'+p.map(a=>a.join(' ')).join('L'),c,w);
+const five=()=>{const u=$('ru').value/100;press($('wk'),i=>i===wi);const go=sg(u,0,.4),cut=wi===1?sg(u,.5,.7):0,off=wi===1?sg(u,.7,1):sg(u,.55,1);let s='';
+ const y=wi===1?mx(40,132,go)-off*78:mx(40,92,go)-off*50,TA='GACUG',TB='CAGUC',X=i=>140+i*40;
+ if(wi===1){s+=chain([[118,176],[320-24,176],[296,214],[256,238],[256,284],[296,298],[320,270],[344,298],[384,284],[384,238],[344,214],[344,176],[522,176]],RS,10);
+  [[256,238,296,214],[256,262,300,262],[384,238,344,214],[384,262,340,262]].forEach(a=>s+=ln(`M${a[0]} ${a[1]}L${a[2]} ${a[3]}`,'#e6a5c6',5));[...'CUGAC'].forEach((b,i)=>s+=ci(130+i*39,176,16,BC[b],b,19));[...'GUCAG'].forEach((b,i)=>s+=ci(354+i*39,176,16,BC[b],b,19));
+  if(go>.95&&off<.05)[0,1,2,3,4].forEach(i=>[130,354].forEach(q=>s+=ln(`M${q+i*39} 150V158`,INK,4,'stroke-dasharray="1 7"')));s+=tx(320,240,'리보자임',21)}
+ else if(wi===0){let a='',b='',r='';for(let i=0;i<=96;i++){const x=70+i*500/96,v=Math.sin(i/96*Math.PI*5)*46;a+=(i?'L':'M')+x+' '+(210+v);b+=(i?'L':'M')+x+' '+(210-v);if(i%4===2&&Math.abs(v)>9)r+=ln(`M${x} ${210-v}V${210+v}`,[BC.A,BC.T,BC.G,BC.C][i/2%4|0],8)}s+=r+ln(a,'#3f61b0',11)+ln(b,'#8fa6d8',11)+tx(320,306,'두 가닥 DNA',21)}
+ else{s+=chain(Array.from({length:14},(_,i)=>[90+i*35,214+(i%2?12:-12)]),RS,9);for(let i=0;i<14;i++)s+=ci(90+i*35,214+(i%2?12:-12),15,BC['ACAACCAACACAAC'[i]],'ACAACCAACACAAC'[i],18);s+=tx(320,280,'짝이 없는 펼친 RNA',21)}
+ const L=-cut*14-off*(wi===1?20:0),q=(o,b,i,d)=>ci(o+i*39+d,y,16,BC[b],b,19);s+=ln(`M${130+L} ${y}H${286+L}`,INK,6)+ln(`M${354-L} ${y}H${510-L}`,INK,6)+(cut<.5?ln(`M286 ${y}H354`,INK,6):'')+[...TA].map((b,i)=>q(130,b,i,L)).join('')+[...TB].map((b,i)=>q(354,b,i,-L)).join('');
+ if(wi===1&&go>.95&&off<.3)s+=ln(`M320 ${y-44}V${y-16}m-9 -10l9 10l9 -10`,'#cf2f45',6);s+=u<.3?tx(320,y<60?y+46:y-28,'표적 RNA',20):off>.8?tx(320,y<60?y+52:y-28,wi===1?'잘려서 떨어져 나감':'붙지 못하고 그대로 떠남',21,wi===1?'#a01e33':INK):'';
+ $('rz').innerHTML=s;const f=u>=.97;if(f)tried[wi]=1;
+ msg('m5',!f?'<b>미션</b> 세 분자에게 차례로 일을 맡겨 보세요. 어떤 분자가 표적 RNA를 자를 수 있을까요?':
+ wi===1?'<b>잘랐습니다!</b> 접힌 RNA는 짝이 되는 염기로 표적을 붙잡고, 가운데의 특별한 모양이 반응을 일으켜 표적을 자릅니다. 이렇게 <b>효소처럼 일하는 RNA가 리보자임</b>입니다. RNA의 당에 있는 OH도 반응을 돕습니다.':wi===0?'<b>일을 못 합니다.</b> 두 가닥이 서로 짝을 이루고 있어 염기가 안쪽에 묶여 있고, 모양도 규칙적인 나선 하나뿐입니다. 대신 안정해서 <b>정보를 보관</b>하기에 좋습니다.':'<b>일을 못 합니다.</b> 염기는 드러나 있지만 표적과 짝이 맞지 않고, 접히지 않아 반응을 일으킬 모양이 없습니다.',f&&wi===1)};
+chips($('wk'),['두 가닥 DNA','접힌 RNA','펼친 RNA'],i=>{wi=i;$('ru').value=0;five()});$('ru').oninput=five;five();
+
+/* 문제 */
+const Q=[
+{q:'5′-ATGC-3′와 짝을 이루는 DNA 가닥은?',o:['5′-TACG-3′','3′-TACG-5′','3′-UACG-5′'],a:1,w:'A는 T와, G는 C와 짝을 이루고 두 가닥의 방향은 반대입니다. U는 RNA에만 있습니다.'},
+{q:'DNA가 비틀려 이중나선이 되면 좋은 점은?',o:['염기 사이의 틈이 사라져 염기가 물을 피하고 빈틈없이 포개진다','염기가 바깥으로 나와 물과 많이 만난다','두 가닥의 방향이 같아진다'],a:0,w:'물을 싫어하는 염기는 안쪽에서 포개지고, (−)전하를 띤 인산은 바깥에서 물과 만나 안정해집니다.'},
+{q:'DNA와 RNA에 대한 설명으로 옳은 것만을 모두 고른 것은?',b:['ㄱ. RNA에는 T 대신 U가 있다.','ㄴ. 리보자임은 단백질로 이루어진 효소이다.','ㄷ. 한 가닥 RNA는 자기 안에서 염기쌍을 만들어 접힐 수 있다.'],o:['ㄱ','ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄷ'],a:2,w:'리보자임은 단백질이 아니라 RNA로 이루어진 효소이므로 ㄴ은 틀렸습니다.'}];
+$('quiz').innerHTML=Q.map((x,i)=>`<div style="display:grid;gap:12px"><h3>${x.q}</h3>${x.b?`<p>${x.b.join('<br>')}</p>`:''}<div class="row" id="q${i}"></div><p class="msg" id="r${i}" role="status" hidden></p></div>`).join('');
+Q.forEach((x,i)=>chips($('q'+i),x.o,k=>{press($('q'+i),n=>n===k);const y=k===x.a;$('r'+i).hidden=false;msg('r'+i,y?`<b>맞았어요.</b> ${x.w}`:'<b>다시 생각해 보세요.</b> 위 활동으로 돌아가 확인해 보세요.',y)}));
+}
+</script>
+</body>
+</html>
