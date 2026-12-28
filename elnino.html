@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>엘니뇨와 라니냐</title>
+<meta name="claude:search" content="엘니뇨와 라니냐가 일어나는 원리를 무역풍이 약해지고 강해지는 원인부터 한 장면씩 눌러 보며 이해하는 쉬운 한국어 지구과학 애니메이션. 평상시, 엘니뇨, 라니냐의 태평양 단면에 바람, 따뜻한 물, 용승, 비구름이 차례로 더해지고 까닭이 설명된다. 지구 온난화가 엘니뇨의 피해를 키우는 까닭도 다룬다. 세 시기를 버튼으로 비교하고 짧은 문제를 푼다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--b);color:var(--i);--b:#0c5a78;--i:#fff;font:17px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;transition:background .3s}
+h1,h2,h3,p{margin:0}h1{font-size:18px;font-weight:700}h2{font-size:clamp(25px,6vw,36px);line-height:1.2}
+.in{max-width:760px;margin:auto;padding:16px max(5vw,16px) 40px;display:grid;gap:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#dots{display:flex;gap:8px}#dots button{width:44px;min-height:44px;padding:0;border-radius:50%;font-size:17px}
+button{font:inherit;font-weight:700;line-height:1.25;min-height:52px;padding:10px 18px;border:2px solid var(--i);border-radius:12px;background:none;color:var(--i);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--i);color:var(--b)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ff7a00;outline-offset:2px}
+canvas{display:block;width:100%;border-radius:16px;background:#fff}
+.say{font-size:18px;font-weight:500;min-height:56px}
+[hidden]{display:none!important}
+#go{width:100%;font-size:20px;min-height:60px}
+.step{display:grid;gap:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.big button{padding:10px 4px;font-size:17px}.big small{display:block;font-size:14px;font-weight:500}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{border:2px solid var(--i);border-radius:12px;padding:12px}.card b{display:block;font-size:21px;line-height:1.3}
+#cap{font-size:18px;line-height:1.6;min-height:150px}#cap b.t{display:block;font-size:22px;line-height:1.35;margin-bottom:4px}
+.pips{display:flex;gap:6px}.pips i{flex:1;height:8px;border-radius:4px;background:var(--i);opacity:.28}.pips i.on{opacity:1}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:10px}
+#dots{gap:4px}#dots button{width:40px;min-height:40px}
+#opt{display:grid;gap:10px}#opt button{text-align:left}#qb{line-height:1.8}
+</style>
+</head>
+<body>
+<div class="in">
+<header><h1>엘니뇨와 라니냐</h1><nav id="dots" aria-label="단계"></nav></header>
+<section class="step" id="s0">
+<h2 id="ti"></h2>
+<canvas id="c1" style="height:320px" role="img" aria-label="태평양의 바람, 바닷물, 비구름"></canvas>
+<div class="pips" id="pips"></div>
+<div id="cap" role="status"></div>
+<div class="ctl"><button id="bk">이전</button><button id="fw" class="main">다음 장면</button></div>
+</section>
+<section class="step" id="s1" hidden>
+<h2>세 시기를 비교해 보세요</h2>
+<div id="wd" class="big"></div>
+<canvas id="c2" style="height:320px" role="img" aria-label="고른 시기의 바람, 바닷물, 비구름"></canvas>
+<p id="m1" class="say" role="status"></p>
+<div class="two" id="res"></div>
+</section>
+<section class="step" id="s2" hidden>
+<h2 id="qt"></h2>
+<p id="qb"></p>
+<div id="opt"></div>
+<p id="m2" class="say" role="status"></p>
+<button id="nq">다음 문제</button>
+<p style="border-top:1px solid;padding-top:14px;font-size:15px">높이와 깊이를 크게 부풀린 모형이고, 수온은 대략적인 값입니다. 실제 엘니뇨와 라니냐는 몇 년마다 한 번씩 나타나 여러 달 이어지며, 그때마다 세기와 피해가 다릅니다.</p>
+</section>
+<button id="go" class="main"></button>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mx=(a,b,t)=>a+(b-a)*t,PI=Math.PI,R=Math.random,ez=v=>v*v*(3-2*v);
+const gs=()=>Math.sqrt(-2*Math.log(R()+1e-9))*Math.cos(6.283*R());
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+const msg=(id,h,ok)=>{$(id).className='msg'+(ok?' ok':'');$(id).innerHTML=h};
+const out=(id,r)=>$(id).innerHTML=r.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),V=[],redraw=()=>{if(calm.matches)V.forEach(v=>v.draw(1,0))};
+const view=(id,draw)=>{const c=$(id),g=c.getContext('2d'),v={on:true,W:0,H:0,draw:(t,d)=>{if(v.W){g.globalAlpha=1;g.setLineDash([]);g.fillStyle='#fff';g.fillRect(0,0,v.W,v.H);draw(g,v.W,v.H,t,d)}}};
+ v.ro=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);v.W=c.clientWidth;v.H=c.clientHeight;c.width=v.W*d;c.height=v.H*d;g.setTransform(d,0,0,d,0,0);v.draw(performance.now()/1000,0)});v.ro.observe(c);v.io=new IntersectionObserver(e=>v.on=e[0].isIntersecting);v.io.observe(c);V.push(v)};
+const INK='#14202b';
+const txt=(g,s,x,y,z=15,c=INK,a='center')=>{g.font=`700 ${z}px "IBM Plex Sans KR","Noto Sans KR",sans-serif`;g.textAlign=a;g.fillStyle=c;g.fillText(s,x,y)};
+const line=(g,p,c=INK,w=3,ds=[])=>{g.setLineDash(ds);g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();g.setLineDash([])};
+
+
+
+
+const say=(i,h)=>{const e=$('m'+i);if(e.innerHTML!==h)e.innerHTML=h};
+/* 화면 넘기기: 1~3은 원리 장면, 4는 비교, 5는 짧은 확인 */
+const BG=[['#0c5a78','#fff'],['#a83a1a','#fff'],['#2b4a9b','#fff'],['#ffd75e','#2b2106'],['#1f5c3a','#fff'],['#16283a','#fff']];let pg=0;const ok=[0,0,0,0,0,0],SC=[0,1,2,-1,3,-1];/* 화면 번호 → 장면 묶음 */
+const page=(i,mv)=>{pg=i;$('s0').hidden=SC[i]<0;$('s1').hidden=i!==3;$('s2').hidden=i!==5;document.body.style.setProperty('--b',BG[i][0]);document.body.style.setProperty('--i',BG[i][1]);if(SC[i]>=0){n=0;begin();scene()}nav();if(mv)scrollTo(0,0)};
+const nav=()=>{press($('dots'),i=>i===pg);const g=$('go');g.hidden=pg===5||(SC[pg]>=0&&!ok[pg]);g.textContent=['다음: 엘니뇨는 왜 생길까?','다음: 라니냐는 왜 생길까?','다음: 세 시기 비교하기','다음: 지구 온난화가 더해지면?','다음: 짧게 확인하기'][pg]||'';g.className='main'};
+
+/* 그림 한 장: w 바람, v 물의 흐름, dw·de 서쪽과 동쪽의 따뜻한 물 두께, up 용승, sun·cl·dn 햇빛·비구름·하강 기류, dW·dE 서쪽과 동쪽 땅의 메마름 */
+const Z=Array.from({length:34},(_,i)=>({x:Math.abs(Math.sin(i*12.9898+1)*43758.5)%1,y:Math.abs(Math.sin(i*78.233+2)*24634.6)%1}));
+const arr=(g,x,y,u,v,col,w)=>{const L=Math.hypot(u-x,v-y);if(L<5)return;const a=Math.atan2(v-y,u-x),h=Math.min(w*2.4,L*.75);line(g,[[x,y],[u,v]],col,w);line(g,[[u+Math.cos(a+2.5)*h,v+Math.sin(a+2.5)*h],[u,v],[u+Math.cos(a-2.5)*h,v+Math.sin(a-2.5)*h]],col,w)};
+const hal=(g,s,x,y,z,col,al='center')=>{g.font=`700 ${z}px "IBM Plex Sans KR","Noto Sans KR",sans-serif`;g.textAlign=al;g.lineJoin='round';g.lineWidth=4;g.strokeStyle='rgba(255,255,255,.88)';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)};
+const mixC=(a,b,u)=>`rgb(${a.map((x,i)=>Math.round(mx(x,b[i],u))).join()})`;
+const sea=(g,W,H,t,c,ph,F)=>{const sy=H*.5,xl=W*.13,xr=W*.87,D=H-sy,A=(a,f)=>{if(a>.02){g.globalAlpha=Math.min(1,a);f();g.globalAlpha=1}};g.fillStyle=mixC([216,239,250],[255,222,190],c.th);g.fillRect(0,0,W,sy);
+ A(c.sun,()=>{const x=W*.5;g.fillStyle='#ffc61a';g.beginPath();g.arc(x,40,20,0,7);g.fill();for(let i=0;i<5;i++){const q=x+(i-2)*W*.13,o=(t*16+i*9)%14;line(g,[[x+(q-x)*.35,72+o],[q,sy-30+o]],'#f0a800',3)}});
+ const cold=g.createLinearGradient(0,sy,0,H);cold.addColorStop(0,'#3f8fd6');cold.addColorStop(1,'#123f86');g.fillStyle=cold;g.fillRect(0,sy,W,D);const B=x=>{const u=cl((x-xl)/(xr-xl));return sy+D*mx(c.dw,c.de,u*u*(3-2*u)*.6+u*.4)*1.25};g.fillStyle=mixC([255,157,92],[250,112,72],c.th);g.beginPath();g.moveTo(0,sy);for(let x=0;x<=W;x+=6)g.lineTo(x,B(x));g.lineTo(W,B(W));g.lineTo(W,sy);g.fill();
+ Z.forEach(p=>{const x=mx(xl,xr,((p.x+ph)%1+1)%1),y=mx(sy+5,B(x)-3,p.y);if(y>sy+4){g.fillStyle='#fff3e2';g.beginPath();g.arc(x,y,2.6,0,7);g.fill()}});
+ g.fillStyle=mixC([77,154,74],[204,163,92],c.dW);g.beginPath();g.moveTo(0,sy-20);g.quadraticCurveTo(xl*.7,sy-22,xl+8,sy);g.lineTo(xl*.72,H);g.lineTo(0,H);g.fill();g.fillStyle=mixC([92,154,74],[196,148,92],c.dE);g.beginPath();g.moveTo(W,sy-58);g.lineTo(W*.965,sy-44);g.lineTo(W*.93,sy-26);g.lineTo(xr-6,sy);g.lineTo(xr+W*.035,H);g.lineTo(W,H);g.fill();
+ A(c.w*5,()=>{for(let i=0;i<3;i++){const L=W*(.05+.13*c.w),x=W*(.74-.2*i)-((t*18*c.w)%10);g.globalAlpha=Math.min(1,c.w*5)*(i?1-c.wb:1);arr(g,x+L/2,sy-22,x-L/2,sy-22,'#0f7f8c',3+6*c.w)}g.globalAlpha=Math.min(1,c.w*5);hal(g,'무역풍',W*mx(.47,.74,c.wb),sy-38,15,'#0b6470')});A(c.wb,()=>{const o=(t*22)%12;arr(g,W*.17+o,sy-22,W*.55+o,sy-22,'#8a2fb8',8);hal(g,'강한 서풍',W*.37,sy-38,15,'#6d1f96')});
+ const X=W*c.cx;A(c.cl,()=>{const cy=50;arr(g,X,sy-34,X,cy+34,'#d6402a',7);hal(g,'상승',X+24,sy-40,14,'#b02a14');g.fillStyle='#8fa3b2';[[-22,4,15],[-6,-8,20],[14,-3,17],[28,6,12]].forEach(([a,b,r])=>{g.beginPath();g.arc(X+a*c.sz,cy+b*c.sz,r*c.sz,0,7);g.fill()});for(let i=0;i<9;i++){const u=(t*1.1+i*.37)%1,x=X+(i-4)*7*c.sz;line(g,[[x,cy+20+u*46],[x-2,cy+28+u*46]],'#2b7fd0',2.5)}hal(g,'비구름',X,cy+6,14,'#22323d')});
+ A(c.dn,()=>{const d=W*c.dx;arr(g,d,46,d,sy-56,'#3b6fd1',7);hal(g,'하강',d,36,14,'#2a57b0');const a=Math.min(X,d)+40,b=Math.max(X,d)-24;if(b-a>30)arr(g,X<d?a:b,26,X<d?b:a,26,'#8aa4c0',4)});
+ A(c.up*9,()=>{const x=xr-W*.05,y1=H-36,L=(H-40-B(x))*mx(.35,.95,c.up);arr(g,x-W*.03,y1,x,y1-L,'#e4f3ff',3+7*c.up);hal(g,c.up<.35?'용승 약해짐':c.up>.8?'용승 강해짐':'용승',xr-W*.12,H-12,15,'#123f86')});hal(g,'따뜻한 물',W*mx(.36,.5,cl((c.de-.1)/.13)),sy+22,15,'#a63c0b');hal(g,'찬물',W*.4,H-24,15,'#123f86');hal(g,'서태평양',6,18,15,'#16283a','left');hal(g,'동태평양',W-6,18,15,'#16283a','right');
+ const pill=(x,y,a,b,col)=>{g.font='700 14px "IBM Plex Sans KR","Noto Sans KR",sans-serif';const w=Math.max(g.measureText(a).width,g.measureText(b).width)+18,h=b?44:28;g.fillStyle=col;g.beginPath();g.roundRect(x-w/2,y,w,h,9);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(a,x,y+19);if(b)g.fillText(b,x,y+36)};A(c.pr,()=>{pill(W*.2,sy-88,'기압 낮음',`${c.tw.toFixed(0)} °C`,'#b8341a');pill(W*.79,sy-88,'기압 높음',`${c.te.toFixed(0)} °C`,'#2a57b0');pill(W*.5,34,`수온 차 ${Math.round(c.tw)-Math.round(c.te)} °C`,'','#16283a')});
+ A(c.gh,()=>{g.fillStyle='rgba(92,98,110,.82)';g.beginPath();g.roundRect(8,34,W-16,30,15);g.fill();g.fillStyle='#fff';g.font='700 15px "IBM Plex Sans KR","Noto Sans KR",sans-serif';g.textAlign='center';g.fillText('온실 기체 (이산화 탄소 등)',W/2,54);[.24,.5,.76].forEach((q,i)=>{const o=(t*14+i*5)%10;arr(g,W*q-13,sy-8-o,W*q-13,80-o*.6,'#d6402a',5);arr(g,W*q+15,74+o*.6,W*q+15,sy-22+o,'#e8811a',5)});hal(g,'붙잡힌 열',W*.63,sy-34,14,'#a84f00')});
+ A(c.vp,()=>{for(let i=0;i<16;i++){const u=(t*.22+i*.137)%1,x=mx(xl+16,xr-20,(i*.383)%1)+Math.sin(t*2+i)*4;g.globalAlpha=c.vp*Math.sin(u*Math.PI);g.fillStyle='#2f86d6';g.beginPath();g.arc(x,mx(sy-4,62,u),4,0,7);g.fill()}});
+ A(c.th*(1-c.vp),()=>pill(W*.5,34,'바다와 공기가 예전보다 따뜻함','','#8a2f12'));
+ if(F){const r=1+Math.sin(t*4)*.05;g.strokeStyle='#d4145a';g.lineWidth=3.5;g.setLineDash([9,7]);g.beginPath();g.ellipse(W*F[0],H*F[1],W*F[2]*r,H*F[3]*r,0,0,7);g.stroke();g.setLineDash([])}};
+const KEY=['w','v','dw','de','cx','up','sun','cl','dn','dx','dW','dE','sz','pr','wb','tw','te','gh','th','vp'];
+const N={w:.62,v:-.5,dw:.38,de:.09,cx:.2,up:.6,sun:0,cl:1,dn:1,dx:.76,dW:0,dE:1,sz:1,pr:0,wb:0,tw:29,te:24,gh:0,th:0,vp:0},E={...N,w:.25,v:.35,dw:.3,de:.24,cx:.64,up:.12,dx:.2,dW:1,dE:0,tw:28,te:27},Lz={...N,w:1,v:-1,dw:.45,de:.025,cx:.14,up:1,sz:1.15,tw:30,te:22};
+const S0={...N,w:0,v:0,dw:.22,de:.22,up:0,sun:1,cl:0,dn:0,dE:0};
+
+/* 원리 장면: [상태, 제목, 까닭, 강조할 곳(가로, 세로, 폭, 높이)] */
+const ST=[
+{t:'평상시, 태평양은 이렇습니다',s:[
+ [S0,'햇빛이 바다의 겉을 데웁니다','적도의 강한 햇빛은 바다의 <b>겉부분만</b> 데웁니다. 따뜻한 물은 가벼워서 위에 뜨고, 그 아래에는 찬물이 있습니다.',[.5,.57,.36,.1]],
+ [{...S0,sun:0,w:.62,v:-.5,dw:.38,de:.16},'무역풍이 따뜻한 물을 서쪽으로 밉니다','무역풍은 동쪽에서 서쪽으로 붑니다. 목욕물을 손으로 한쪽으로 밀면 그쪽에 물이 모이듯, <b>따뜻한 물이 서쪽에 두껍게 쌓입니다.</b>',[.3,.62,.2,.16]],
+ [{...S0,sun:0,w:.62,v:-.5,dw:.38,de:.09,up:.6},'동쪽에서는 찬물이 올라옵니다','겉의 물이 서쪽으로 밀려가면 동쪽에 빈자리가 생깁니다. 그 자리를 <b>깊은 곳의 찬물</b>이 올라와 채웁니다. 이것이 <b>용승</b>입니다. 그래서 동쪽 바다는 차갑습니다.',[.81,.74,.11,.2]],
+ [{...N,dn:0,dE:0},'따뜻한 서쪽에 비구름이 생깁니다','따뜻한 물은 그 위의 공기를 데우고 수증기를 많이 줍니다. 데워진 공기는 <b>올라가면서 식고</b>, 수증기가 물방울이 되어 비가 내립니다.',[.2,.25,.17,.22]],
+ [N,'동쪽은 맑고 건조합니다','올라간 공기는 동쪽으로 가서 내려옵니다. 내려오는 공기는 데워져 구름이 생기지 않습니다. 그래서 동쪽은 비가 적습니다. 공기가 이렇게 <b>한 바퀴</b> 돕니다.',[.76,.25,.13,.22]],
+ [{...N,pr:1,cl:.2,dn:.2},'수온 차가 무역풍을 세게 합니다','무역풍은 지구 전체의 공기 순환으로 붑니다. 여기에 따뜻한 서쪽은 기압이 낮고 차가운 동쪽은 높아서, 바람이 <b>동쪽에서 서쪽으로</b> 더 세게 붑니다. <b>수온 차가 클수록 무역풍이 강합니다.</b>',null]]},
+{t:'엘니뇨는 왜 생길까?',s:[
+ [{...N,wb:1,v:.5,dw:.35,de:.14,up:.45,cl:.2,dn:0,tw:29,te:25},'서쪽에서 강한 서풍이 붑니다','서태평양에 따뜻한 물이 많이 쌓였을 때, 가끔 <b>반대 방향의 강한 바람</b>이 며칠에서 몇 주 동안 붑니다. 쌓여 있던 따뜻한 물이 동쪽으로 밀려가 <b>동쪽 바다가 조금 따뜻해집니다.</b>',[.37,.42,.25,.11]],
+ [{...N,w:.25,v:.2,dw:.34,de:.17,up:.4,pr:1,cl:.2,dn:.2,tw:29,te:26},'그래서 무역풍이 약해집니다','동쪽이 따뜻해지니 두 바다의 <b>수온 차가 줄고</b>, 기압 차도 줄어듭니다. 바람을 일으키던 차이가 작아져 <b>무역풍이 약해집니다.</b>',null],
+ [{...N,w:.25,v:.5,dw:.3,de:.24,up:.3},'따뜻한 물이 동쪽으로 퍼집니다','서쪽에 쌓여 있던 물을 붙잡아 둘 힘이 없으니, 한쪽으로 밀어 둔 목욕물이 <b>되돌아오듯</b> 동쪽으로 흘러갑니다.',[.62,.59,.24,.12]],
+ [{...N,w:.25,v:.35,dw:.3,de:.24,up:.12},'동쪽의 용승이 약해집니다','동쪽에 빈자리가 생기지 않으니 찬물이 덜 올라옵니다. 게다가 두꺼워진 따뜻한 물이 위를 덮습니다. 그래서 <b>동쪽 바다가 평소보다 따뜻해집니다.</b>',[.81,.76,.12,.18]],
+ [{...E,dW:0,dn:0},'비구름이 동쪽으로 따라갑니다','비구름은 <b>따뜻한 물이 있는 곳</b>에 생깁니다. 따뜻한 물이 동쪽으로 옮겨 갔으니 비구름도 동쪽으로 옮겨 갑니다.',[.64,.25,.17,.22]],
+ [E,'동쪽은 홍수, 서쪽은 가뭄','비구름이 온 페루 쪽에는 <b>홍수</b>가, 비구름이 떠난 인도네시아와 호주 쪽에는 <b>가뭄과 산불</b>이 생깁니다. 수온 차가 더 줄어 <b>무역풍은 더 약해지고</b>, 엘니뇨가 한동안 이어집니다.',[.15,.36,.14,.2]]]},
+{t:'라니냐는 왜 생길까?',s:[
+ [{...N,v:-.4,dw:.36,de:.05,up:.75,cl:1,te:23},'동쪽 바다가 더 차가워집니다','엘니뇨가 이어지면 적도의 따뜻한 물이 남쪽과 북쪽으로 빠져나갑니다. 따뜻한 물이 얇아지니 <b>찬물이 겉까지 쉽게 올라와</b> 동쪽 바다가 평소보다 차가워집니다.',[.81,.72,.12,.22]],
+ [{...N,w:1,v:-.8,dw:.4,de:.05,up:.75,pr:1,cl:.2,dn:.2,tw:29,te:22},'그래서 무역풍이 강해집니다','두 바다의 <b>수온 차가 커지고</b>, 기압 차도 커집니다. 그래서 무역풍이 강해져 따뜻한 물을 서쪽으로 더 세게 밉니다.',null],
+ [{...N,w:1,v:-1,dw:.45,de:.05},'따뜻한 물이 서쪽에 더 많이 쌓입니다','평상시에도 서쪽에 쌓이던 물이 <b>더 두껍게</b> 쌓입니다. 서쪽 바다가 더 따뜻해집니다.',[.29,.66,.19,.18]],
+ [{...N,w:1,v:-1,dw:.45,de:.025,up:1},'동쪽의 용승이 강해집니다','겉의 물이 더 많이 밀려간 만큼 찬물이 <b>더 많이</b> 올라옵니다. 동쪽 바다는 평소보다 더 차가워집니다.',[.81,.74,.12,.22]],
+ [Lz,'서쪽은 홍수, 동쪽은 가뭄','더 따뜻해진 서쪽에는 비가 더 많이 내려 <b>홍수</b>가, 더 차가워진 동쪽에는 <b>가뭄</b>이 생기기 쉽습니다. 라니냐는 <b>평상시가 더 심해진 모습</b>입니다.',[.15,.25,.15,.22]]]},
+{t:'지구 온난화가 더해지면?',s:[
+ [{...N,w:0,v:0,cl:0,dn:0,gh:1},'온실 기체가 열을 붙잡습니다','석탄과 석유를 태우면 이산화 탄소 같은 <b>온실 기체</b>가 늘어납니다. 우주로 빠져나가야 할 열이 붙잡히고, 그 열의 대부분을 <b>바다</b>가 흡수합니다.',null],
+ [{...N,cl:.2,dn:.2,th:1},'바다의 출발선이 높아집니다','이제는 <b>평상시의 바다도</b> 예전보다 따뜻합니다. 여기에 엘니뇨의 열까지 더해지면 더위 기록이 깨지기 쉽습니다. 2024년이 그때까지 관측된 가장 더운 해가 된 데에는 이 두 가지가 함께 작용했습니다.',null],
+ [{...N,cl:.2,dn:0,th:1,vp:1},'공기가 수증기를 더 많이 품습니다','따뜻한 공기는 수증기를 더 많이 담을 수 있습니다. 기온이 1 °C 오르면 <b>약 7 %</b> 늘어납니다. 비가 될 재료가 많아진 셈입니다.',null],
+ [{...E,th:1,vp:1,sz:1.35},'엘니뇨의 피해가 더 커집니다','비가 오는 동쪽에는 <b>더 큰 비</b>가 쏟아집니다. 비가 줄어든 서쪽에서는 더운 공기가 땅의 물을 더 빨리 말려 <b>가뭄과 산불</b>이 심해집니다.',[.64,.25,.2,.23]],
+ [{...E,th:1,vp:0,cl:.2,dn:.2},'온난화가 엘니뇨를 만들까요?','아닙니다. 엘니뇨는 온난화 이전부터 있던 <b>자연 현상</b>입니다. 온난화로 더 자주, 더 세게 생기는지는 아직 확실하지 않습니다. 온난화는 엘니뇨의 <b>원인이 아니라 피해를 키우는 요인</b>입니다.',null]]}];
+let n=0,c={...S0},ph=0;
+const cur=()=>ST[Math.max(0,SC[pg])].s[n];
+const begin=()=>{const f=pg===0?S0:N;KEY.forEach(k=>c[k]=f[k])};
+view('c1',(g,W,H,t,d)=>{const T=cur()[0],q=calm.matches?1:1-Math.exp(-d*2.2);KEY.forEach(k=>c[k]+=(T[k]-c[k])*q);ph+=d*c.v*.12;sea(g,W,H,t,c,ph,cur()[3])});
+const scene=()=>{const S=ST[SC[pg]],m=S.s.length,x=S.s[n];$('ti').textContent=S.t;$('pips').innerHTML=S.s.map((_,i)=>`<i class="${i<=n?'on':''}"></i>`).join('');$('cap').innerHTML=`<b class="t">${n+1}. ${x[1]}</b>${x[2]}`;$('bk').disabled=n===0;$('fw').textContent=n<m-1?'다음 장면':'처음부터 다시 보기';if(n===m-1)ok[pg]=1;$('fw').className=n<m-1?'main':'';nav();redraw()};
+$('fw').onclick=()=>{const m=ST[SC[pg]].s.length;if(n<m-1)n++;else{n=0;begin()}scene()};$('bk').onclick=()=>{if(n>0)n--;scene()};
+
+/* 비교 */
+const M=[[E,'바람이 약함','엘니뇨',28,27,['비가 줄어듦','가뭄과 산불'],['비가 많아짐','홍수'],'<b>엘니뇨:</b> 수온 차가 작다 → 바람이 약하다 → 따뜻한 물이 동쪽으로 퍼진다 → 비구름도 동쪽으로 간다.'],[N,'보통 바람','평상시',29,24,['비가 많음','따뜻하고 습함'],['비가 적음','찬물이 올라옴'],'<b>평상시:</b> 바람이 분다 → 따뜻한 물이 서쪽에 쌓인다 → 비구름이 서쪽에 생긴다.'],[Lz,'바람이 강함','라니냐',30,22,['비가 더 많아짐','홍수'],['비가 더 줄어듦','가뭄'],'<b>라니냐:</b> 수온 차가 크다 → 바람이 강하다 → 따뜻한 물이 서쪽에 더 쌓인다 → 서쪽에 비가 더 온다.']];let k=1,c2={...N},p2=0;
+view('c2',(g,W,H,t,d)=>{const q=calm.matches?1:1-Math.exp(-d*2.2);KEY.forEach(x=>c2[x]+=(M[k][0][x]-c2[x])*q);p2+=d*c2.v*.12;sea(g,W,H,t,c2,p2,null)});
+const cmp=()=>{const m=M[k];$('wd').innerHTML=M.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===k}">${x[2]}<small>${x[1]}</small></button>`).join('');say(1,m[7]);$('res').innerHTML=[['서태평양 (인도네시아 쪽)',m[3],m[5]],['동태평양 (페루 쪽)',m[4],m[6]]].map(([a,v,w])=>`<div class="card">${a}<b>${w[0]}</b>${w[1]}<br>수온 약 ${v} °C</div>`).join('');redraw()};$('wd').onclick=e=>{const b=e.target.closest('button');if(b){k=+b.dataset.i;cmp()}};cmp();
+
+let last=0;const loop=n=>{const t=n/1000,d=Math.min(.05,t-last);last=t;if(!calm.matches)V.forEach(v=>v.on&&v.draw(t,d));requestAnimationFrame(loop)};requestAnimationFrame(loop);
+
+/* 짧은 확인 */
+const Q=[
+{q:'엘니뇨 때 비구름이 동쪽으로 옮겨 가는 까닭은?',o:['바람이 비구름을 동쪽으로 밀기 때문','따뜻한 물이 동쪽으로 퍼졌기 때문','동쪽에서 찬물이 많이 올라오기 때문'],a:1,w:'비구름은 따뜻한 물이 공기를 데우는 곳에 생깁니다.'},
+{q:'엘니뇨 시기에 대한 설명으로 옳은 것만을 모두 고르면?',b:'ㄱ. 동태평양의 수온이 평상시보다 높다.<br>ㄴ. 서태평양에 비가 더 많이 내린다.<br>ㄷ. 동태평양의 용승이 약해진다.',o:['ㄱ','ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄷ'],a:2,w:'비구름이 떠난 서태평양은 비가 줄고 가뭄이 듭니다. ㄴ은 틀렸습니다.'},
+{q:'지구 온난화와 엘니뇨의 관계로 옳은 것은?',o:['온난화 때문에 엘니뇨가 처음 생겨났다','온난화는 엘니뇨의 홍수와 가뭄 피해를 키울 수 있다','온난화와 엘니뇨는 아무 관계가 없다'],a:1,w:'엘니뇨는 원래 있던 자연 현상이지만, 바다와 공기가 따뜻해지면 피해가 커질 수 있습니다.'}];let qi=0;
+const ask=()=>{const q=Q[qi];$('qt').textContent=`확인 ${qi+1}. ${q.q}`;$('qb').innerHTML=q.b||'';$('qb').hidden=!q.b;chips($('opt'),q.o,k=>{press($('opt'),i=>i===k);const y=k===q.a;say(2,y?`<b>맞았어요!</b> ${q.w}`:'<b>다시 골라 보세요.</b> 헷갈리면 위의 번호를 눌러 장면을 다시 볼 수 있습니다.');$('nq').hidden=!y});say(2,'');$('nq').hidden=true;$('nq').textContent=qi<Q.length-1?'다음 문제':'처음 문제로'};$('nq').onclick=()=>{qi=(qi+1)%Q.length;ask()};ask();
+chips($('dots'),['1','2','3','4','5','6'],i=>page(i,true));$('go').onclick=()=>page(Math.min(5,pg+1),true);page(0);
+}
+</script>
+</body>
+</html>
