@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>효소 실험실</title>
+<meta name="claude:search" content="효소의 작용 원리를 입자로 체험하는 한국어 생명과학 페이지. 온도를 올리거나 효소를 넣어 반응 횟수를 비교하고, 활성화 에너지 언덕을 넘기고, 효소와 반응물의 모양을 맞추고, 온도에 따른 변성을 본다. 보라, 연두, 살구, 남색 화면의 촉매와 기질 특이성 시뮬레이션.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#241233;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.1}h2{font-size:clamp(26px,5vw,36px);line-height:1.2}h3{font-size:19px}
+section{--b:#5a2a86;--i:#fff;background:var(--b);color:var(--i);padding:clamp(28px,4.5vw,56px) 0}
+.in{max-width:1000px;margin:auto;padding:0 max(5vw,16px);display:grid;gap:18px}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:46px;padding:9px 16px;border:2px solid var(--i);border-radius:10px;background:none;color:var(--i);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--i);color:var(--b)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ff7a00;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{border:2px solid var(--i);border-radius:12px;padding:14px 16px}.msg.ok{background:var(--i);color:var(--b)}
+canvas{display:block;width:100%;border-radius:16px;background:#fff}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--i);cursor:pointer}
+label{display:grid;font-weight:500}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}.out b{display:block;font-size:clamp(18px,4.8vw,26px);line-height:1.3}.out span{font-size:14px}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.sw h3{margin-bottom:8px}
+table{border-collapse:collapse;width:100%;text-align:right}th,td{padding:9px 4px;border-bottom:1px solid #9a76bd}th:first-child{text-align:left}thead th{font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section><div class="in">
+<div><h1>효소 실험실</h1><p style="margin-top:8px">실험실에서는 뜨겁게 가열해야 일어나는 반응이 우리 몸에서는 어떻게 37 °C에서 일어날까요?</p></div>
+<h2>1. 가열하기와 효소 넣기</h2>
+<p>빨간 분자와 파란 분자가 결합하려면 <b>세게, 알맞은 방향으로</b> 부딪혀야 합니다. 온도를 올리거나 효소를 넣어 반응을 일으켜 보세요.</p>
+<h3>먼저 예측하기: 효소가 하는 일은?</h3>
+<div id="pre" class="row"></div>
+<div id="ez" class="row"></div>
+<canvas id="c1" style="height:360px" role="img" aria-label="상자 속에서 움직이는 분자와 효소"></canvas>
+<label><span id="l1"></span><input type="range" id="a1" min="0" max="100" value="37"></label>
+<div class="row" id="tq"></div>
+<div id="o1" class="out"></div>
+<table><thead><tr><th>10초 동안 반응한 횟수</th><th>37 °C</th><th>100 °C</th></tr></thead><tbody id="tb"></tbody></table>
+<p id="m1" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#c9f0c4;--i:#14301a"><div class="in">
+<h2>2. 활성화 에너지 언덕 넘기</h2>
+<p>반응이 일어나려면 넘어야 하는 에너지 언덕이 있습니다. 이 언덕의 높이가 <b>활성화 에너지</b>입니다. 공에 에너지를 주어 언덕을 넘겨 보세요.</p>
+<div id="hz" class="row"></div>
+<canvas id="c2" style="height:310px" role="img" aria-label="에너지 언덕을 오르는 공"></canvas>
+<label><span id="l2"></span><input type="range" id="a2" min="10" max="100" value="40"></label>
+<div><button id="kick" class="main">에너지 주기</button></div>
+<p id="m2" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#ffc7a8;--i:#33180c"><div class="in">
+<h2>3. 모양이 맞아야 작동한다</h2>
+<p>효소는 고유한 입체 구조가 있어, 꼭 맞는 반응물하고만 결합합니다. 효소와 반응물을 골라 넣어 보세요.</p>
+<div class="sw"><div><h3>효소</h3><div id="en" class="row"></div></div><div><h3>반응물</h3><div id="su" class="row"></div></div></div>
+<canvas id="c3" style="height:320px" role="img" aria-label="효소에 반응물이 결합하는 모습"></canvas>
+<div><button id="put" class="main">반응물 넣기</button></div>
+<div id="o3" class="out"></div>
+<p id="m3" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#17406d"><div class="in">
+<h2>4. 효소도 너무 뜨거우면 망가진다</h2>
+<p>온도를 올리며 효소의 모양과 반응 빠르기가 어떻게 달라지는지 그래프를 완성해 보세요.</p>
+<canvas id="c4" style="height:320px" role="img" aria-label="온도에 따른 효소의 모양과 반응 속도 그래프"></canvas>
+<label><span id="l4"></span><input type="range" id="a4" min="0" max="80" value="0"></label>
+<p id="m4" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#241233"><div class="in">
+<h2>확인 문제</h2>
+<div id="quiz" style="display:grid;gap:32px"></div>
+<p style="border-top:1px solid #6b5480;padding-top:18px">그림은 원리를 보여 주는 모형입니다. 실제 효소는 반응물을 붙잡아 방향을 맞추는 것 말고도, 결합을 비틀어 약하게 하거나 반응에 알맞은 환경을 만들어 활성화 에너지를 낮춥니다. 효소가 가장 잘 작용하는 온도는 효소마다 다르며, 사람의 효소는 대체로 체온 부근입니다.</p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mx=(a,b,t)=>a+(b-a)*t,PI=Math.PI,R=Math.random,ez=v=>v*v*(3-2*v),sg=(v,a,b)=>ez(cl((v-a)/(b-a)));
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+const set=(id,h)=>{const e=$(id);if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}};
+const msg=(id,h,ok)=>{const c='msg'+(ok?' ok':'');if($(id).className!==c)$(id).className=c;set(id,h)};
+const out=(id,r)=>set(id,r.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join(''));
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),V=[],redraw=()=>{if(calm.matches)V.forEach(v=>v.draw(1,0))};
+const view=(id,draw)=>{const c=$(id),g=c.getContext('2d'),v={on:true,W:0,H:0,draw:(t,d)=>{if(v.W){g.globalAlpha=1;g.setLineDash([]);g.fillStyle='#fff';g.fillRect(0,0,v.W,v.H);draw(g,v.W,v.H,t,d)}}};
+ v.ro=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);v.W=c.clientWidth;v.H=c.clientHeight;c.width=v.W*d;c.height=v.H*d;g.setTransform(d,0,0,d,0,0);v.draw(performance.now()/1000,0)});v.ro.observe(c);v.io=new IntersectionObserver(e=>v.on=e[0].isIntersecting);v.io.observe(c);V.push(v)};
+const INK='#241233',RE='#d8344f',BL='#2368d1',EN='#7d4fd0',GR='#2c9a57';
+const txt=(g,s,x,y,z=15,c=INK,a='center')=>{g.font=`700 ${z}px "IBM Plex Sans KR","Noto Sans KR",sans-serif`;g.textAlign=a;g.fillStyle=c;g.fillText(s,x,y)};
+const line=(g,p,c=INK,w=3,ds=[])=>{g.setLineDash(ds);g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();g.setLineDash([])};
+const dot=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,Math.max(0,r),0,7);g.fill()};
+
+/* 1. 분자 상자. 빨강 A는 아래가 뾰족하고 파랑 B는 둥글다. 옆면끼리 맞붙어야 결합한다 */
+const HOT=55;let ezOn=0,T=37,guess=null,M=[],E=[],ev=[],sp=[],clock=0,W1=0,H1=0,rec={};
+const mA=(g)=>{g.fillStyle=RE;g.beginPath();g.moveTo(-10,-9);g.lineTo(9,-9);g.lineTo(9,3);g.lineTo(0,13);g.lineTo(-10,3);g.closePath();g.fill()};
+const mB=(g)=>{g.fillStyle=BL;g.beginPath();g.moveTo(-9,-9);g.lineTo(10,-9);g.lineTo(10,3);g.arc(.5,3,9.5,0,PI);g.closePath();g.fill()};
+const put=(g,m)=>{g.save();g.translate(m.x,m.y);g.rotate(m.a);g.globalAlpha=m.o;if(m.k==='P'){g.translate(-10,0);mA(g);g.translate(19.5,0);mB(g);line(g,[[-15,-2],[-5,-2]],'#ffd34d',4)}else(m.k==='A'?mA:mB)(g);g.restore();g.globalAlpha=1};
+const mk=(k)=>({k,x:20+R()*(W1-40),y:20+R()*(H1-40),d:R()*6.283,a:R()*6.283,w:(R()-.5)*4,o:0,t:0,h:null});
+const reset1=()=>{M=[];E=[];ev=[];sp=[];clock=0;if(!W1)return;for(let i=0;i<11;i++)M.push(mk('A'),mk('B'));if(ezOn)for(let i=0;i<5;i++)E.push({x:W1*[.24,.76,.5,.24,.76][i],y:H1*[.22,.22,.52,.8,.8][i],A:null,B:null,t:0,f:i})};
+const react=(x,y,a)=>{M.push({k:'P',x,y,d:R()*6.283,a,w:0,o:1,t:0,h:null});ev.push(clock);sp.push({x,y,t:0,c:'#ffb800',r:34})};
+const step1=d=>{clock+=d;const v=18+T*1.45,dead=T>HOT,p=T<62?0:Math.pow((T-62)/38,1.6)*.2;
+ for(const m of M){m.t+=d;if(m.k==='P'){if(m.t>1.5)m.o-=d*1.4}else m.o=Math.min(1,m.o+d*2.5);if(m.h)continue;m.d+=(R()-.5)*d*3;m.x+=Math.cos(m.d)*v*d;m.y+=Math.sin(m.d)*v*d;m.a+=m.w*d*(.3+T/50);if(m.x<14||m.x>W1-14){m.d=PI-m.d;m.x=cl(m.x,14,W1-14)}if(m.y<14||m.y>H1-14){m.d=-m.d;m.y=cl(m.y,14,H1-14)}}
+ for(const e of E){e.x+=Math.sin(clock*.5+e.f*2)*d*5;e.y+=Math.cos(clock*.43+e.f)*d*4;if(dead){for(const k of 'AB')if(e[k]){e[k].h=null;e[k]=null}continue}
+  for(const k of 'AB'){const px=e.x+(k==='A'?-9.5:9.5),py=e.y-13;if(!e[k]){for(const m of M)if(m.k===k&&!m.h&&m.o>.8&&Math.hypot(m.x-e.x,m.y-py)<42){m.h=e;e[k]=m;break}}const m=e[k];if(m){const q=1-Math.exp(-d*12);m.x+=(px-m.x)*q;m.y+=(py-m.y)*q;m.a=Math.atan2(Math.sin(m.a),Math.cos(m.a))*(1-q)}}
+  if(e.A&&e.B){e.t+=d;if(e.t>.55){const a=e.A,b=e.B;M=M.filter(m=>m!==a&&m!==b);e.A=e.B=null;e.t=0;react(e.x,e.y-34,0)}}else e.t=0}
+ for(let i=0;i<M.length;i++){const a=M[i];if(a.k!=='A'||a.h||a.o<.9)continue;for(const b of M)if(b.k==='B'&&!b.h&&b.o>.9&&Math.hypot(a.x-b.x,a.y-b.y)<20){if(R()<p){M=M.filter(m=>m!==a&&m!==b);react((a.x+b.x)/2,(a.y+b.y)/2,R()*6)}else{const q=Math.atan2(b.y-a.y,b.x-a.x);b.d=q;a.d=q+PI;a.x-=Math.cos(q)*5;a.y-=Math.sin(q)*5;b.x+=Math.cos(q)*5;b.y+=Math.sin(q)*5;sp.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,t:0,c:'#9b8fb0',r:12})}break}}
+ M=M.filter(m=>m.o>0||m.k!=='P');for(const k of 'AB')while(M.filter(m=>m.k===k).length<11)M.push(mk(k));sp.forEach(s=>s.t+=d);sp=sp.filter(s=>s.t<.5)};
+const body=(g,x,y,u,s=1,hold=1)=>{g.save();g.translate(x,y);g.scale(s,s);g.fillStyle=u>.5?'#a99bbd':EN;if(u<.02){g.beginPath();g.moveTo(-34,-8);g.quadraticCurveTo(-34,-20,-21,-20);g.lineTo(-20.5,-10);g.lineTo(-9.5,1.5);g.lineTo(0,-9);g.lineTo(0,-9);g.arc(9.5,-10,10.5,PI,0,true);g.lineTo(20.5,-20);g.quadraticCurveTo(34,-20,34,-8);g.quadraticCurveTo(36,26,0,26);g.quadraticCurveTo(-36,26,-34,-8);g.fill()}else{g.strokeStyle=u>.5?'#a99bbd':EN;g.lineWidth=mx(17,9,u);g.lineCap=g.lineJoin='round';g.beginPath();for(let i=0;i<=44;i++){const q=i/44,X=mx(Math.cos(q*9)*17*(1-q*.4),(q-.5)*74,u*.8),Y=mx(6+Math.sin(q*9)*10,Math.sin(q*15)*17,u);i?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke()}g.restore()};
+view('c1',(g,W,H,t,d)=>{const h=H-6;if(W!==W1||h!==H1){W1=W;H1=h;reset1()}if(calm.matches&&d===0){if(clock<10)for(let i=0;i<500;i++)step1(.022)}else if(d)step1(d);
+ g.fillStyle=`rgb(${Math.round(mx(232,255,T/100))},${Math.round(mx(243,226,T/100))},${Math.round(mx(255,214,T/100))})`;g.fillRect(0,0,W,H);E.forEach(e=>body(g,e.x,e.y,T>HOT?1:0));M.forEach(m=>put(g,m));sp.forEach(s=>{g.globalAlpha=1-s.t*2;g.strokeStyle=s.c;g.lineWidth=3;g.beginPath();g.arc(s.x,s.y,s.r*(.4+s.t*1.4),0,7);g.stroke()});g.globalAlpha=1;
+ if(E.length&&T>HOT)txt(g,'효소가 변성되어 붙잡지 못함',W/2,H-14,15,'#6a5a80');live()});
+const live=()=>{const n=ev.filter(x=>x>clock-10).length,k=(T>=95?'h':T>=35&&T<=39?'l':'x')+ezOn;if(clock>=10&&k[0]!=='x')rec[k]=n;out('o1',[['최근 10초 동안 반응한 횟수',clock<10?`세는 중 (${Math.ceil(10-clock)}초)`:n+'번'],['지금까지 만들어진 생성물',ev.length+'개']]);const c=k=>rec[k]==null?'?':rec[k]+'번';set('tb',`<tr><th>효소 없음</th><td>${c('l0')}</td><td>${c('h0')}</td></tr><tr><th>효소 있음</th><td>${c('l1')}</td><td>${c('h1')}</td></tr>`);
+ const all=['l0','h0','l1'].every(k=>rec[k]!=null);
+ msg('m1',(ezOn?(T>HOT?'온도가 너무 높아 효소의 모양이 망가졌습니다. 지금 일어나는 반응은 열 때문입니다.':'<b>효소가 두 분자를 붙잡아 알맞은 방향으로 맞대어 놓습니다.</b> 세게 부딪히지 않아도 반응이 일어나고, 효소는 생성물을 놓아준 뒤 다시 다른 분자를 붙잡습니다.'):T<62?'분자들이 느리게 움직여 부딪혀도 <b>그냥 튕겨 나갑니다</b>(회색 원).':'<b>열에너지를 받아 빠르게 움직이면</b> 세게 부딪히는 일이 늘어 반응이 일어납니다(노란 원).')+(all?`<br><b>${guess==null?'비교 완료!':guess===1?'예측이 맞았어요.':'예측과 결과가 달랐네요.'}</b> 효소는 분자를 데우는 것이 아니라, 붙잡아서 <b>적은 에너지로도 반응할 수 있는 환경</b>을 만들어 줍니다.`:'<br><b>미션</b> 표의 세 칸을 채우세요: 효소 없이 37 °C, 효소 없이 100 °C, 효소를 넣고 37 °C. 한 조건마다 10초씩 기다립니다.'),all)};
+const one=()=>{T=+$('a1').value;$('l1').textContent=`온도: ${T} °C`;press($('ez'),i=>i===ezOn);press($('tq'),i=>[37,100][i]===T);ev=[];clock=0;live();redraw()};
+chips($('pre'),['분자를 뜨겁게 데운다','분자를 붙잡아 반응하기 쉽게 한다'],i=>{guess=i;press($('pre'),j=>j===i);live()});chips($('ez'),['효소 없음','효소 넣기'],i=>{ezOn=i;reset1();one()});chips($('tq'),['체온 37 °C','끓는 물 100 °C'],i=>{$('a1').value=[37,100][i];one()});$('a1').oninput=one;one();
+
+/* 2. 언덕 */
+let he=0,hk=0,bx=.12,bd=0,st='idle',Eg=40;const cr={};
+const EA=()=>mx(78,34,hk),hill=x=>x<.5?EA()*Math.pow(Math.sin(cl((x-.16)/.34)*PI/2),2):-22+(EA()+22)*Math.pow(Math.sin(cl((.84-x)/.34)*PI/2),2);
+view('c2',(g,W,H,t,d)=>{const k=calm.matches?1:1-Math.exp(-d*4);hk+=(he-hk)*k;const y0=H-78,Y=e=>y0-e*(H-128)/84,X=u=>20+u*(W-40),run=q=>{if(st==='up'){const h=hill(bx),s=Math.sqrt(Math.max(0,Eg-h)/60);bx+=bd*q*(.14+.5*s);if(bd>0&&hill(bx)>=Eg&&bx<.5)bd=-1;if(bd<0&&bx<=.12){bx=.12;st='fail';two()}if(bx>=.88){bx=.88;st='win';cr[he]=Math.min(cr[he]||999,Eg);two()}}};if(calm.matches){for(let i=0;i<900&&st==='up';i++)run(.02)}else run(d);
+ const P=Array.from({length:101},(_,i)=>[X(i/100),Y(hill(i/100))]);g.fillStyle='#dcefd8';g.beginPath();g.moveTo(X(0),H);P.forEach(p=>g.lineTo(...p));g.lineTo(X(1),H);g.fill();if(he){const a=hk;hk=0;line(g,Array.from({length:101},(_,i)=>[X(i/100),Y(hill(i/100))]),'#9aa79a',2,[5,5]);hk=a}line(g,P,'#2c6b34',4);line(g,[[X(0),Y(Eg)],[X(.5),Y(Eg)]],'#e8791a',2,[6,5]);txt(g,'준 에너지',X(0)+2,Y(Eg)-7,14,'#b04c00','left');
+ const px=X(.5);line(g,[[px,Y(0)],[px,Y(EA())+3]],RE,3);line(g,[[px-14,Y(0)],[px+14,Y(0)]],RE,3);{const ly=Y(EA()*.84),lx=px+Math.max(58,W*.17);line(g,[[px,ly],[lx-6,ly]],RE,1.5);txt(g,'활성화 에너지',lx,ly+5,15,RE,'left')}txt(g,'반응물',X(.09),Y(0)+24,15);txt(g,'생성물',X(.9),Y(-22)+24,15);const by=Y(hill(bx))-11;dot(g,X(bx),by,11,st==='win'?GR:'#e8791a');dot(g,X(bx)-4,by-4,3.5,'#ffffffaa')});
+const two=()=>{press($('hz'),i=>i===he);$('l2').textContent=`공에 줄 에너지: ${$('a2').value}`;$('kick').disabled=st==='up';const ok=cr[0]&&cr[1];
+ msg('m2',(st==='win'?`<b>반응이 일어났어요!</b> ${he?'효소가 언덕을 낮춰 주어 적은 에너지로도 넘었습니다.':'효소가 없으면 이렇게 많은 에너지가 필요합니다.'}`:st==='fail'?'언덕을 넘지 못하고 되돌아왔습니다. 반응이 일어나지 않았습니다.':st==='up'?'공이 언덕을 오르고 있습니다.':'에너지를 정하고 버튼을 눌러 보세요.')+(ok?`<br><b>비교 완료!</b> 넘는 데 쓴 에너지: 효소 없음 ${cr[0]}, 효소 있음 ${cr[1]}. 효소는 <b>활성화 에너지만 낮출 뿐</b>, 반응물과 생성물의 높이는 바꾸지 않습니다.`:`<br><b>미션</b> 효소가 없을 때와 있을 때 모두 언덕을 넘겨 보세요. 가장 적은 에너지로 넘는 값도 찾아보세요.`),st==='win'&&ok);redraw()};
+chips($('hz'),['효소 없음','효소 넣기'],i=>{he=i;st='idle';bx=.12;two()});$('a2').oninput=()=>{if(st!=='up'){st='idle';bx=.12;Eg=+$('a2').value}two()};$('kick').onclick=()=>{Eg=+$('a2').value;bx=.12;bd=1;st='up';two()};two();
+
+/* 3. 특이성 */
+const EZ=['아밀레이스','펩신','라이페이스'],SB=['녹말','단백질','지방'],SC=['#e39a1f','#d8344f','#2f9f8f'];let ei=0,si=0,u=0,go=0,used=0,okd={};
+const tooth=(g,k,x0,x1,y,dep,dir)=>{const c=(x0+x1)/2,w=Math.abs(x1-x0),s=Math.sign(x1-x0);if(k===0){g.lineTo(c,y+dep);g.lineTo(x1,y)}else if(k===1){g.lineTo(x0+s*w*.2,y);g.lineTo(x0+s*w*.2,y+dep*.85);g.lineTo(x1-s*w*.2,y+dep*.85);g.lineTo(x1-s*w*.2,y);g.lineTo(x1,y)}else{g.lineTo(x0+s*w*.1,y);g.ellipse(c,y,w*.4,dep*.95,0,s>0?PI:0,s>0?0:PI,s>0);g.lineTo(x1,y)}};
+const half=(g,k,L,c)=>{const a=L?-60:0,b=L?0:60;g.fillStyle=c;g.beginPath();g.moveTo(a,-26);g.lineTo(a,0);tooth(g,k,a,b,0,34);g.lineTo(b,-26);g.closePath();g.fill()};
+view('c3',(g,W,H,t,d)=>{const m=ei===si,cx=W/2,ey=H*.5,S=Math.min(1.2,W/300);if(go){u+=calm.matches?1:d/3.4;if(u>=1){u=1;go=0;if(m){used++;okd[ei]=1}three()}}
+ const down=m?sg(u,0,.28):sg(u,0,.28)-sg(u,.4,.75),cut=m?sg(u,.42,.58):0,off=m?sg(u,.62,1):0,y=mx(44*S,ey-(m?0:44*S),down)-off*90*S;g.save();g.translate(cx,ey);g.scale(S,S);const sq=m&&u>.28&&u<.62?1:0;g.fillStyle=EN;g.beginPath();g.moveTo(-104,10);g.quadraticCurveTo(-104,-22,-62-sq*0,-22);g.lineTo(-62,0);tooth(g,ei,-62,0,0,36);tooth(g,ei,0,62,0,36);g.lineTo(62,-22);g.quadraticCurveTo(104,-22,104,10);g.quadraticCurveTo(104,92,0,92);g.quadraticCurveTo(-104,92,-104,10);g.fill();txt(g,EZ[ei],0,70,18,'#fff');g.restore();
+ [1,0].forEach(L=>{g.save();g.translate(cx+(L?-1:1)*(cut*5+off*70)*S,y+Math.sin(t*2+L)*(u===0?3:0));g.scale(S,S);half(g,si,L,SC[si]);g.restore()});if(cut<.5){line(g,[[cx-10*S,y-13*S],[cx+10*S,y-13*S]],'#fff',5)}
+ const s=u===0?SB[si]:m?(u<.28?'다가가는 중':u<.42?'결합: 꼭 맞음':u<.62?'결합이 약해져 끊어짐':'생성물이 떨어져 나감'):u<.28?'다가가는 중':u<.42?'모양이 맞지 않음!':'결합하지 못하고 떠남';txt(g,s,cx,H-14,17,!m&&u>.28?'#a11d2a':INK)});
+const three=()=>{press($('en'),i=>i===ei);press($('su'),i=>i===si);$('put').disabled=!!go;const m=ei===si,n=Object.keys(okd).length,ok=n===3&&used>=5;out('o3',[['이 실험에서 분해한 횟수',used+'번'],['찾은 짝',n+' / 3']]);
+ msg('m3',(u<1||go?'효소의 홈과 반응물의 모양을 비교해 보세요.':m?`<b>${EZ[ei]}는 ${['녹말을 엿당으로','단백질을 더 작은 조각으로','지방을 지방산과 모노글리세리드로'][ei]} 분해합니다.</b> 생성물이 떨어져 나간 뒤 효소는 <b>처음 모양 그대로</b>입니다. 다시 넣으면 또 분해합니다.`:`<b>결합하지 못합니다.</b> ${EZ[ei]}의 홈은 ${SB[si]}의 모양과 맞지 않습니다.`)+(ok?'<br><b>정리:</b> 효소는 모양이 맞는 반응물에만 작용하고, 반응 뒤에도 변하지 않아 계속 다시 쓰입니다. 그래서 적은 양으로도 많은 반응을 일으킵니다.':'<br><b>미션</b> 세 효소의 짝을 모두 찾고, 모두 5번 이상 분해해 보세요.'),ok&&u===1&&!go);redraw()};
+chips($('en'),EZ,i=>{ei=i;u=0;go=0;three()});chips($('su'),SB,i=>{si=i;u=0;go=0;three()});$('put').onclick=()=>{u=0;go=1;three()};three();
+
+/* 4. 온도 */
+let T4=0,mxT=0;const rate=x=>(x<40?Math.pow(2,(x-40)/11):Math.max(0,1-Math.pow((x-40)/21,1.7)));
+view('c4',(g,W,H,t)=>{const lw=W*.33,x0=lw+44,x1=W-14,y0=H-46,y1=34,X=v=>x0+v/80*(x1-x0),Y=v=>y0-v*(y0-y1),un=cl((T4-42)/18);g.fillStyle='#eef3fb';g.fillRect(0,0,lw,H);const j=T4/80*2.5;body(g,lw/2+Math.sin(t*(4+T4*.3))*j,H*.42+Math.cos(t*(5+T4*.27))*j,un,Math.min(1.5,lw/82));txt(g,un<.05?'모양 정상':un<.6?'모양이 풀림':'변성됨',lw/2,H*.42+72,15,un<.05?'#5a2a86':'#a11d2a');
+ line(g,[[x0,y1-10],[x0,y0],[x1,y0]],INK,2);txt(g,'반응 속도',x0-34,18,14,INK,'left');for(let v=0;v<=80;v+=20)txt(g,v,X(v),y0+18,13);txt(g,'온도 (°C)',x1,H-8,13,INK,'right');const p=[];for(let v=0;v<=mxT;v++)p.push([X(v),Y(rate(v))]);if(p.length>1)line(g,p,EN,4);if(mxT>=45){line(g,[[X(38.5),Y(1)-4],[X(38.5),y0]],'#9aa3b5',1.5,[4,5]);txt(g,'체온 부근',X(38.5),Y(1)-10,14,'#5a2a86')}dot(g,X(T4),Y(rate(T4)),8,'#e8791a')});
+const four=()=>{T4=+$('a4').value;mxT=Math.max(mxT,T4);$('l4').textContent=`온도: ${T4} °C`;const ok=mxT>=75;msg('m4',(T4<25?'<b>온도가 낮으면</b> 효소의 모양은 정상이지만 분자들이 느리게 움직여 효소와 만나는 일이 적습니다. 냉장고가 음식이 상하는 것을 늦추는 까닭입니다.':T4<=42?'<b>체온 부근에서</b> 가장 활발합니다. 분자들이 자주 만나고 효소의 모양도 유지됩니다.':T4<60?'<b>온도가 너무 높으면</b> 효소의 입체 구조가 풀리기 시작해 반응물을 붙잡지 못합니다.':'<b>효소가 변성되었습니다.</b> 단백질로 된 효소는 입체 구조가 망가지면 제 기능을 잃고, 식혀도 대부분 돌아오지 않습니다.')+(ok?'<br><b>그래프 완성!</b> 열은 분자를 빠르게 움직이지만 효소를 망가뜨리기도 합니다. 그래서 우리 몸은 체온을 일정하게 유지합니다.':'<br><b>미션</b> 80 °C까지 올려 그래프를 완성하세요.'),ok);redraw()};$('a4').oninput=four;four();
+
+let last=0;const loop=n=>{const t=n/1000,d=Math.min(.05,t-last);last=t;if(!calm.matches)V.forEach(v=>v.on&&v.draw(t,d));requestAnimationFrame(loop)};requestAnimationFrame(loop);
+
+/* 문제 */
+const Q=[
+{q:'효소가 있으면 체온에서도 반응이 잘 일어나는 까닭은?',o:['효소가 분자의 온도를 높이기 때문','효소가 반응물과 결합해 활성화 에너지를 낮추기 때문','효소가 생성물로 변하기 때문'],a:1,w:'효소는 반응물을 붙잡아 적은 에너지로도 반응할 수 있게 합니다. 온도를 높이거나 스스로 변하지는 않습니다.'},
+{q:'아밀레이스가 녹말은 분해하지만 단백질은 분해하지 못하는 까닭은?',o:['단백질이 너무 차갑기 때문','아밀레이스가 한 번만 쓰이기 때문','아밀레이스의 입체 구조가 단백질과 맞지 않기 때문'],a:2,w:'효소는 고유한 입체 구조에 들어맞는 반응물하고만 결합합니다.'},
+{q:'효소에 대한 설명으로 옳은 것만을 모두 고른 것은?',b:['ㄱ. 반응이 끝난 효소는 다음 반응에 다시 쓰인다.','ㄴ. 효소는 활성화 에너지를 높여 반응을 빠르게 한다.','ㄷ. 온도가 너무 높으면 입체 구조가 변해 기능을 잃는다.'],o:['ㄱ','ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄷ'],a:2,w:'효소는 활성화 에너지를 낮춥니다. ㄴ은 틀렸습니다.'}];
+$('quiz').innerHTML=Q.map((x,i)=>`<div style="display:grid;gap:12px"><h3>${x.q}</h3>${x.b?`<p>${x.b.join('<br>')}</p>`:''}<div class="row" id="q${i}"></div><p class="msg" id="r${i}" role="status" hidden></p></div>`).join('');
+Q.forEach((x,i)=>chips($('q'+i),x.o,k=>{press($('q'+i),n=>n===k);const y=k===x.a;$('r'+i).hidden=false;msg('r'+i,y?`<b>맞았어요.</b> ${x.w}`:'<b>다시 생각해 보세요.</b> 위 활동으로 돌아가 확인해 보세요.',y)}));
+}
+</script>
+</body>
+</html>
