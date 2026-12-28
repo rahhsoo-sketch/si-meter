@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>원자 모형 체험실</title>
+<meta name="claude:search" content="원자의 행성 모형으로 전자껍질, 주기, 족, 원자가 전자를 익히는 한국어 화학 체험 페이지. 전자를 껍질에 직접 채우고, 주기율표에서 원소를 눌러 같은 족과 주기를 비교하고, 원자를 보고 자리를 맞히고, 이온을 만든다. 흰색, 청록, 분홍 화면의 보어 모형 시뮬레이션.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--p:#d8304a;--e:#2a5bd7;--v:#ff7a00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1d1b3a;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.1}h2{font-size:clamp(26px,5vw,36px);line-height:1.2}h3{font-size:19px}
+section{--b:#fff;--i:#1d1b3a;background:var(--b);color:var(--i);padding:clamp(28px,4.5vw,56px) 0}
+.in{max-width:1000px;margin:auto;padding:0 max(5vw,16px);display:grid;gap:18px}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:46px;padding:9px 16px;border:2px solid var(--i);border-radius:10px;background:none;color:var(--i);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--i);color:var(--b)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{border:2px solid var(--i);border-radius:12px;padding:14px 16px}.msg.ok{background:var(--i);color:var(--b)}
+.two{display:grid;gap:20px;align-items:center}@media(min-width:760px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}}
+.col{display:grid;gap:14px}
+.atom{display:block;width:100%;max-width:400px;margin:auto;background:#fff;border-radius:16px}
+.atom g.sp{animation:sp 40s linear infinite}.atom g.sp:nth-of-type(even){animation-direction:reverse}
+@keyframes sp{to{transform:rotate(360deg)}}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}.out b{display:block;font-size:clamp(19px,4.6vw,25px);line-height:1.3}.out span{font-size:14px}
+.pt{display:grid;grid-template-columns:22px repeat(8,minmax(0,1fr));gap:4px;text-align:center;font-size:14px;align-items:center}
+.pt button{padding:0;min-height:50px;border-radius:7px;font-size:17px;font-weight:700;line-height:1.1}.pt button small{display:block;font-size:13px;font-weight:400}
+.pt button.g{background:#ffd9a8;color:#1d1b3a}.pt button.r{background:#bfe9ff;color:#1d1b3a}.pt button[aria-pressed=true]{background:var(--v);color:#1d1b3a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section><div class="in">
+<div><h1>원자 모형 체험실</h1><p style="margin-top:8px">전자를 직접 채우면 원소가 주기율표의 어느 자리에 있는지 알 수 있습니다.</p></div>
+<h3>먼저 예측하기: 전자 11개를 채우면 가장 바깥 껍질에는 몇 개가 있을까?</h3>
+<div id="pre" class="row"></div>
+<div id="tar" class="row"></div>
+<div class="two"><div id="a1"></div><div class="col"><p id="left" style="font-size:22px;font-weight:700"></p><div id="sh" class="col" style="gap:8px"></div><div class="row"><button id="clr">비우기</button></div></div></div>
+<p id="m1" class="msg" role="status"></p>
+</div></section>
+<style>
+#mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;text-align:center;font-size:15px;line-height:1.35}@media(min-width:760px){#mini{grid-template-columns:repeat(8,minmax(0,1fr))}}
+#mini .atom{border-radius:10px;margin-bottom:4px}
+</style>
+<section style="--b:#0d5c58;--i:#fff"><div class="in">
+<h2>주기율표에서 규칙 찾기</h2>
+<p>원소를 눌러 원자 모형을 확인하세요. 같은 가로줄은 <b>주기</b>, 같은 세로줄은 <b>족</b>입니다.</p>
+<div class="two"><div class="pt" id="pt"></div><div id="a2"></div></div>
+<div id="o2" class="out"></div>
+<h3>나란히 놓고 비교하기</h3>
+<div id="how" class="row"></div>
+<div id="mini"></div>
+<p id="m2" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#ffc2d1"><div class="in">
+<h2>이 원자의 자리는 어디일까?</h2>
+<p>전자껍질 수로 주기를, 가장 바깥 전자 수로 족을 찾아 빈 주기율표에서 자리를 눌러 보세요.</p>
+<div class="two"><div id="a3"></div><div class="col"><div class="pt" id="qt"></div><div class="row"><button id="nx" class="main">다음 원자</button></div></div></div>
+<p id="m3" class="msg" role="status"></p>
+</div></section>
+<section><div class="in">
+<h2>원자가 전자를 잃거나 얻으면?</h2>
+<p>18족 원소는 가장 바깥 껍질이 가득 차 안정합니다. 다른 원소도 전자를 잃거나 얻어 18족과 같은 전자 배치가 되려고 합니다. 가장 적은 수의 전자를 옮겨 안정하게 만들어 보세요.</p>
+<div id="io" class="row"></div>
+<div class="two"><div id="a4"></div><div class="col"><p id="ion" style="font-size:clamp(30px,7vw,44px);font-weight:700;line-height:1.2"></p><div id="o4" class="out"></div><div class="row"><button id="mi">전자 1개 떼어 내기</button><button id="pl">전자 1개 더하기</button></div></div></div>
+<p id="m4" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#1d1b3a;--i:#fff"><div class="in">
+<h2>확인 문제</h2>
+<div id="quiz" style="display:grid;gap:32px"></div>
+<p style="border-top:1px solid #67648f;padding-top:18px">행성 모형은 전자 배치를 쉽게 나타내는 모형입니다. 실제 전자는 행성처럼 정해진 길을 돌지 않고, 원자핵과 껍질의 크기도 실제 비율이 아닙니다. 세 번째 껍질에는 전자가 더 들어갈 수 있지만, 원자 번호 20번까지는 8개를 채운 뒤 네 번째 껍질에 들어갑니다.</p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i);
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+const msg=(id,h,ok)=>{$(id).className='msg'+(ok?' ok':'');$(id).innerHTML=h};
+const out=(id,r)=>$(id).innerHTML=r.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+const X=['','H 수소','He 헬륨','Li 리튬','Be 베릴륨','B 붕소','C 탄소','N 질소','O 산소','F 플루오린','Ne 네온','Na 나트륨','Mg 마그네슘','Al 알루미늄','Si 규소','P 인','S 황','Cl 염소','Ar 아르곤','K 칼륨','Ca 칼슘'].map(x=>x.split(' '));
+const CAP=[2,8,8,2],G=[1,2,13,14,15,16,17,18],TH=['첫','두','세','네'];
+const fill=n=>CAP.map(c=>{const k=Math.min(c,n);n-=k;return k});
+const per=z=>fill(z).filter(Boolean).length;
+const outer=z=>fill(z)[per(z)-1];
+const grp=z=>z===2?18:outer(z)>2?outer(z)+10:outer(z);
+const val=z=>grp(z)===18?0:outer(z);
+const conf=a=>a.filter(Boolean).join('-');
+const at=(p,g)=>{for(let z=1;z<21;z++)if(per(z)===p&&grp(z)===g)return z;return 0};
+const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b);
+// 원자 그림: 가장 바깥 껍질의 전자는 주황색
+const atom=(z,a,{spin=1,all=0,hide=0,lab=''}={})=>{const last=a.reduce((m,n,i)=>n?i:m,-1),n=all?4:Math.max(1,last+1),R=i=>n>3?44+i*32:n>2?50+i*40:58+i*52;
+ return `<svg class="atom" viewBox="-150 -150 300 300" role="img" aria-label="${lab||(hide?'이름을 가린':X[z][1])+' 원자 모형, 전자 배치 '+(conf(a)||'없음')}">`+
+ Array.from({length:n},(_,i)=>`<circle r="${R(i)}" fill="none" stroke="${all&&a[i]===0?'#c6c5d6':'#8d8ba8'}" stroke-width="2.5"/>${all?`<circle r="${R(i)}" data-s="${i}" fill="none" stroke="transparent" stroke-width="30" style="cursor:pointer"/>`:''}`).join('')+
+ a.map((k,i)=>`<g${spin?' class="sp"':''}>${Array.from({length:k},(_,j)=>{const w=-Math.PI/2+j*2*Math.PI/k+i*.35;return `<circle cx="${(Math.cos(w)*R(i)).toFixed(1)}" cy="${(Math.sin(w)*R(i)).toFixed(1)}" r="9" fill="var(${i===last?'--v':'--e'})" stroke="#fff" stroke-width="2"/>`}).join('')}</g>`).join('')+
+ `<circle r="25" fill="var(--p)"/><text text-anchor="middle" y="7" font-size="20" font-weight="700" fill="#fff">${hide?'?':z+'+'}</text></svg>`};
+
+/* 1. 전자 채우기 */
+const TZ=[11,3,8,17,19];let t=0,a=[0,0,0,0],guess=null,note='',win={};
+chips($('pre'),['1개','3개','8개'],i=>{guess=i;press($('pre'),j=>j===i);one()});
+chips($('tar'),TZ.map(z=>X[z][1]),i=>{t=i;a=[0,0,0,0];note='';one()});
+$('sh').innerHTML=[0,1,2,3].map(i=>`<button data-s="${i}" style="display:flex;justify-content:space-between;gap:10px;text-align:left"></button>`).join('');
+const put=i=>{const z=TZ[t],u=a.reduce((x,y)=>x+y,0);if(u>=z)return;
+ const f=a.findIndex((n,j)=>n<CAP[j]);
+ if(a[i]>=CAP[i])note=`${TH[i]} 번째 껍질은 가득 찼습니다. 다음 껍질에 넣으세요.`;else if(i>f)note=`안쪽부터 채워야 합니다. ${TH[f]} 번째 껍질에 자리가 남아 있어요.`;else{a[i]++;note=''}one()};
+$('sh').onclick=e=>{const b=e.target.closest('button');if(b)put(+b.dataset.s)};
+$('a1').onclick=e=>{if(e.target.dataset.s)put(+e.target.dataset.s)};
+$('clr').onclick=()=>{a=[0,0,0,0];note='';one()};
+const one=()=>{const z=TZ[t],r=z-a.reduce((x,y)=>x+y,0);press($('tar'),i=>i===t);$('a1').innerHTML=atom(z,a,{all:1,spin:0});
+ $('left').textContent=r?`${X[z][1]}: 남은 전자 ${r}개`:`${X[z][1]} 완성: ${conf(a)}`;
+ [...$('sh').children].forEach((b,i)=>{b.innerHTML=`<span>${TH[i]} 번째 껍질에 넣기</span><b>${a[i]} / ${CAP[i]}</b>`;b.disabled=!r});
+ if(r)msg('m1',note||'<b>미션</b> 껍질이나 버튼을 눌러 전자를 모두 넣으세요. 안쪽 껍질부터 채웁니다.');
+ else{win[z]=1;msg('m1',(z===11&&guess!=null?`<b>${guess===0?'예측이 맞았어요.':'예측과 결과가 달랐네요.'}</b> `:'')+`전자가 든 껍질이 ${per(z)}개라서 <b>${per(z)}주기</b>, 가장 바깥 껍질의 전자(주황색)가 ${outer(z)}개라서 <b>${grp(z)}족</b>입니다. 이 주황색 전자가 <b>원자가 전자</b>입니다.${grp(z)>12?' 13~17족은 족 번호의 끝자리가 원자가 전자 수와 같습니다.':''}${Object.keys(win).length<2?' 다른 원소도 채워 보세요.':''}`,1)}};
+one();
+
+/* 2. 주기율표 */
+const table=(id,cell,f)=>{$(id).innerHTML='<span></span>'+G.map(g=>`<span>${g}</span>`).join('')+[1,2,3,4].map(p=>`<span>${p}</span>`+G.map(g=>{const z=at(p,g);return z?cell(z,p,g):'<span></span>'}).join('')).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.z)}};
+let c=11,view=0;
+table('pt',z=>`<button data-z="${z}" aria-label="${X[z][1]}"><small>${z}</small>${X[z][0]}</button>`,z=>{c=z;two()});
+chips($('how'),['같은 족','같은 주기'],i=>{view=i;two()});
+const two=()=>{const p=per(c),g=grp(c),v=val(c);
+ $('pt').querySelectorAll('button').forEach(b=>{const z=+b.dataset.z;b.setAttribute('aria-pressed',z===c);b.className=!view&&grp(z)===g?'g':view&&per(z)===p?'r':''});
+ press($('how'),i=>i===view);$('a2').innerHTML=atom(c,fill(c));
+ out('o2',[[`${X[c][1]}(${X[c][0]})의 전자 배치`,conf(fill(c))],['자리',`${p}주기 ${g}족`],['전자가 든 껍질 수',`${p}개 → ${p}주기`],['원자가 전자 수',g===18?'0개':`${v}개 → ${g}족`]]);
+ const L=[];for(let z=1;z<21;z++)if(view?per(z)===p:grp(z)===g)L.push(z);
+ $('mini').innerHTML=L.map(z=>`<div>${atom(z,fill(z),{spin:0})}<b>${X[z][1]}</b><br>${conf(fill(z))}</div>`).join('');
+ msg('m2',view?`<b>${p}주기 원소의 공통점:</b> 전자가 든 껍질 수가 모두 ${p}개입니다.${p>1&&p<4?' 오른쪽으로 갈수록 가장 바깥 전자가 하나씩 늘어납니다.':''}${p===4?' (여기서는 20번 칼슘까지만 나타냈습니다.)':''}`:
+ g===18?'<b>18족 원소의 공통점:</b> 가장 바깥 껍질이 가득 차서(헬륨 2개, 나머지 8개) 반응에 거의 참여하지 않습니다. 그래서 그림에서 주황색으로 보여도 원자가 전자로 세지 않고, 원자가 전자 수를 0으로 봅니다.':
+ `<b>${g}족 원소의 공통점:</b> 원자가 전자가 모두 ${v}개라서 화학적 성질이 비슷합니다. 아래로 갈수록 전자껍질이 하나씩 늘어납니다.${g===1?' 단, 수소는 1족이지만 비금속이라 나머지 알칼리 금속과 성질이 다릅니다.':''}`)};
+two();
+
+/* 3. 자리 찾기 */
+let q=0,bag=[],hit=0,solved=false,miss=0;
+const next=()=>{if(!bag.length)bag=Array.from({length:18},(_,i)=>i+3).sort(()=>Math.random()-.5);q=bag.pop();solved=false;miss=0;$('a3').innerHTML=atom(q,fill(q),{hide:1});
+ table('qt',z=>`<button data-z="${z}" aria-label="${per(z)}주기 ${grp(z)}족"></button>`,ans);msg('m3',`<b>미션</b> 원자 5개의 자리를 찾아보세요. 지금까지 ${hit}개 맞혔습니다.`)};
+const ans=z=>{if(solved)return;const p=per(q),g=grp(q);
+ if(z===q){solved=true;hit++;const b=$('qt').querySelector(`[data-z="${z}"]`);b.textContent=X[z][0];b.setAttribute('aria-pressed',true);msg('m3',`<b>맞았어요! ${X[q][1]}(${X[q][0]})입니다.</b> 껍질 ${p}개로 ${p}주기, ${g===18?'가장 바깥 껍질이 가득 차 18족':`원자가 전자 ${val(q)}개로 ${g}족`}입니다. ${hit>=5?`모두 ${hit}개를 맞혀 미션을 완료했어요!`:`${hit}개 맞혔습니다.`}`,1)}
+ else{miss++;msg('m3',`<b>다시 찾아보세요.</b> ${per(z)!==p?'주기가 다릅니다. 전자가 든 껍질이 몇 개인지 세어 보세요.':'주기는 맞았어요. 가장 바깥 껍질의 주황색 전자를 세어 보세요.'}${miss>1&&per(z)===p?` 주황색 전자는 ${outer(q)}개입니다.`:''}`)}};
+$('nx').onclick=next;next();
+
+/* 4. 이온 */
+const IZ=[11,12,8,17,10],goal={11:-1,12:-2,8:2,17:1,10:0};let k=0,d=0;const st={};
+chips($('io'),IZ.map(z=>X[z][1]),i=>{k=i;d=0;four()});
+const four=()=>{const z=IZ[k],e=fill(z+d),ok=d===goal[z],n=Math.abs(d);press($('io'),i=>i===k);$('a4').innerHTML=atom(z,e,{lab:X[z][1]+' 이온 모형, 전자 배치 '+conf(e)});
+ $('ion').innerHTML=X[z][0]+(d?`<sup style="font-size:.6em">${n>1?n:''}${d<0?'+':'−'}</sup>`:'');
+ out('o4',[['양성자 / 전자',`${z} / ${z+d}`],['전자 배치',conf(e)]]);$('mi').disabled=d<=-3;$('pl').disabled=d>=3;
+ if(ok&&d)st[z]=1;const all=st[11]&&st[17];
+ msg('m4',ok?(d?`<b>안정해졌어요!</b> ${jo(X[z][1],'은','는')} 원자가 전자가 ${val(z)}개라서 전자 ${n}개를 ${d<0?'잃고 양이온':'얻어 음이온'}이 됩니다. 전자 배치가 ${jo(X[z+d][1],'과','와')} 같습니다.${all?' 나트륨은 잃기 쉽고 염소는 얻기 쉬워서, 둘이 만나면 염화 나트륨(소금)이 됩니다.':` 이제 ${st[11]?'염소':'나트륨'}도 해 보세요.`}`:'<b>이미 안정합니다.</b> 네온은 가장 바깥 껍질이 가득 차 있어 전자를 잃거나 얻으려 하지 않습니다.'):
+ `<b>미션</b> 나트륨과 염소를 모두 안정하게 만들어 보세요.${d&&goal[z]*d<0?' 반대로 하면 더 적은 전자만 옮겨도 됩니다.':d&&n>Math.abs(goal[z])?' 너무 많이 옮겼어요.':''}`,ok)};
+$('mi').onclick=()=>{d--;four()};$('pl').onclick=()=>{d++;four()};four();
+
+/* 5. 문제 */
+const Q=[
+{q:'전자 배치가 2-8-7인 원자의 자리는?',o:['7주기 3족','3주기 17족','2주기 17족'],a:1,w:'전자가 든 껍질이 3개라 3주기, 원자가 전자가 7개라 17족입니다. 이 원소는 염소입니다.'},
+{q:'리튬, 나트륨, 칼륨의 화학적 성질이 비슷한 까닭은?',o:['원자가 전자 수가 1개로 같기 때문','전자껍질 수가 같기 때문','양성자 수가 같기 때문'],a:0,w:'화학 반응에는 원자가 전자가 참여하므로, 그 수가 같은 같은 족 원소끼리 성질이 비슷합니다.'},
+{q:'원자 A의 전자 배치는 2-8-1, 원자 B의 전자 배치는 2-8-7이다. 옳은 것만을 모두 고른 것은?',b:['ㄱ. A와 B는 같은 주기의 원소이다.','ㄴ. A와 B는 화학적 성질이 비슷하다.','ㄷ. B가 전자 1개를 얻으면 18족 원소와 전자 배치가 같아진다.'],o:['ㄱ','ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄷ'],a:2,w:'둘 다 껍질이 3개라 같은 3주기이고, B는 전자 1개를 얻어 2-8-8이 됩니다. 원자가 전자 수가 1개와 7개로 다르므로 ㄴ은 틀렸습니다.'}];
+$('quiz').innerHTML=Q.map((x,i)=>`<div style="display:grid;gap:12px"><h3>${x.q}</h3>${x.b?`<p>${x.b.join('<br>')}</p>`:''}<div class="row" id="q${i}"></div><p class="msg" id="r${i}" role="status" hidden></p></div>`).join('');
+Q.forEach((x,i)=>chips($('q'+i),x.o,j=>{press($('q'+i),n=>n===j);const y=j===x.a;$('r'+i).hidden=false;msg('r'+i,y?`<b>맞았어요.</b> ${x.w}`:'<b>다시 생각해 보세요.</b> 위 활동으로 돌아가 확인해 보세요.',y)}));
+}
+</script>
+</body>
+</html>
