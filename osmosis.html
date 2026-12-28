@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>삼투 실험실</title>
+<meta name="claude:search" content="삼투의 원리를 입자로 이해하는 한국어 생명과학 체험 페이지. U자관 양쪽의 용질을 바꿔 물기둥 높이를 비교하고, 막 앞을 확대해 양쪽으로 지나가는 물 분자를 세고, 적혈구와 식물 세포를 여러 농도의 용액에 넣어 본다. 물빛 청록, 레몬색, 붉은색 화면의 반투과성 막 시뮬레이션.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0e2b3a;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.1}h2{font-size:clamp(26px,5vw,36px);line-height:1.2}h3{font-size:19px}
+section{--b:#0a6480;--i:#fff;background:var(--b);color:var(--i);padding:clamp(28px,4.5vw,56px) 0}
+.in{max-width:1000px;margin:auto;padding:0 max(5vw,16px);display:grid;gap:18px}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:46px;padding:9px 16px;border:2px solid var(--i);border-radius:10px;background:none;color:var(--i);cursor:pointer}
+button[aria-pressed=true]{background:var(--i);color:var(--b)}
+:focus-visible{outline:3px solid #ff7a00;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{border:2px solid var(--i);border-radius:12px;padding:14px 16px}.msg.ok{background:var(--i);color:var(--b)}
+canvas{display:block;width:100%;border-radius:16px;background:#fff}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--i);cursor:pointer}
+label{display:grid;font-weight:500}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}.out b{display:block;font-size:clamp(18px,4.8vw,26px);line-height:1.3}.out span{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section><div class="in">
+<div><h1>삼투 실험실</h1><p style="margin-top:8px">배추를 소금에 절이면 왜 물이 빠질까요? U자관으로 물이 어디로 움직이는지 살펴보세요.</p></div>
+<h2>1. U자관에서 물의 높이 바꾸기</h2>
+<p>가운데 막은 물은 통과시키고 용질(주황색)은 통과시키지 않습니다. 양쪽에 넣을 용질의 양을 정해 보세요.</p>
+<div id="mb" class="row"></div>
+<canvas id="c1" style="height:380px" role="img" aria-label="가운데에 막이 있는 U자관"></canvas>
+<div class="two"><label><span id="l1"></span><input type="range" id="a1" min="0" max="20" value="4"></label><label><span id="l2"></span><input type="range" id="a2" min="0" max="20" value="16"></label></div>
+<div id="o1" class="out"></div>
+<p id="m1" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#ffedaa;--i:#2b2508"><div class="in">
+<h2>2. 막 앞을 확대해 물 분자 세기</h2>
+<p>물 분자는 어느 쪽이 진한지 알지 못합니다. 제멋대로 움직이다가 막의 구멍을 만나면 지나갈 뿐입니다. 양쪽으로 몇 개씩 지나가는지 세어 보세요.</p>
+<h3>먼저 예측하기: 삼투가 일어날 때 물 분자는?</h3>
+<div id="pre" class="row"></div>
+<canvas id="c2" style="height:350px" role="img" aria-label="막의 구멍을 지나는 물 분자"></canvas>
+<label><span id="l3"></span><input type="range" id="a3" min="0" max="36" step="4" value="24"></label>
+<p id="m2" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#a8323c"><div class="in">
+<h2>3. 세포를 용액에 넣으면?</h2>
+<p>세포막도 물은 잘 통과시키고 많은 용질은 막습니다. 세포 밖 용액의 농도를 바꿔 세포의 모양을 보세요.</p>
+<div id="ce" class="row"></div>
+<canvas id="c3" style="height:320px" role="img" aria-label="용액 속 세포의 모양 변화"></canvas>
+<label><span id="l4"></span><input type="range" id="a4" min="1" max="20" value="10"></label>
+<div id="o3" class="out"></div>
+<p id="m3" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#0e2b3a"><div class="in">
+<h2>확인 문제</h2>
+<div id="quiz" style="display:grid;gap:32px"></div>
+<p style="border-top:1px solid #4a6b7b;padding-top:18px">그림은 원리를 보여 주는 모형입니다. 입자의 크기와 수, 물기둥의 높이는 실제 비율이 아닙니다. 2번은 용질이 있는 쪽에서 막에 닿는 물 분자가 적어지는 효과로 삼투를 단순하게 나타낸 것입니다. 세포막에서는 물이 주로 아쿠아포린이라는 단백질 통로를 지나갑니다.</p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mx=(a,b,t)=>a+(b-a)*t,PI=Math.PI;
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+const msg=(id,h,ok)=>{const c='msg'+(ok?' ok':'');if($(id).className!==c)$(id).className=c;if($(id).dataset.h!==h){$(id).innerHTML=h;$(id).dataset.h=h}};
+const out=(id,r)=>{const h=r.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');if($(id).dataset.h!==h){$(id).innerHTML=h;$(id).dataset.h=h}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),V=[],redraw=()=>{if(calm.matches)V.forEach(v=>v.draw(1,0))};
+const view=(id,draw)=>{const c=$(id),g=c.getContext('2d'),v={on:true,W:0,H:0,draw:(t,d)=>{if(v.W){g.globalAlpha=1;g.setLineDash([]);g.fillStyle='#fff';g.fillRect(0,0,v.W,v.H);draw(g,v.W,v.H,t,d)}}};
+ v.ro=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);v.W=c.clientWidth;v.H=c.clientHeight;c.width=v.W*d;c.height=v.H*d;g.setTransform(d,0,0,d,0,0);v.draw(performance.now()/1000,0)});v.ro.observe(c);v.io=new IntersectionObserver(e=>v.on=e[0].isIntersecting);v.io.observe(c);V.push(v)};
+const INK='#16323f',WA='#2b8fd0',SO='#e8791a',R=Math.random;
+const txt=(g,s,x,y,z=15,c=INK,a='center')=>{g.font=`700 ${z}px "IBM Plex Sans KR","Noto Sans KR",sans-serif`;g.textAlign=a;g.fillStyle=c;g.fillText(s,x,y)};
+const line=(g,p,c=INK,w=3,ds=[])=>{g.setLineDash(ds);g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();g.setLineDash([])};
+const dot=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,Math.max(0,r),0,7);g.fill()};
+const mixc=u=>`rgb(${[[205,255],[234,226],[251,184]].map(([a,b])=>Math.round(a+(b-a)*u)).join()})`;
+const arrow=(g,x,y,u,v,c,w=6)=>{const L=Math.hypot(u-x,v-y);if(L<4)return;const a=Math.atan2(v-y,u-x),h=Math.min(w*2.3,L*.7);line(g,[[x,y],[u,v]],c,w);line(g,[[u+Math.cos(a+2.5)*h,v+Math.sin(a+2.5)*h],[u,v],[u+Math.cos(a-2.5)*h,v+Math.sin(a-2.5)*h]],c,w)};
+
+/* 1. U자관: 물의 이동 = 농도 차 − 물기둥 높이 차 */
+let mem=0,VL=1,VR=1,D=[],kind=0;const did={};
+const cnt=()=>{const l=D.filter(p=>!p.r).length;return[l,D.length-l]};
+const flux=()=>{const[l,r]=cnt();return mem===2?0:(r/VR-l/VL)/20*.62*(mem?0:1)-(VR-VL)*.5};
+const setup=()=>{VL=VR=1;D=[];[+$('a1').value,+$('a2').value].forEach((n,r)=>{for(let i=0;i<n;i++)D.push({r:!!r,s:.08+R()*.84,q:R()*2-1,f:R()*6,v:0})});one()};
+view('c1',(g,W,H,t,d)=>{const step=calm.matches&&d===0?600:1,dt=calm.matches?.05:d;for(let i=0;i<step;i++){const f=flux();VL-=f*dt*.55;VR+=f*dt*.55}
+ const w=Math.min(W*.2,110),xm=W/2,ax=Math.min(W*.3,190),bt=H-24,by=bt-w,ref=by-H*.27,hu=H*.3,top=30,sl=ref-(VL-1)*hu,sr=ref-(VR-1)*hu,ra=w*.5;
+ const shape=(o=0)=>{g.beginPath();g.moveTo(xm-ax-w/2-o,top);g.lineTo(xm-ax-w/2-o,bt-ra);g.quadraticCurveTo(xm-ax-w/2-o,bt+o,xm-ax-w/2+ra,bt+o);g.lineTo(xm+ax+w/2-ra,bt+o);g.quadraticCurveTo(xm+ax+w/2+o,bt+o,xm+ax+w/2+o,bt-ra);g.lineTo(xm+ax+w/2+o,top);g.lineTo(xm+ax-w/2+o*-1,top);g.lineTo(xm+ax-w/2-o,by-o*-0);g.lineTo(xm-ax+w/2+o,by);g.lineTo(xm-ax+w/2+o,top);g.closePath()};
+ g.save();shape();g.clip();const[l,r]=cnt();[[0,xm,sl,l/VL],[xm,W,sr,r/VR]].forEach(([a,b,y,c])=>{g.fillStyle=mixc(cl(c/20));g.fillRect(a,y,b-a,H);line(g,[[a,y],[b,y]],WA,3)});
+ for(let i=0;i<70;i++){const x=xm+Math.sin(i*12.98+t*.23*(1+i%3*.4))*(ax+w*.5),y=mx(ref-hu*.5,bt,(Math.sin(i*78.2+t*.31*(1+i%4*.3))+1)/2),s=x<xm?sl:sr;if(y>s+4)dot(g,x,y,2.2,WA)}g.restore();
+ const pos=p=>{const q=p.r?1:-1,y0=(p.r?sr:sl)+10,Lv=by+w*.5-y0,Lh=ax-9,S=p.s*(Lv+Lh);return S<Lv?[xm+q*(ax+p.q*(w*.5-10)),y0+S]:[xm+q*(ax-(S-Lv))+0,by+w*.5+p.q*(w*.5-10)]};
+ D.forEach(p=>{p.v=p.v*.985+(R()-.5)*d*3.4;p.s+=p.v*d*3+Math.sin(t*1.1+p.f)*d*.05;p.q=cl(p.q+(R()-.5)*d*2.4,-1,1);if(p.s<0){p.s=0;p.v*=-1}if(p.s>1){if(mem===1){p.r=!p.r;p.s=.99;p.v=-Math.abs(p.v)-.03}else{p.s=1;p.v*=-1}}const[x,y]=pos(p);dot(g,x,y,7,SO);dot(g,x-2,y-2,2.4,'#ffd3a3')});
+ shape();g.strokeStyle='#6f8b99';g.lineWidth=4;g.stroke();g.fillStyle='#fff';g.fillRect(0,top-6,W,9);
+ if(mem===2){g.fillStyle='#5b4a3f';g.fillRect(xm-5,by,10,w)}else for(let y=by+4;y<bt-3;y+=mem?19:12){g.fillStyle='#8c3fa8';g.fillRect(xm-4,y,8,mem?7:7)}txt(g,['물만 통과하는 막','용질도 통과하는 막','막힌 벽'][mem],xm,by-10,14,'#7a2f96');
+ const F=flux();[[-1,sl,VL,l],[1,sr,VR,r]].forEach(([s,y])=>{line(g,[[xm+s*(ax-w/2),ref],[xm+s*(ax+w/2),ref]],'#6f8b99',1.5,[4,4])});if(Math.abs(sl-sr)>6){const x=xm;line(g,[[xm-ax+w/2+4,sl],[x+12,sl]],WA,1.5,[4,4]);line(g,[[x-12,sr],[xm+ax-w/2-4,sr]],WA,1.5,[4,4]);line(g,[[x,sl],[x,sr]],WA,3);txt(g,'높이 차',x,Math.min(sl,sr)-8,14,'#176a9f')}
+ if(Math.abs(F)>.012){const k=Math.sign(F),L=18+Math.min(1,Math.abs(F)*3.5)*W*.12;arrow(g,xm-k*L,by+w*.5,xm+k*L,by+w*.5,'#0d5f9c',8);txt(g,'물',xm-k*(L+16),by+w*.5+6,15,'#0d5f9c')}
+ txt(g,'왼쪽',xm-ax,18,15);txt(g,'오른쪽',xm+ax,18,15);say()});
+const say=()=>{const[l,r]=cnt(),F=flux(),a=l/VL,b=r/VR,still=Math.abs(F)<.012,dh=VR-VL,n1=+$('a1').value,n2=+$('a2').value;out('o1',[['농도 (왼쪽 / 오른쪽)',`${a.toFixed(0)} / ${b.toFixed(0)}`],['물의 이동',still?'거의 멈춤':F>0?'왼쪽 → 오른쪽':'오른쪽 → 왼쪽']]);
+ if(still&&mem===0){if(n1===n2)did.e=1;else if(Math.abs(dh)>.05)did.o=1}if(mem===1&&Math.abs(l-r)<=Math.max(3,(n1+n2)*.2)&&n1!==n2)did.p=1;const ok=did.o&&did.e&&did.p;
+ msg('m1',(mem===2?'벽이 막혀 있으면 물도 움직이지 못합니다.':mem===1?(did.p?'<b>용질도 통과하면</b> 용질이 양쪽으로 고르게 퍼져 농도가 비슷해지고, 물의 높이 차가 생기지 않습니다.':'용질이 막을 지나 퍼지고 있습니다. 양쪽 농도가 비슷해질 때까지 지켜보세요.'):n1===n2?'<b>양쪽 농도가 같으면</b> 높이가 달라지지 않습니다.':still?`<b>높이 차가 생긴 채 멈췄습니다.</b> 물은 농도가 낮은 ${n1<n2?'왼쪽':'오른쪽'}에서 높은 ${n1<n2?'오른쪽':'왼쪽'}으로 이동했습니다. 높아진 물기둥이 누르는 압력이 더 들어오려는 물을 막아 균형을 이룹니다.`:'용질은 막을 지나지 못하고 <b>물만</b> 농도가 높은 쪽으로 이동하고 있습니다.')+(ok?'<br><b>정리:</b> 용질이 막을 통과하지 못하고 양쪽 농도가 다를 때 삼투가 일어납니다. 왜 그런지는 아래에서 확인하세요.':`<br><b>미션</b> 세 경우를 확인하세요: 농도가 다를 때${did.o?' ✓':''}, 같을 때${did.e?' ✓':''}, 용질도 통과하는 막일 때${did.p?' ✓':''}`),ok)};
+const one=()=>{press($('mb'),i=>i===mem);$('l1').textContent='왼쪽 용질: '+$('a1').value;$('l2').textContent='오른쪽 용질: '+$('a2').value;say();redraw()};
+chips($('mb'),['물만 통과하는 막','용질도 통과하는 막','막힌 벽'],i=>{mem=i;setup()});$('a1').oninput=$('a2').oninput=setup;setup();
+
+/* 2. 확대: 실제로 움직이는 입자가 막의 구멍을 지난 횟수를 센다. 양쪽의 조성은 일정하게 유지한다 */
+const NP=60;let ns=24,Q=[],LR=0,RL=0,T=0,guess=null,W2=0,H2=0;const got={};
+const fillQ=()=>{Q=[];for(let i=0;i<NP*2;i++){const r=i>=NP,s=r&&i-NP<ns,a=R()*6.283,v=s?32:112;Q.push({r,s,x:R(),y:R(),vx:Math.cos(a)*v,vy:Math.sin(a)*v,fl:0,px:null})}LR=RL=0;T=0};
+const stepQ=(d,W,H,yb)=>{const hw=W/2-4,hs=yb/6,gap=.6;for(const p of Q){if(p.px==null){p.px=p.r?W/2+14+p.x*(hw-26):10+p.x*(hw-26);p.py=10+p.y*(yb-20)}const rad=p.s?9:4,ox=p.px;p.px+=p.vx*d;p.py+=p.vy*d;p.fl=Math.max(0,p.fl-d);if(p.py<rad){p.py=rad;p.vy=Math.abs(p.vy)}if(p.py>yb-rad){p.py=yb-rad;p.vy=-Math.abs(p.vy)}if(p.px<rad){p.px=rad;p.vx=Math.abs(p.vx)}if(p.px>W-rad){p.px=W-rad;p.vx=-Math.abs(p.vx)}
+  if(R()<d*.5){const a=R()*6.283,v=Math.hypot(p.vx,p.vy);p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v}
+  const m=W/2,L=p.r?p.px-rad<m+5:p.px+rad>m-5;if(L){const u=((p.py/hs)%1+1)%1,hole=!p.s&&Math.abs(u-.5)<gap/2;if(!hole&&Math.abs(ox-m)>5+rad-.01){p.px=p.r?m+5+rad:m-5-rad;p.vx=(p.r?1:-1)*Math.abs(p.vx)}
+   if(!p.s&&(p.r?p.px<m:p.px>m)){p.r?RL++:LR++;p.r=!p.r;p.fl=1;const c=Q.filter(o=>!o.s&&o.r===p.r&&o!==p&&o.fl===0);let b=null;for(const o of c){const e=Math.abs(o.px-m);if(!b||e>b.e)b={o,e}}if(b){const o=b.o;o.r=!o.r;o.px=o.r?W-6-R()*W*.2:6+R()*W*.2;o.vx=(o.r?-1:1)*Math.abs(o.vx)}}}}T+=d};
+view('c2',(g,W,H,t,d)=>{const yb=H-98;if(W!==W2||H!==H2){W2=W;H2=H;fillQ()}if(calm.matches&&d===0&&T===0)for(let i=0;i<1200;i++)stepQ(.02,W,H,yb);else if(d)stepQ(d,W,H,yb);
+ g.fillStyle='#e3f4fd';g.fillRect(0,0,W/2,yb);g.fillStyle=ns?'#fdf0e0':'#e3f4fd';g.fillRect(W/2,0,W/2,yb);Q.forEach(p=>{if(p.s){dot(g,p.px,p.py,9,SO);dot(g,p.px-3,p.py-3,3,'#ffd3a3')}else{if(p.fl>0){g.globalAlpha=p.fl*.55;dot(g,p.px,p.py,10,'#ffd400');g.globalAlpha=1}dot(g,p.px,p.py,4,WA)}});
+ const hs=yb/6;g.fillStyle='#8c3fa8';for(let i=0;i<=6;i++){const a=Math.max(0,(i-.5+.3)*hs),b=Math.min(yb,(i+.5-.3)*hs);g.fillRect(W/2-5,a,10,b-a)}
+ txt(g,'용질 없음',8,20,14,INK,'left');txt(g,`용질 ${ns}개`,W-8,20,14,ns?'#a84d00':INK,'right');const mxn=Math.max(20,LR,RL),bw=W-164;[[LR,'→ 오른쪽으로',yb+26,'#0d5f9c'],[RL,'← 왼쪽으로',yb+58,'#6b4bb5']].forEach(([n,s,y,c])=>{txt(g,s,8,y+5,14,c,'left');g.fillStyle=c;g.fillRect(104,y-9,bw*n/mxn,18);txt(g,n+'개',104+bw*n/mxn+6,y+5,14,c,'left')});txt(g,LR+RL<30?'세는 중…':`차이: ${Math.abs(LR-RL)}개`,W/2,H-8,14);say2()});
+const say2=()=>{const n=LR+RL;if(n>=200)got[ns===0?'z':ns>=16?'s':'x']=1;const ok=got.z&&got.s,pc=n?Math.round(LR/n*100):50;msg('m2',(n<200?`물 분자가 지나갈 때마다 노랗게 빛납니다. 모두 200개가 지나갈 때까지 지켜보세요.`:ns===0?'<b>양쪽 모두 순수한 물이면</b> 비슷한 수가 오갑니다. 우연히 조금 차이 나지만 오래 셀수록 비슷해집니다. 물이 멈춘 것이 아니라 오가는 수가 같을 뿐입니다.':'<b>물은 양쪽으로 모두 지나갑니다.</b> 하지만 오른쪽에서는 용질이 자리를 차지해 <b>막에 닿는 물 분자가 적습니다.</b> 그래서 오른쪽으로 가는 수가 더 많고, 전체로 보면 물이 용질이 많은 쪽으로 이동한 것처럼 보입니다.')+(ok?`<br><b>${guess==null?'원리를 찾았어요!':guess===1?'예측이 맞았어요.':'예측과 결과가 달랐네요.'}</b> 물이 진한 쪽을 찾아가는 것이 아니라, 오가는 수의 <b>차이</b>가 삼투입니다.`:'<br><b>미션</b> 용질이 많을 때와 0개일 때 각각 200개 이상 지나가게 해 비교하세요.'),ok&&n>=200)};
+const two=()=>{ns=+$('a3').value;$('l3').textContent=`오른쪽 용질: ${ns}개`;if(W2)fillQ();say2();redraw()};
+chips($('pre'),['농도가 높은 쪽으로만 간다','양쪽으로 모두 간다'],i=>{guess=i;press($('pre'),j=>j===i);say2()});$('a3').oninput=two;two();
+
+/* 3. 세포 */
+let ct=0,co=10,sz=1,bu=0;const vis={};
+view('c3',(g,W,H,t,d)=>{const k=calm.matches?1:1-Math.exp(-d*1.8),goal=ct?cl(Math.pow(10/co,.75),.42,1.06):cl(Math.pow(10/co,.62),.66,1.62);sz+=(goal-sz)*k;const burst=ct===0&&co<=3&&sz>1.5;bu=burst?Math.min(1,bu+(calm.matches?1:d*1.2)):0;const cx=W/2,cy=H/2;
+ g.fillStyle=mixc(cl(co/20)*.85);g.fillRect(0,0,W,H);for(let i=0;i<co*3;i++){const x=(Math.abs(Math.sin(i*12.98+1)*43758.5)%1)*W+Math.sin(t*.7+i)*5,y=(Math.abs(Math.sin(i*78.2+2)*24634.6)%1)*H+Math.cos(t*.6+i)*5,dx=Math.abs(x-cx),dy=Math.abs(y-cy);if(ct?(dx>124||dy>92):Math.hypot(dx,dy)>66*Math.max(1,sz)+8)dot(g,x,y,5,SO)}
+ const inn=(n,rx,ry)=>{for(let i=0;i<n;i++){const a=i*2.4+t*.15,r=Math.sqrt((i+.5)/n)*.72;dot(g,cx+Math.cos(a)*r*rx,cy+Math.sin(a)*r*ry,5,SO)}};
+ if(ct===0){const r=62*sz,cr=cl((1-sz)/.34);if(bu>0){for(let i=0;i<16;i++){const a=i*.3927,q=r+bu*60;g.globalAlpha=1-bu*.35;g.fillStyle='#d9434f';g.beginPath();g.ellipse(cx+Math.cos(a)*q,cy+Math.sin(a)*q*.8,15,6,a+PI/2,0,7);g.fill()}g.globalAlpha=1;txt(g,'터짐!',cx,cy+7,22,'#a11d2a')}else{g.fillStyle='#d9434f';g.beginPath();for(let i=0;i<=120;i++){const a=i/120*2*PI,q=r*(1+cr*.17*Math.cos(a*11));g.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}g.fill();g.strokeStyle='#a11d2a';g.lineWidth=4;g.stroke();g.globalAlpha=.3*cl(1.25-sz,0,1)*3>1?1:.3;dot(g,cx,cy,r*.45,'#f0868e');g.globalAlpha=1;inn(10,r,r)}}
+ else{const w=228,h=164,q=cl(sz,.42,1),b=cl((sz-1)/.06);g.fillStyle='#f3ffe8';g.strokeStyle='#4d8a36';g.lineWidth=9;g.beginPath();g.roundRect(cx-w/2-b*3,cy-h/2-b*3,w+b*6,h+b*6,16);g.fill();g.stroke();const s=mx(.62,1,(q-.42)/.58),a=(w-10)*s,c=(h-10)*s;g.fillStyle='#bfe39b';g.strokeStyle='#79ae52';g.lineWidth=3;g.beginPath();g.roundRect(cx-a/2,cy-c/2,a,c,mx(46,12,(s-.62)/.38));g.fill();g.stroke();g.fillStyle='#d5effb';g.beginPath();g.roundRect(cx-a*.36,cy-c*.34,a*.72,c*.68,20);g.fill();for(let i=0;i<8;i++){const e=i*.785;g.fillStyle='#3e8f3a';g.beginPath();g.ellipse(cx+Math.cos(e)*a*.42,cy+Math.sin(e)*c*.41,8,5,e,0,7);g.fill()}inn(10,a*.36,c*.34)}
+ const f=10-co;if(f&&!bu){const L=14+Math.min(9,Math.abs(f))*3,r0=ct?0:62*sz+14;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([x,y])=>{const rr=ct?(x?132:98):r0,o=[cx+x*(rr+L),cy+y*(rr+L)],n=[cx+x*rr,cy+y*rr];if(o[0]<4||o[0]>W-4){o[0]=cl(o[0],6,W-6)}f>0?arrow(g,...o,...n,'#0d5f9c',6):arrow(g,...n,...o,'#0d5f9c',6)})}});
+const three=()=>{co=+$('a4').value;const z=co<10?'l':co>10?'h':'e';if(co<=4)vis[ct+'l']=1;if(co>=17)vis[ct+'h']=1;press($('ce'),i=>i===ct);$('l4').textContent=`세포 밖 농도: ${co} (세포 안은 10)`;out('o3',[['물의 이동',z==='l'?'밖 → 안이 더 많음':z==='h'?'안 → 밖이 더 많음':'오가는 양이 같음'],['세포의 변화',z==='e'?'변화 없음':ct?(z==='l'?'팽팽해짐':'세포막이 세포벽에서 떨어짐'):z==='l'?(co<=3?'부풀다 터짐':'부풀어 오름'):'쭈그러듦']]);
+ const n=Object.keys(vis).length;msg('m3',(z==='e'?'세포 안과 밖의 농도가 같으면 모양이 변하지 않습니다. 병원의 생리식염수가 혈액과 비슷한 농도인 까닭입니다.':ct?(z==='l'?'<b>식물 세포</b>는 물이 들어와도 단단한 세포벽이 있어 터지지 않고 팽팽해집니다. 시든 채소를 물에 담그면 싱싱해지는 까닭입니다.':'물이 빠져나가 세포막이 세포벽에서 떨어집니다. <b>배추를 소금에 절이면 숨이 죽는</b> 것이 바로 이 현상입니다.'):z==='l'?'<b>적혈구</b>는 세포벽이 없어 물이 계속 들어오면 부풀다가 터집니다. 혈관에 순수한 물을 넣으면 안 되는 까닭입니다.':'물이 빠져나가 적혈구가 쭈그러듭니다.')+(n===4?'<br><b>모두 확인했어요!</b> 물은 언제나 용질이 더 많은 쪽으로 더 많이 이동합니다.':`<br><b>미션</b> 두 세포를 각각 아주 묽은 용액(4 이하)과 진한 용액(17 이상)에 넣어 보세요. (${n} / 4)`),n===4);redraw()};
+chips($('ce'),['적혈구','식물 세포'],i=>{ct=i;sz=1;three()});$('a4').oninput=three;three();
+
+let last=0;const loop=n=>{const t=n/1000,d=Math.min(.05,t-last);last=t;if(!calm.matches)V.forEach(v=>v.on&&v.draw(t,d));requestAnimationFrame(loop)};requestAnimationFrame(loop);
+
+/* 문제 */
+const Q3=[
+{q:'삼투가 일어날 때 물 분자의 움직임으로 옳은 것은?',o:['농도가 높은 쪽으로만 이동한다','양쪽으로 이동하지만 농도가 높은 쪽으로 가는 수가 더 많다','용질을 따라 함께 이동한다'],a:1,w:'물 분자는 제멋대로 움직이며 양쪽으로 오갑니다. 오가는 수의 차이가 삼투로 나타납니다.'},
+{q:'배추를 소금물에 담그면 물이 빠지는 까닭은?',o:['소금이 배추 속의 물을 녹이기 때문','세포벽이 물을 밀어내기 때문','세포 밖의 농도가 세포 안보다 높기 때문'],a:2,w:'농도가 낮은 세포 안에서 농도가 높은 밖으로 물이 더 많이 이동합니다.'},
+{q:'물만 통과하는 막을 가운데 둔 U자관의 왼쪽에는 묽은 설탕물, 오른쪽에는 진한 설탕물을 같은 높이로 넣었다. 옳은 것만을 모두 고른 것은?',b:['ㄱ. 오른쪽의 높이가 높아진다.','ㄴ. 설탕은 오른쪽에서 왼쪽으로 이동한다.','ㄷ. 높이가 더 변하지 않을 때에도 물 분자는 막을 지나 오간다.'],o:['ㄱ','ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄷ'],a:2,w:'설탕은 막을 통과하지 못하므로 ㄴ은 틀렸습니다. 멈춘 것처럼 보일 때도 오가는 물의 수가 같을 뿐입니다.'}];
+$('quiz').innerHTML=Q3.map((x,i)=>`<div style="display:grid;gap:12px"><h3>${x.q}</h3>${x.b?`<p>${x.b.join('<br>')}</p>`:''}<div class="row" id="q${i}"></div><p class="msg" id="r${i}" role="status" hidden></p></div>`).join('');
+Q3.forEach((x,i)=>chips($('q'+i),x.o,k=>{press($('q'+i),n=>n===k);const y=k===x.a;$('r'+i).hidden=false;msg('r'+i,y?`<b>맞았어요.</b> ${x.w}`:'<b>다시 생각해 보세요.</b> 위 활동으로 돌아가 확인해 보세요.',y)}));
+}
+</script>
+</body>
+</html>
