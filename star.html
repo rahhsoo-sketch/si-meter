@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>별의 일생과 태양계</title>
+<meta name="claude:search" content="별의 진화, 초신성 폭발, 태양계 형성을 이어서 조작하는 한국어 과학 체험 페이지. 별의 질량을 골라 시간을 흘리고, 중심부를 수축시켜 원소를 만들고, 철 중심핵을 붕괴시켜 폭발을 일으킨 뒤 성운에서 행성을 만든다. 짙은 청록, 자주, 모래색 화면의 별 진화 시뮬레이션.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b2227;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.1}h2{font-size:clamp(26px,5vw,36px);line-height:1.2}h3{font-size:19px}
+section{--b:#0b2227;--i:#fdeed6;background:var(--b);color:var(--i);padding:clamp(28px,4.5vw,56px) 0}
+.in{max-width:1000px;margin:auto;padding:0 max(5vw,16px);display:grid;gap:18px}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:46px;padding:9px 16px;border:2px solid var(--i);border-radius:10px;background:none;color:var(--i);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--i);color:var(--b)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ff9b3d;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{border:2px solid var(--i);border-radius:12px;padding:14px 16px}.msg.ok{background:var(--i);color:var(--b)}
+canvas{display:block;width:100%;height:clamp(300px,42vw,420px);border-radius:16px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#ff9b3d;cursor:pointer}
+label{display:grid;font-weight:500}
+.st{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.st button{padding:6px 2px;font-size:14px}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}.out b{display:block;font-size:clamp(19px,4.6vw,26px);line-height:1.3}.out span{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section><div class="in">
+<div><h1>별의 일생과 태양계</h1><p style="margin-top:8px">별은 태어난 질량에 따라 다른 길을 걷습니다. 별을 골라 시간을 흘려 보세요.</p></div>
+<div id="who" class="row"></div>
+<canvas id="life" role="img" aria-label="별이 진화하는 모습"></canvas>
+<label><span>시간 흘리기</span><input type="range" id="lt" min="0" max="400" value="100"></label>
+<div id="ls" class="st"></div>
+<div id="lo" class="out"></div>
+<p id="m1" class="msg" role="status"></p>
+</div></section>
+<style>
+#core{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:center}#core svg{width:100%;max-width:420px;margin:auto}
+</style>
+<section style="--b:#12363c"><div class="in">
+<h2>별의 중심에서 원소 만들기</h2>
+<p>별은 연료가 떨어지면 중력 때문에 중심부가 수축하고 더 뜨거워집니다. 온도가 충분히 오르면 더 무거운 원소가 만들어집니다. 직접 수축시켜 보세요.</p>
+<h3>먼저 예측하기: 태양 정도의 별은 철까지 만들 수 있을까요?</h3>
+<div id="pre" class="row"></div>
+<div id="who2" class="row"></div>
+<div id="core"><svg id="onion" viewBox="0 0 400 300" role="img" aria-label="별 내부의 원소 층"></svg><div style="display:grid;gap:14px"><div id="co" class="out"></div><div class="row"><button id="sq" class="main">중심부 수축시키기</button><button id="sr">처음부터</button></div></div></div>
+<p id="m2" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#4b1030"><div class="in">
+<h2>초신성 폭발 일으키기</h2>
+<p>질량이 매우 큰 별의 중심에는 철이 쌓입니다. 철은 핵융합을 해도 에너지를 내지 못해서, 중심부를 떠받칠 힘이 점점 부족해집니다.</p>
+<canvas id="nova" role="img" aria-label="철 중심핵이 붕괴해 폭발하는 모습"></canvas>
+<label><span id="fl"></span><input type="range" id="fe" min="0" max="140" value="30"></label>
+<div><button id="nr">다시 해 보기</button></div>
+<p id="m3" class="msg" role="status"></p>
+<h3>이 원소는 어디에서 왔을까?</h3>
+<div id="el" class="row"></div>
+<p id="eo" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#f1dcb4;--i:#33200f"><div class="in">
+<h2>별의 잔해에서 태양계까지</h2>
+<p>초신성이 퍼뜨린 원소는 성운에 섞여 새로운 별과 행성의 재료가 됩니다. 약 46억 년 전 태양계 성운으로 가서 시간을 흘려 보세요.</p>
+<canvas id="sol" role="img" aria-label="성운이 태양계가 되는 모습"></canvas>
+<label><span>시간 흘리기</span><input type="range" id="pt" min="0" max="400" value="0"></label>
+<div id="ps" class="st"></div>
+<p id="m4" class="msg" role="status"></p>
+<h2 style="margin-top:20px">행성을 직접 만들어 보기</h2>
+<p>태양에서 떨어진 거리를 정하면, 그곳의 온도에서 고체로 남는 물질이 뭉쳐 행성이 됩니다. 두 종류의 행성을 모두 만들어 보세요.</p>
+<svg id="mk" viewBox="0 0 640 250" role="img" aria-label="거리에 따라 만들어지는 행성" style="width:100%;border-radius:16px;background:#241626"></svg>
+<label><span id="dl"></span><input type="range" id="dist" min="0" max="200" value="80"></label>
+<div id="do" class="out"></div>
+<p id="m5" class="msg" role="status"></p>
+</div></section>
+<section><div class="in">
+<h2>확인 문제</h2>
+<div id="quiz" style="display:grid;gap:32px"></div>
+<p style="border-top:1px solid #4d7076;padding-top:18px">그림의 크기와 거리는 실제 비율이 아니고, 온도와 기간은 대략적인 값입니다. 금처럼 무거운 원소는 초신성 폭발뿐 아니라 중성자별끼리 충돌할 때도 만들어집니다.</p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mx=(a,b,t)=>a+(b-a)*t,ez=v=>v*v*(3-2*v);
+const at=(A,s)=>{const i=Math.min(A.length-2,Math.floor(s));return mx(A[i],A[i+1],ez(s-i))};
+const mc=(A,s)=>{const i=Math.min(A.length-2,Math.floor(s));return A[i].map((v,k)=>Math.round(mx(v,A[i+1][k],s-i)))};
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+const out=(id,r)=>$(id).innerHTML=r.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+const msg=(id,h,ok)=>{$(id).className='msg'+(ok?' ok':'');$(id).innerHTML=h};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let rs=11;const rnd=()=>(rs=rs*16807%2147483647)/2147483647;
+const V=[];
+const view=(id,draw)=>{const c=$(id),g=c.getContext('2d'),v={on:true,W:0,H:0,g,draw:t=>{if(v.W)draw(g,v.W,v.H,t)}};
+ v.ro=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);v.W=c.clientWidth;v.H=c.clientHeight;c.width=v.W*d;c.height=v.H*d;g.setTransform(d,0,0,d,0,0);v.draw(performance.now()/1000)});v.ro.observe(c);
+ v.io=new IntersectionObserver(e=>v.on=e[0].isIntersecting);v.io.observe(c);V.push(v);return v};
+const dot=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,Math.max(0,r),0,7);g.fill()};
+const glow=(g,x,y,r,c,a)=>{const q=g.createRadialGradient(x,y,0,x,y,Math.max(1,r));q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.beginPath();g.arc(x,y,Math.max(1,r),0,7);g.fill()};
+const lab=(g,W,tx,x,y,bg='#071519',col='#fdeed6')=>{g.font='700 15px "IBM Plex Sans KR","Noto Sans KR",sans-serif';g.textAlign='center';const w=g.measureText(tx).width/2+5;x=cl(x,w,W-w);g.lineJoin='round';g.lineWidth=5;g.strokeStyle=bg;g.strokeText(tx,x,y);g.fillStyle=col;g.fillText(tx,x,y)};
+// 시간 막대: 버튼을 누르면 그 단계까지 흘러간다
+const slider=(r,box,on)=>{const o={s:r.value/100,goal:null,set(v){o.s=v;r.value=v*100;on(o.s)},go(i){if(calm.matches){o.set(i);V.forEach(v=>v.draw(0))}else o.goal=i}};r.oninput=()=>{o.goal=null;o.s=r.value/100;on(o.s);if(calm.matches)V.forEach(v=>v.draw(0))};return o};
+
+/* 1. 별의 일생 */
+const ST=[
+{n:'태양 정도의 별',N:['성운','주계열성','적색 거성','행성상 성운','백색 왜성'],R:[0,.13,.36,.05,.03],C:[[255,190,120],[255,222,120],[255,104,58],[235,245,255],[235,245,255]],
+ T:['-','약 100억 년','약 10억 년','약 수만 년','서서히 식어 감'],E:['-','헬륨','탄소, 산소','-','핵융합 끝남'],
+ D:['가스와 먼지가 중력으로 모여듭니다. 중심이 뜨거워지면 원시별이 됩니다.','중심에서 수소가 헬륨으로 바뀌며 빛을 냅니다. 지금의 태양이 이 단계입니다.','중심의 수소가 떨어지면 바깥층이 크게 부풀고 표면이 식어 붉어집니다. 중심에서는 헬륨이 탄소로 바뀝니다.','바깥층이 우주로 조용히 퍼져 나갑니다. 폭발은 일어나지 않습니다.','남은 중심부는 지구만 한 크기의 뜨거운 백색 왜성이 되어 천천히 식습니다.']},
+{n:'태양보다 훨씬 무거운 별',N:['성운','주계열성','초거성','초신성 폭발','중성자별·블랙홀'],R:[0,.19,.44,.06,.025],C:[[255,190,120],[170,205,255],[255,84,50],[255,255,255],[190,220,255]],
+ T:['-','약 1000만 년','약 100만 년','중심핵 붕괴는 1초 이내','-'],E:['-','헬륨','탄소부터 철까지','금, 우라늄 등','핵융합 끝남'],
+ D:['더 많은 가스와 먼지가 모여 무거운 별이 됩니다.','중심이 훨씬 뜨거워 수소를 빠르게 씁니다. 그래서 밝고 푸르지만 수명이 짧습니다.','아주 크게 부풀어 초거성이 됩니다. 중심에서는 점점 더 무거운 원소가 만들어지다가 철에서 멈춥니다.','중심핵이 무너지며 별 전체가 폭발합니다. 별이 만든 원소가 우주로 퍼집니다.','남은 중심핵은 중성자별이 되고, 질량이 더 크면 블랙홀이 됩니다.']}];
+let k=0;const seen=[{},{}];
+const P=Array.from({length:170},()=>({a:rnd()*6.283,r:.15+rnd()*.95,v:.7+rnd()*.6,z:1+rnd()*2,c:rnd()}));
+const L=slider($('lt'),$('ls'),s=>lifeInfo(s));
+const lifeV=view('life',(g,W,H,t)=>{const s=L.s,q=ST[k],X=W/2,Y=H/2,M=Math.min(W,H*1.35),c=mc(q.C,s),R=at(q.R,s)*M;
+ g.fillStyle='#071519';g.fillRect(0,0,W,H);
+ P.slice(0,50).forEach(p=>dot(g,(p.a*97%1)*W,(p.r*53%1)*H,p.z*.5,'rgba(253,238,214,.45)'));
+ if(s<1.1){const u=ez(cl(s)),al=1-ez(cl(s*1.4-.4));for(let i=0;i<7;i++){const a=i*.9+t*.04;glow(g,X+Math.cos(a)*W*.26*(1-u),Y+Math.sin(a)*H*.24*(1-u),M*.3*(1-u*.6),i%2?'232,110,96':'94,160,170',.3*al)}
+  g.globalAlpha=al;P.forEach(p=>{const r=p.r*(1-u),a=p.a+t*.05+u*3;dot(g,X+Math.cos(a)*r*W*.5,Y+Math.sin(a)*r*H*.5,p.z,p.c>.8?'#ff9b3d':'#fdeed6')});g.globalAlpha=1}
+ const e=cl((s-2.1)/1.9);if(e>0){const big=k===1,re=ez(cl(e*(big?1.7:1.25)))*M*(big?.62:.42),al=big?mx(1,.45,e):mx(.9,.4,e);
+  if(big){const f=cl(1-Math.abs(s-2.75)*2.6);glow(g,X,Y,M*.9,'255,250,225',f);
+   P.forEach(p=>{const r=re*p.v*(.55+p.c*.5);g.globalAlpha=al;dot(g,X+Math.cos(p.a)*r,Y+Math.sin(p.a)*r,p.z*1.5,['#ff7a3d','#ffd36b','#7fd6dd','#f06aa0'][Math.floor(p.c*4)])});g.globalAlpha=1;glow(g,X,Y,re*1.05,'240,106,160',.3*al)}
+  else{[[1,'127,214,221'],[.72,'255,155,110']].forEach(([m,cc])=>{g.strokeStyle=`rgba(${cc},${al*.55})`;g.lineWidth=M*.05;g.beginPath();g.ellipse(X,Y,re*m,re*m*.86,.3,0,7);g.stroke()});glow(g,X,Y,re,'127,214,221',.3*al)}}
+ if(R>0){const pu=1+Math.sin(t*1.6)*.012;glow(g,X,Y,R*2.1+6,c,.5);const h=g.createRadialGradient(X-R*.25,Y-R*.25,0,X,Y,R);h.addColorStop(0,`rgb(${c.map(v=>Math.min(255,v+45))})`);h.addColorStop(1,`rgb(${c})`);dot(g,X,Y,R*pu,h)}
+ if(k===1&&s>3.6){g.save();g.translate(X,Y);g.rotate(t*1.5);const a=(s-3.6)/.4*.6;g.fillStyle=`rgba(190,220,255,${a})`;[0,Math.PI].forEach(z=>{g.rotate(z);g.beginPath();g.moveTo(0,0);g.lineTo(M*.4,-M*.035);g.lineTo(M*.4,M*.035);g.fill()});g.restore()}
+ const r=Math.round(s);if(Math.abs(s-r)<.25)lab(g,W,q.N[r],X,H-16)});
+const lifeInfo=s=>{const r=Math.round(s),q=ST[k];if(Math.abs(s-r)<.15)seen[k][r]=1;press($('ls'),i=>i===r);
+ out('lo',[['이 단계의 기간',q.T[r]],['중심에서 만들어지는 원소',q.E[r]]]);
+ const both=seen[0][4]&&seen[1][4];msg('m1',`<b>${q.N[r]}</b><br>${q.D[r]}`+(both?'<br><b>비교 완료!</b> 무거운 별은 연료가 많지만 훨씬 빨리 써 버려, 수명이 오히려 짧습니다.':'<br><b>미션</b> 두 별의 마지막 모습을 모두 확인하고, 주계열성으로 지내는 기간을 비교하세요.'),both)};
+const stage=()=>{chips($('ls'),ST[k].N,i=>L.go(i));lifeInfo(L.s)};
+const pickStar=i=>{k=i;press($('who'),j=>j===i);press($('who2'),j=>j===i);L.goal=null;L.set(1);stage();n=0;coreDraw();if(calm.matches)lifeV.draw(0)};
+
+/* 2. 중심부 */
+const LY=[['수소','','#ffe6a8'],['헬륨','약 1000만 K','#ffc861'],['탄소, 산소','약 1억 K','#ff9b3d'],['산소, 네온, 마그네슘','약 10억 K','#ec6a3c'],['규소, 황','약 20억 K','#b8405a'],['철','약 30억 K','#5f6f7d']];
+let n=0,guess=null;const end=[0,0];
+const coreDraw=()=>{const lim=k?5:2,R=[140,112,86,62,42,24];
+ $('onion').innerHTML=LY.slice(0,n+1).map((l,i)=>`<circle cx="150" cy="150" r="${R[i]}" fill="${l[2]}"/>`).join('')+LY.slice(0,n+1).map((l,i)=>{const y=i===n?150:150-(R[i]+R[i+1])/2,q=24+i*42,w=l[0].split(', ');return `<path d="M150 ${y}L262 ${q}H296" fill="none" stroke="#0b2227" stroke-width="4"/><path d="M150 ${y}L262 ${q}H296" fill="none" stroke="#fdeed6" stroke-width="1.5"/><circle cx="150" cy="${y}" r="4" fill="#fdeed6"/>`+(w.length>2?`<text x="301" y="${q-2}" fill="#fdeed6" font-size="17" font-weight="700">산소, 네온,<tspan x="301" dy="19">마그네슘</tspan></text>`:`<text x="301" y="${q+6}" fill="#fdeed6" font-size="17" font-weight="700">${l[0]}</text>`)}).join('');
+ out('co',[['중심 온도',n?LY[n][1]:'1000만 K보다 낮음'],['가장 안쪽 원소',LY[n][0]]]);
+ if(n===lim)end[k]=1;$('sq').disabled=n===lim;
+ const g0=guess==null?'':guess===1?' 예측이 맞았어요.':' 예측과 결과가 달랐네요.';
+ msg('m2',n<lim?(n?`새로 만들어진 원소: <b>${LY[n][0]}</b><br>수축으로 온도가 올라 핵융합이 일어났습니다. 연료가 떨어지면 다시 수축합니다.`:'<b>미션</b> 두 별의 중심부를 더 수축할 수 없을 때까지 수축시켜, 마지막 원소를 비교하세요.'):k?'<b>철에서 멈췄습니다.</b> 철은 가장 안정한 원자핵이라 핵융합을 해도 에너지가 나오지 않습니다. 바깥으로 갈수록 가벼운 원소가 층을 이룹니다.'+(end[0]?'':' 태양 정도의 별도 해 보세요.'):`<b>탄소와 산소에서 멈췄습니다.</b>${g0} 질량이 작아 중력이 약하고, 다음 핵융합에 필요한 온도까지 오르지 못합니다.`+(end[1]?'':' 이제 무거운 별도 해 보세요.'),n===lim)};
+$('sq').onclick=()=>{n++;coreDraw()};$('sr').onclick=()=>{n=0;coreDraw()};
+chips($('pre'),['만들 수 있다','만들 수 없다'],i=>{guess=i;press($('pre'),j=>j===i);coreDraw()});
+chips($('who'),ST.map(x=>x.n),pickStar);chips($('who2'),ST.map(x=>x.n),pickStar);pickStar(0);
+
+/* 3. 초신성 */
+let fe=.3,boom=null,bt=0;const FL=['수소','헬륨','탄소','산소','규소','철','금','우라늄'];
+const novaV=view('nova',(g,W,H,t)=>{const X=W/2,Y=H/2,M=Math.min(W,H*1.3),z=cl(M/420,.75,1.2);g.fillStyle='#1d0614';g.fillRect(0,0,W,H);P.slice(0,50).forEach(p=>dot(g,(p.a*97%1)*W,(p.r*53%1)*H,p.z*.5,'rgba(253,238,214,.5)'));
+ const RR=[.36,.3,.245,.19,.14],b=boom==null?0:bt,col=ez(cl(b/.9)),ex=cl((b-.9)/2.6);
+ if(ex<=0){RR.forEach((r,i)=>dot(g,X,Y,r*M*(1-col*.16),LY[i][2]));const ir=mx(.045,.1,fe/1.4)*M*(1-col*.8);glow(g,X,Y,ir*2.4,'255,240,220',.35+col*.6);dot(g,X,Y,ir,col>.5?'#fff':'#5f6f7d');
+  const ar=(a,r0,r1,c)=>{const x0=X+Math.cos(a)*r0,y0=Y+Math.sin(a)*r0,x1=X+Math.cos(a)*r1,y1=Y+Math.sin(a)*r1,d=r1>r0?1:-1;g.strokeStyle=c;g.lineWidth=5*z;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);[2.5,-2.5].forEach(q=>{g.moveTo(x1,y1);g.lineTo(x1+Math.cos(a+q)*11*z*d,y1+Math.sin(a+q)*11*z*d)});g.stroke()};
+  const f=fe/1.4,A=[.4,1.17,1.97,2.74,3.54,4.31,5.11,5.88];A.forEach((a,i)=>{if(i%2)ar(a,.33*M,(.33-mx(.09,.17,f)-col*.04)*M,'#1b5fc4');else if(!col)ar(a,.15*M,(.15+mx(.13,.045,f))*M,'#fff')});
+  lab(g,W,'파란 화살표: 중력',W*.27,24,'#1d0614');lab(g,W,'흰 화살표: 떠받치는 힘',W*.72,24,'#1d0614');if(!col)lab(g,W,'철',X,Y+5,'#5f6f7d','#fff')}
+ else{const e=1-Math.pow(1-ex,2.2);glow(g,X,Y,M*1.1,'255,250,225',cl(1-ex*2.2));glow(g,X,Y,M*.65*e,'255,120,90',.45*(1-ex*.4));
+  P.forEach(p=>{const r=e*M*.62*p.v*(.5+p.c*.55);dot(g,X+Math.cos(p.a)*r*(W/M*.8+.2),Y+Math.sin(p.a)*r,p.z*1.6*z,['#ff7a3d','#ffd36b','#7fd6dd','#f06aa0'][Math.floor(p.c*4)])});
+  g.globalAlpha=cl(ex*3);FL.forEach((n,i)=>{const a=i*.785+.39,r=e*.36;lab(g,W,n,X+Math.cos(a)*r*W*1.05,Y+Math.sin(a)*r*H*1.02+5,'#1d0614')});g.globalAlpha=1;dot(g,X,Y,5*z,'#cfe4ff');glow(g,X,Y,20*z,'190,220,255',.9);if(ex>=1)lab(g,W,'중성자별',X,Y+28,'#1d0614')}});
+const novaInfo=()=>{$('fl').textContent=`철 중심핵의 질량: 태양의 ${fe.toFixed(1)}배`;const x=boom!=null;$('fe').disabled=x;
+ msg('m3',x?'<b>초신성 폭발!</b> 중심핵이 1초도 안 되는 사이에 무너지고, 그 충격으로 바깥층이 날아갑니다. 이때 엄청난 에너지로 <b>철보다 무거운 금, 우라늄 같은 원소</b>도 만들어져 함께 퍼집니다.':(fe<.8?'아직은 떠받치는 힘이 중력과 균형을 이룹니다.':'철이 쌓일수록 중력이 강해져 균형이 깨지려 합니다.')+'<br><b>미션</b> 철을 계속 쌓아 중심핵이 버틸 수 있는 한계를 찾으세요.',x)};
+$('fe').oninput=e=>{fe=e.target.value/100;if(fe>=1.4){boom=1;bt=calm.matches?9:0}novaInfo();if(calm.matches)novaV.draw(0)};
+$('nr').onclick=()=>{boom=null;bt=0;fe=.3;$('fe').value=30;novaInfo();if(calm.matches)novaV.draw(0)};novaInfo();
+const EL=[['수소','빅뱅 직후에 만들어졌습니다. 우리 몸과 바다를 이루는 물(H₂O) 속에 있습니다.'],['탄소','별의 중심에서 헬륨이 핵융합해 만들어졌습니다. 우리 몸을 이루는 물질의 뼈대입니다.'],['산소','별의 중심에서 만들어졌습니다. 숨 쉬는 공기와 물, 암석에 들어 있습니다.'],['규소','질량이 매우 큰 별의 중심에서 만들어졌습니다. 지구 암석의 주성분입니다.'],['철','질량이 매우 큰 별의 중심과 초신성 폭발에서 만들어졌습니다. 지구의 핵과 우리 혈액 속에 있습니다.'],['금','초신성 폭발이나 중성자별의 충돌처럼 에너지가 엄청난 사건에서 만들어졌습니다. 태양은 금을 만들 수 없습니다.']];
+chips($('el'),EL.map(x=>x[0]),i=>{press($('el'),j=>j===i);msg('eo',`<b>${EL[i][0]}</b>: ${EL[i][1]}`,1)});msg('eo','원소를 눌러 고향을 확인하세요.');
+
+/* 4. 태양계 */
+const SN=['태양계 성운','수축과 회전','원시 태양과 원반','미행성체','태양계'],SD=['수소와 헬륨이 대부분이고, 이전 별들이 만든 탄소, 산소, 규소, 철이 조금 섞여 있습니다. 가까운 초신성의 충격 등으로 수축이 시작됩니다.','성운이 중력으로 수축하면서 회전이 점점 빨라집니다. 피겨 선수가 팔을 모으면 빨리 도는 것과 같습니다.','물질 대부분이 중심에 모여 원시 태양이 되고, 나머지는 납작한 원반을 이룹니다.','원반의 고체 알갱이들이 부딪히고 뭉쳐 작은 천체인 미행성체가 됩니다.','미행성체가 충돌하고 합쳐져 행성이 되었습니다. 모두 같은 원반에서 태어나 거의 같은 평면에서 같은 방향으로 태양을 돕니다.'];
+const PL=[['수성',.13,3,'#b9a48e'],['금성',.19,5,'#e8c27a'],['지구',.255,5.5,'#4fa3d9'],['화성',.32,4,'#d9603a'],['목성',.48,13,'#e0a877'],['토성',.65,11,'#e6cf95'],['천왕성',.8,8,'#8fd8da'],['해왕성',.94,8,'#5b7fe0']];
+const D=Array.from({length:260},(_,i)=>{const o=i%8;return{o,a:rnd()*6.283,r:Math.sqrt(rnd()),y:rnd()*2-1,c:Math.floor(rnd()*5),z:.9+rnd()*1.3,j:rnd()-.5}});
+let ph=0;const pseen={0:1};
+const solV=view('sol',(g,W,H,t)=>{const s=J.s,X=W/2,Y=H/2,RX=W*.48,z=cl(W/640,.62,1.15);g.fillStyle='#241626';g.fillRect(0,0,W,H);
+ const u=ez(cl(s)),d=ez(cl(s-1)),m=ez(cl(s-2)),f=ez(cl(s-3)),fl=mx(mx(.95,.8,u),Math.min(.42,H*.46/RX),d);
+ if(s<2)for(let i=0;i<7;i++){const a=i*.9+ph*.3;glow(g,X+Math.cos(a)*W*.24*(1-u*.5),Y+Math.sin(a)*H*.2*(1-u*.4)*(1-d*.7),W*.24,i%2?'222,120,90':'110,150,170',.26*(1-d))}
+ if(d>0){g.globalAlpha=f*.35;g.strokeStyle='#fdeed6';g.lineWidth=1;PL.forEach(p=>{g.beginPath();g.ellipse(X,Y,p[1]*RX,p[1]*RX*fl,0,0,7);g.stroke()});g.globalAlpha=1}
+ const sun=mx(mx(0,7,u),17,d)*z;const dr=[];
+ D.forEach(p=>{const q=PL[p.o],w=ph*(d>0?mx(1,.35/Math.pow(q[1]+.12,1.1),d):1),r0=p.r*mx(1,.62,u),r1=mx(.1,1,p.r),r2=mx(r1,q[1]+p.j*.035,m),r=mx(r0,r2,d),a0=p.a,ac=p.c*1.2566+p.o*1.9+p.j*.16,a=mx(mx(a0,ac,m),p.o*2.4+.6,f)+w;
+  dr.push([X+Math.cos(a)*r*RX,Y+Math.sin(a)*r*RX*fl+p.y*(1-d)*H*.06,p])});
+ dr.sort((a,b)=>a[1]-b[1]);let sd=0;const S0=()=>{sd=1;const ga=g.globalAlpha;g.globalAlpha=1;if(sun>0){glow(g,X,Y,sun*3,'255,190,90',.7);dot(g,X,Y,sun,'#ffd36b')}g.globalAlpha=ga};
+ g.globalAlpha=1-f*.95;dr.forEach(([x,y,p])=>{if(!sd&&y>Y)S0();const r=Math.hypot(x-X,(y-Y)/fl)/RX;dot(g,x,y,p.z*z*(1+m*1.1),d>.2?(r<.4?'#e08a58':'#a9dfe4'):p.c>3?'#ff9b3d':'#fdeed6')});if(!sd)S0();
+ g.globalAlpha=1;if(f>0)PL.map((q,i)=>{const a=i*2.4+.6+ph*.35/Math.pow(q[1]+.12,1.1);return[X+Math.cos(a)*q[1]*RX,Y+Math.sin(a)*q[1]*RX*fl,q]}).forEach(([x,y,q])=>{const r=q[2]*z*f;if(q[0]==='토성'){g.strokeStyle='#cbb27c';g.lineWidth=2.5*z;g.beginPath();g.ellipse(x,y,r*1.8,r*.6,.2,0,7);g.stroke()}dot(g,x,y,r,q[3]);if(f>.9&&(q[0]==='지구'||q[1]>.4))lab(g,W,q[0],x,y-r-6,'#241626')});
+ const r=Math.round(s);if(r<4&&Math.abs(s-r)<.25)lab(g,W,SN[r],X,H-14,'#241626')});
+const solInfo=s=>{const r=Math.round(s);if(Math.abs(s-r)<.15)pseen[r]=1;press($('ps'),i=>i===r);const ok=Object.keys(pseen).length===5;msg('m4',`<b>${SN[r]}</b><br>${SD[r]}`+(r===0&&!ok?'<br><b>미션</b> 끝까지 시간을 흘려 태양계를 완성하세요.':''),ok)};
+const J=slider($('pt'),$('ps'),solInfo);chips($('ps'),SN,i=>J.go(i));solInfo(0);
+
+/* 5. 행성 만들기: 원반 온도는 280/√거리(K)로 단순화 */
+const made={};
+const au=v=>.3*Math.pow(100,v/200),px=d=>60+Math.log(d/.3)/Math.log(100)*540;
+const mkp=()=>{const d=au(+$('dist').value),T=280/Math.sqrt(d),ice=T<170,x=px(d),r=ice?46-Math.max(0,d-6)*.7:16+d*3;made[ice?'j':'e']=1;
+ $('mk').innerHTML=`<circle cx="0" cy="130" r="44" fill="#ffd36b"/><rect x="${px(2.7)}" y="0" width="640" height="250" fill="#5fb7c4" opacity=".16"/><path d="M${px(2.7)} 0V250" stroke="#a9dfe4" stroke-width="2" stroke-dasharray="6 6"/><text x="${px(2.7)-10}" y="30" text-anchor="end" fill="#fdeed6" font-size="22">뜨거움: 얼음 없음</text><text x="${px(2.7)+10}" y="30" fill="#fdeed6" font-size="22">차가움: 얼음 있음</text><path d="M60 130H620" stroke="#fdeed6" opacity=".4"/>`+
+ (ice?`<circle cx="${x}" cy="130" r="${r}" fill="#e0a877"/><path d="M${x-r*.93} ${130-r*.35}q${r*.93} ${r*.25} ${r*1.86} 0v${r*.25}q-${r*.93} ${r*.25} -${r*1.86} 0z" fill="#b9694f"/><circle cx="${x}" cy="130" r="${r*.32}" fill="#8b4a35"/><circle cx="${x}" cy="130" r="${r*.2}" fill="#5f4033"/>`:`<circle cx="${x}" cy="130" r="${r}" fill="#c87a4c"/><circle cx="${x}" cy="130" r="${r*.52}" fill="#6d6a70"/>`)+
+ [['지구',1],['목성',5.2],['해왕성',30]].map(([n,a])=>`<path d="M${px(a)} 196v14" stroke="#fdeed6" stroke-width="2"/><text x="${Math.min(600,px(a))}" y="234" text-anchor="middle" fill="#fdeed6" font-size="22">${n}</text>`).join('');
+ $('dl').textContent=`태양에서의 거리: ${d<10?d.toFixed(1):Math.round(d)} AU (지구는 1 AU)`;
+ out('do',[['그곳의 온도',`약 ${Math.round(T/10)*10} K`],['고체로 남는 물질',ice?'금속, 암석, 얼음':'금속, 암석']]);
+ const both=made.j&&made.e;msg('m5',(ice?'<b>목성형 행성</b>이 됩니다. 얼음까지 뭉쳐 큰 핵이 되고, 강한 중력으로 수소와 헬륨을 끌어모읍니다. 크고 밀도가 작습니다.':'<b>지구형 행성</b>이 됩니다. 녹는점이 높은 금속과 암석만 남아 재료가 적습니다. 작고 밀도가 큽니다.')+(both?'<br>두 종류를 모두 만들었어요. 태양과의 거리, 즉 온도가 행성의 종류를 갈랐습니다.':`<br><b>미션</b> ${ice?'지구형':'목성형'} 행성도 만들어 보세요.`),both)};
+$('dist').oninput=mkp;mkp();
+
+let last=0;const loop=now=>{const t=now/1000,d=Math.min(.05,t-last);last=t;[L,J].forEach(o=>{if(o.goal!=null){const q=o.goal-o.s,st=d*.75;const v=Math.abs(q)<st?o.goal:o.s+Math.sign(q)*st;if(v===o.goal)o.goal=null;o.set(v)}});
+ if(!calm.matches){if(boom!=null)bt+=d;ph+=d*at([.12,.5,.8,.6,.45],J.s);V.forEach(v=>v.on&&v.draw(t))}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+
+/* 문제 */
+const Q=[
+{q:'질량이 태양 정도인 별의 중심에서 핵융합으로 만들어질 수 있는 원소는?',o:['탄소와 산소까지','철까지','금과 우라늄까지'],a:0,w:'질량이 작아 중심 온도가 충분히 오르지 못하므로 탄소와 산소에서 멈춥니다.'},
+{q:'철이 쌓인 별의 중심핵이 무너져 초신성 폭발이 일어나는 까닭은?',o:['철이 핵융합하며 큰 에너지를 내기 때문','철은 핵융합으로 에너지를 내지 못해 중력을 버티지 못하기 때문','중심부의 온도가 낮아져 별이 얼기 때문'],a:1,w:'떠받칠 에너지가 더 나오지 않아 중심핵이 중력으로 붕괴하고, 그 충격으로 바깥층이 폭발합니다.'},
+{q:'태양계의 형성에 대한 설명으로 옳은 것만을 모두 고른 것은?',b:['ㄱ. 태양계 성운에는 이전 세대의 별이 만든 원소가 섞여 있었다.','ㄴ. 태양에 가까운 곳에서는 주로 금속과 암석으로 된 행성이 만들어졌다.','ㄷ. 지구에 있는 철은 태양의 중심에서 만들어졌다.'],o:['ㄱ','ㄱ, ㄴ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],a:1,w:'태양은 철을 만들 수 없습니다. 지구의 철은 태양계보다 먼저 살았던 무거운 별에서 왔으므로 ㄷ은 틀렸습니다.'}];
+$('quiz').innerHTML=Q.map((q,i)=>`<div style="display:grid;gap:12px"><h3>${q.q}</h3>${q.b?`<p>${q.b.join('<br>')}</p>`:''}<div class="row" id="q${i}"></div><p class="msg" id="r${i}" role="status" hidden></p></div>`).join('');
+Q.forEach((q,i)=>chips($('q'+i),q.o,j=>{press($('q'+i),n=>n===j);const y=j===q.a;$('r'+i).hidden=false;msg('r'+i,y?`<b>맞았어요.</b> ${q.w}`:'<b>다시 생각해 보세요.</b> 위 활동으로 돌아가 확인해 보세요.',y)}));
+}
+</script>
+</body>
+</html>
