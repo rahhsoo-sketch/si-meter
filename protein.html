@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>단백질 공방</title>
+<meta name="claude:search" content="아미노산에서 단백질이 만들어지는 과정을 조작하는 한국어 생명과학 체험 페이지. 펩타이드 결합을 만들고, 아미노산 사슬을 짜서 접고 가열해 보고, 머리카락, 피부 장벽, 효소, 헤모글로빈, 항체, 힘줄에 맞는 단백질을 만든다. 하늘색, 자두색, 노란색 화면의 단백질 접힘 시뮬레이션.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1c2340;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.1}h2{font-size:clamp(26px,5vw,36px);line-height:1.2}h3{font-size:19px}
+section{--b:#bfe6fb;--i:#1c2340;background:var(--b);color:var(--i);padding:clamp(28px,4.5vw,56px) 0}
+.in{max-width:1000px;margin:auto;padding:0 max(5vw,16px);display:grid;gap:18px}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:46px;padding:9px 16px;border:2px solid var(--i);border-radius:10px;background:none;color:var(--i);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--i);color:var(--b)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ff7a00;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{border:2px solid var(--i);border-radius:12px;padding:14px 16px}.msg.ok{background:var(--i);color:var(--b)}
+.pic{display:block;width:100%;border-radius:16px;background:#fff}.pic text{font-family:inherit}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--i);cursor:pointer}
+label{display:grid;font-weight:500}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.out b{display:block;font-size:clamp(22px,5vw,30px);line-height:1.3}.out span{font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section><div class="in">
+<div><h1>단백질 공방</h1><p style="margin-top:8px">머리카락도, 소화 효소도, 항체도 모두 단백질입니다. 아미노산부터 하나씩 만들어 보세요.</p></div>
+<h2>1. 펩타이드 결합 만들기</h2>
+<svg id="pep" class="pic" viewBox="0 0 640 300" role="img" aria-label="두 아미노산이 결합하며 물이 빠져나오는 모습"></svg>
+<label><span>두 아미노산을 가까이 가져가기</span><input type="range" id="near" min="0" max="100" value="0"></label>
+<p id="m1" class="msg" role="status"></p>
+<label><span id="nl"></span><input type="range" id="num" min="2" max="20" value="5"></label>
+<svg id="row" class="pic" viewBox="0 0 640 90" role="img" aria-label="아미노산이 연결된 사슬"></svg>
+<div id="o1" class="out"></div>
+</div></section>
+<style>
+#aa button{display:flex;align-items:center;gap:8px;text-align:left}#aa i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #fff}
+#cv{display:block;width:100%;height:clamp(300px,42vw,400px);border-radius:16px;background:#fff}
+#rec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:14px;text-align:center}#rec svg{display:block;width:100%;background:#fff;border-radius:10px;margin-bottom:4px}
+</style>
+<section style="--b:#5a1846;--i:#fff"><div class="in">
+<h2>2. 폴리펩타이드를 접어 단백질 만들기</h2>
+<p>아미노산이 길게 이어진 사슬이 <b>폴리펩타이드</b>입니다. 아미노산을 골라 순서를 정하고, 접기를 눌러 어떤 모양이 되는지 보세요. 실제 아미노산은 약 20종류지만 여기서는 성질별로 5가지로 묶었습니다.</p>
+<h3>먼저 예측하기: 같은 아미노산을 순서만 바꿔 연결하면 접힌 모양은?</h3>
+<div id="pre" class="row"></div>
+<div id="aa" class="row"></div>
+<div class="row"><button id="pa">예시 순서 A</button><button id="pb">예시 순서 B</button><button id="un">하나 빼기</button><button id="cl">비우기</button></div>
+<canvas id="cv" role="img" aria-label="아미노산 사슬이 접히는 모습"></canvas>
+<div class="row"><button id="fo" class="main">접기</button><button id="ht">가열하기</button></div>
+<p id="m2" class="msg" role="status"></p>
+<div id="rec"></div>
+</div></section>
+<section style="--b:#ffdf85"><div class="in">
+<h2>3. 쓰임새에 맞는 단백질 만들기</h2>
+<p>우리 몸에서 필요한 일을 고른 뒤, 그 일에 알맞은 모양을 골라 단백질을 만들어 보세요.</p>
+<h3>어떤 일을 할 단백질이 필요한가요?</h3>
+<div id="job" class="row"></div>
+<p id="need" style="font-size:18px;font-weight:500"></p>
+<h3>어떤 모양으로 만들까요?</h3>
+<style>#shape{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}#shape button{padding:8px;font-size:15px}#shape svg{display:block;width:100%;max-width:130px;margin:0 auto 4px;background:#fff;border-radius:8px}</style>
+<div id="shape"></div>
+<div id="work" style="display:grid;gap:14px" hidden><svg id="demo" class="pic" viewBox="0 0 640 300" role="img" aria-label="만든 단백질이 일하는 모습"></svg><label><span id="dl"></span><input type="range" id="run" min="0" max="100" value="0"></label></div>
+<p id="m3" class="msg" role="status"></p>
+</div></section>
+<section style="--b:#1c2340;--i:#fff"><div class="in">
+<h2>확인 문제</h2>
+<div id="quiz" style="display:grid;gap:32px"></div>
+<p style="border-top:1px solid #59618a;padding-top:18px">접기 활동은 원리를 보여 주는 평면 모형입니다. 실제 단백질은 보통 수십에서 수백 개 이상의 아미노산이 입체로 접히고, 여러 사슬이 모여 하나의 단백질이 되기도 합니다. 3번의 그림도 실제 모양을 단순하게 나타낸 것입니다.</p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mx=(a,b,t)=>a+(b-a)*t,ez=v=>v*v*(3-2*v),sg=(v,a,b)=>ez(cl((v-a)/(b-a)));
+const press=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)));
+const chips=(box,items,f)=>{box.innerHTML=items.map((t,i)=>`<button data-i="${i}" aria-pressed="false">${t}</button>`).join('');box.onclick=e=>{const b=e.target.closest('button');if(b)f(+b.dataset.i)}};
+const msg=(id,h,ok)=>{$(id).className='msg'+(ok?' ok':'');$(id).innerHTML=h};
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),INK='#1c2340';
+const C=(x,y,r,f,s='',z=24,c='#fff')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>${s?`<text x="${x}" y="${y+z*.36}" text-anchor="middle" font-size="${z}" font-weight="700" fill="${c}">${s}</text>`:''}`;
+const T=(x,y,s,z=22,c=INK,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="700" fill="${c}">${s}</text>`;
+const Ln=(d,c=INK,w=4,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+
+/* 1. 펩타이드 결합 */
+const pep=u=>{const e=ez(u),a=mx(156,205,e),b=mx(480,415,e),y=165,w=sg(u,.55,.95),bond=sg(u,.8,1),N='#2a62c9',K='#3b3f55',O='#d6334a',Hc='#7d859e';
+ const am=(x,first)=>Ln(`M${x-70} ${y}H${x+70}M${x} ${y}V${y+66}M${x} ${y}V${y-52}M${x+64} ${y}V${y-52}M${x+76} ${y}V${y-52}M${x-70} ${y}V${y+50}`)+(first?Ln(`M${x-70} ${y}H${x-118}`):Ln(`M${x+70} ${y}H${x+122}`))+C(x,y-54,15,Hc,'H',18)+C(x+70,y-56,22,O,'O')+C(x-70,y+54,15,Hc,'H',18)+C(x-70,y,24,N,'N')+C(x,y,24,K,'C')+C(x+70,y,24,K,'C')+`<rect x="${x-26}" y="${y+50}" width="52" height="46" rx="12" fill="${first?'#e8862e':'#2f9e8a'}"/>`+T(x,y+82,first?'R₁':'R₂',24,'#fff')+(first?C(x-120,y,15,Hc,'H',18):C(x+126,y,25,O,'OH',22));
+ const ox=mx(a+126,310,w),oy=mx(y,48,w),hx=mx(b-120,344,w),hy=mx(y,58,w);
+ $('pep').innerHTML=(bond?`<rect x="${a+58}" y="${y-34}" width="${b-a-116}" height="68" rx="34" fill="#ffd34d" opacity="${bond}"/>`+Ln(`M${a+70} ${y}H${b-70}`,INK,4,`opacity="${bond}"`):'')+(w<.05?Ln(`M${a+70} ${y}H${a+122}M${b-70} ${y}H${b-118}`):'')+am(a,1)+am(b,0)+C(ox,oy,25,O,w>.9?'O':'OH',w>.9?24:22)+C(hx,hy,15,Hc,'H',18)+(w>.9?C(276,58,15,Hc,'H',18)+T(372,62,'물(H₂O)이 빠져나옴',22,INK,'start'):'')+
+  (u<.3?T(a-40,290,'아미노기',20)+T(a+88,290,'카복실기',20):'')+(bond>.8?T(310,290,'펩타이드 결합',24):'')};
+let p1=false;
+const one=()=>{const u=$('near').value/100;pep(u);if(u>.97)p1=true;msg('m1',u>.97?'<b>펩타이드 결합 완성!</b> 한 아미노산의 카복실기(−COOH)에서 OH가, 다른 아미노산의 아미노기(−NH₂)에서 H가 떨어져 나와 물이 되고, 두 아미노산이 이어집니다.':'<b>미션</b> 막대를 끝까지 밀어 결합시키고, 무엇이 빠져나오는지 보세요. 아미노산의 종류는 곁사슬(R)에 따라 달라집니다.',u>.97)};
+$('near').oninput=one;one();
+const PC=['#e8862e','#2f9ed8','#7b3fc4','#d6334a','#d9ab00'];
+const num=()=>{const n=+$('num').value,s=Math.min(60,590/(n-1)),x0=320-(n-1)*s/2,r=Math.min(20,s*.36);$('nl').textContent=`연결할 아미노산 수: ${n}개`;$('row').innerHTML=Ln(`M${x0} 45H${x0+(n-1)*s}`,INK,7)+Array.from({length:n},(_,i)=>C(x0+i*s,45,r,PC[i*7%5])).join('');
+ $('o1').innerHTML=[['아미노산',n],['펩타이드 결합',n-1],['빠져나온 물',n-1]].map(([a,b])=>`<div><b>${b}개</b><span>${a}</span></div>`).join('')};
+$('num').oninput=num;num();
+
+/* 2. 접기: 구슬 사슬에 끌고 미는 힘만 준 평면 모형. 같은 순서는 항상 같은 모양이 된다 */
+const A={h:['물을 싫어함',PC[0]],p:['물을 좋아함',PC[1]],'+':['(+)전하',PC[2]],'-':['(−)전하',PC[3]],s:['시스테인',PC[4]]},AK=Object.keys(A);
+const PA='hpsh+phph-phsh',PB='hhhpp+ss-pphhh';let q=[...PA],P=[],st='line',step=0,rs=1,guess=null,rec=[],heated=false;
+const rnd=()=>(rs=rs*16807%2147483647)/2147483647-.5;
+const lay=()=>{const n=q.length,w=7;P=q.map((_,i)=>{const r=Math.floor(i/w),c=i%w,m=Math.min(w,n);return{x:((r%2?w-1-c:c)-(m-1)/2)*1.12,y:(r-(Math.ceil(n/w)-1)/2)*1.3}});rs=7;st='line';step=0};
+const sim=()=>{const n=P.length,F=P.map(()=>[0,0]),cx=P.reduce((s,p)=>s+p.x,0)/n,cy=P.reduce((s,p)=>s+p.y,0)/n,hot=st==='hot',an=hot?.1:Math.max(0,.16*(1-step/700));
+ for(let i=0;i<n;i++){for(let j=i+1;j<n;j++){const dx=P[j].x-P[i].x,dy=P[j].y-P[i].y,d=Math.hypot(dx,dy)||.01;let f=0;const a=q[i],b=q[j];
+   if(j===i+1)f=(d-1.12)*.6;else{if(d<1.2)f=(d-1.2)*.55;else if(!hot){if(a==='h'&&b==='h')f=.04;if(a==='s'&&b==='s')f=.09;if(a+b==='+-'||a+b==='-+')f=.07;if((a==='+'||a==='-')&&a===b)f=-.05/d}else if(d<4)f=-.03/d}
+   F[i][0]+=f*dx/d;F[i][1]+=f*dy/d;F[j][0]-=f*dx/d;F[j][1]-=f*dy/d}
+  const x=P[i].x-cx,y=P[i].y-cy,r=Math.hypot(x,y)||.01;if(!hot){const k=q[i]==='h'?-.07:q[i]==='p'?.06:q[i]==='s'?0:.008;F[i][0]+=k*x/r;F[i][1]+=k*y/r}}
+ for(let i=0;i<n;i++){P[i].x+=F[i][0]*.7+rnd()*an-cx*.02;P[i].y+=F[i][1]*.7+rnd()*an-cy*.02;P[i].x=cl(P[i].x,-5,5);P[i].y=cl(P[i].y,-3.4,3.4)}step++};
+const ss=()=>{const k=q.map((a,i)=>a==='s'?i:-1).filter(i=>i>=0),o=[];const used={};k.forEach(i=>k.forEach(j=>{if(j>i+0&&!used[i]&&!used[j]&&Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y)<1.7){o.push([i,j]);used[i]=used[j]=1}}));return o};
+const c=$('cv'),g=c.getContext('2d');let W=0,H=0,on=true;
+const draw=()=>{if(!W)return;g.fillStyle=st==='hot'?'#ffe3d3':'#eef7fd';g.fillRect(0,0,W,H);const z=Math.min(W/9.2,H/7.2,52),X=i=>W/2+P[i].x*z,Y=i=>H/2+P[i].y*z;
+ if(!q.length){g.fillStyle=INK;g.font='500 17px "IBM Plex Sans KR","Noto Sans KR",sans-serif';g.textAlign='center';g.fillText('아미노산을 골라 연결하세요',W/2,H/2);return}
+ g.lineCap=g.lineJoin='round';g.strokeStyle='#59618a';g.lineWidth=z*.16;g.beginPath();q.forEach((_,i)=>i?g.lineTo(X(i),Y(i)):g.moveTo(X(i),Y(i)));g.stroke();
+ if(st==='done')ss().forEach(([i,j])=>{g.strokeStyle='#d9ab00';g.lineWidth=z*.24;g.beginPath();g.moveTo(X(i),Y(i));g.lineTo(X(j),Y(j));g.stroke()});
+ q.forEach((a,i)=>{g.fillStyle=A[a][1];g.beginPath();g.arc(X(i),Y(i),z*.42,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();const s={'+':'+','-':'−',s:'S'}[a];if(s){g.fillStyle='#fff';g.font=`700 ${z*.52}px "IBM Plex Sans KR",sans-serif`;g.textAlign='center';g.fillText(s,X(i),Y(i)+z*.19)}});
+ g.fillStyle=INK;g.font='700 14px "IBM Plex Sans KR","Noto Sans KR",sans-serif';g.textAlign='left';if(st==='line')g.fillText('시작',Math.max(6,X(0)-z*.4),Y(0)-z*.62)};
+const ro=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);draw()});ro.observe(c);const io=new IntersectionObserver(e=>on=e[0].isIntersecting);io.observe(c);
+const thumb=()=>{const z=13;return `<svg viewBox="-60 -50 120 100" role="img" aria-label="접힌 모양">${Ln('M'+P.map(p=>`${(p.x*z).toFixed(1)} ${(p.y*z).toFixed(1)}`).join('L'),'#59618a',2.5)}${P.map((p,i)=>`<circle cx="${(p.x*z).toFixed(1)}" cy="${(p.y*z).toFixed(1)}" r="5.6" fill="${A[q[i]][1]}"/>`).join('')}</svg>`};
+const nameOf=s=>s===PA?'순서 A':s===PB?'순서 B':'내가 정한 순서';
+const two=()=>{const n=q.length;$('fo').disabled=n<8||st==='fold'||st==='done'||st==='hot';$('ht').disabled=st!=='done';$('un').disabled=$('cl').disabled=!n;[...$('aa').children].forEach(b=>b.disabled=n>=14||st!=='line');
+ $('rec').innerHTML=rec.map(r=>`<div>${r.s}${r.n}</div>`).join('');const S=q.join(''),ab=rec.some(r=>r.k===PA)&&rec.some(r=>r.k===PB);
+ const h=st==='line'?(n<8?`아미노산을 ${8-n}개 더 연결하면 접을 수 있습니다.`:`<b>아미노산 ${n}개, 펩타이드 결합 ${n-1}개</b>로 이어진 폴리펩타이드입니다. 접기를 눌러 보세요.${n<14?' 14개까지 늘릴 수 있습니다.':''}`):
+ st==='fold'?'접히는 중입니다. 물을 싫어하는 아미노산(주황)은 서로 모이고, (+)와 (−)는 끌어당깁니다.':
+ st==='hot'?'<b>변성되었습니다.</b> 아미노산의 순서와 펩타이드 결합은 그대로지만, 접힌 모양이 풀려 제 기능을 하지 못합니다. 달걀을 삶으면 굳는 것도 단백질의 변성이고, 식혀도 대부분 원래대로 돌아오지 않습니다.':
+ `<b>접힘 완성!</b> 물을 싫어하는 아미노산은 안쪽으로, 물을 좋아하는 아미노산은 바깥쪽으로 자리 잡으려 합니다.${ss().length?' 시스테인 2개는 서로 이어져 모양을 단단히 고정했습니다.':''}`+(ab?`<br><b>${guess==null?'비교 완료!':guess===1?'예측이 맞았어요.':'예측과 결과가 달랐네요.'}</b> A와 B는 아미노산의 종류와 개수가 같지만 순서가 달라 모양이 다릅니다. <b>순서가 단백질의 모양을 정합니다.</b>`:S===PA||S===PB?`<br><b>미션</b> 예시 순서 ${S===PA?'B':'A'}도 접어 모양을 비교하세요.`:'<br><b>미션</b> 예시 순서 A와 B를 모두 접어 비교하세요.');msg('m2',h,st==='done'&&ab)};
+const finish=()=>{st='done';const k=q.join('');rec=[{k,n:nameOf(k),s:thumb()},...rec.filter(r=>r.k!==k)].slice(0,3);two();draw()};
+$('aa').innerHTML=AK.map(k=>`<button data-k="${k}"><i style="background:${A[k][1]}"></i>${A[k][0]}</button>`).join('');
+const setQ=v=>{q=v;lay();two();draw()};
+$('aa').onclick=e=>{const b=e.target.closest('button');if(b)setQ([...q,b.dataset.k])};
+$('pa').onclick=()=>setQ([...PA]);$('pb').onclick=()=>setQ([...PB]);$('un').onclick=()=>setQ(q.slice(0,-1));$('cl').onclick=()=>setQ([]);
+$('fo').onclick=()=>{lay();st='fold';two();if(calm.matches){while(step<900)sim();finish()}};
+$('ht').onclick=()=>{st='hot';step=0;two();if(calm.matches){for(let i=0;i<300;i++)sim();draw()}};
+chips($('pre'),['같다','다르다'],i=>{guess=i;press($('pre'),j=>j===i);two()});setQ(q);
+const loop=()=>{if(!calm.matches&&(st==='fold'||st==='hot')){for(let i=0;i<5&&(st==='hot'||step<900);i++)sim();if(st==='fold'&&step>=900)finish();if(on)draw()}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+
+/* 3. 공방 */
+const wave=(x0,x1,y,amp,n,ph=0)=>{let d='';for(let i=0;i<=n*12;i++){const t=i/(n*12);d+=(i?'L':'M')+(x0+(x1-x0)*t).toFixed(1)+' '+(y+Math.sin(t*n*6.283+ph)*amp).toFixed(1)}return d};
+const Yab=(x,y,r,k=1,c='#2f8f6b')=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${Ln('M0 0V52M0 0L-34 -38M0 0L34 -38',c,15)}${Ln('M-14 -28L-34 -50M14 -28L34 -50','#f2b632',9)}</g>`;
+const glob=(x,y,r,c)=>`<path d="M${x-r} ${y}c0 ${-r*1.2} ${r*.7} ${-r*1.1} ${r} ${-r*.95}s${r*1.15} ${r*.1} ${r} ${r}s${-r*.5} ${r} ${-r} ${r*.95}s${-r} ${-r*.1} ${-r} ${-r}z" fill="${c}"/>`;
+const enz='M-156 -20c0 -48 22 -62 52 -62l0 54h208l0 -54c30 0 52 14 52 62c0 82 -66 112 -156 112s-156 -30 -156 -112z';
+const SH=[['길게 꼬인 가닥',Ln(wave(8,122,40,11,3),'#b0562c',7)+Ln(wave(8,122,40,11,3,3.14),'#e8a36b',7)],['세 가닥 밧줄',[0,2.1,4.2].map((p,i)=>Ln(wave(8,122,40,9,2,p),['#c94f6d','#e58aa0','#8f2f4a'][i],7)).join('')],['홈이 있는 덩어리',`<g transform="translate(65 40) scale(.36)"><path d="${enz}" fill="#7b5bd6"/></g>`],['둥근 덩어리 4개',[[46,24],[84,24],[46,57],[84,57]].map(([x,y])=>glob(x,y,18,'#c43a3a')+C(x,y,6,'#ffb3a0')).join('')],['Y자 모양',Yab(65,42,0,.62)]];
+const J=[
+{n:'머리카락',s:0,p:'케라틴',d:'가늘고 길면서, 당겨도 쉽게 끊어지지 않아야 합니다.',l:'머리카락 당기기',t:'나선으로 꼬인 가닥이 용수철처럼 늘어났다가 돌아옵니다. 가닥끼리는 시스테인의 결합으로 묶여 있고, 파마는 이 결합을 끊었다가 다시 이어 모양을 바꾸는 것입니다.'},
+{n:'피부 장벽',s:0,p:'케라틴',d:'피부 가장 바깥층의 세포를 질긴 섬유로 채워 몸을 보호해야 합니다.',l:'세균과 물방울 떨어뜨리기',t:'케라틴으로 가득 찬 납작한 세포가 벽돌처럼 쌓여, 세포 사이의 지질과 함께 세균을 막고 몸속 수분을 지킵니다. 머리카락, 손톱과 같은 종류의 단백질입니다.'},
+{n:'소화 효소',s:2,p:'아밀레이스',d:'녹말에 꼭 맞게 달라붙어 작게 잘라야 합니다.',l:'녹말 넣기',t:'홈에 꼭 맞는 물질만 결합해 반응이 일어납니다. 효소는 반응이 끝나도 변하지 않아 다시 쓰입니다. 침 속의 아밀레이스가 녹말을 엿당으로 분해합니다.'},
+{n:'산소 운반',s:3,p:'헤모글로빈',d:'허파에서 산소를 여러 개 붙잡아 온몸으로 날라야 합니다.',l:'산소 붙이기',t:'사슬 4개가 모인 단백질로, 철이 든 부분마다 산소가 하나씩 모두 4개 붙습니다. 적혈구에 들어 있고, 산소가 붙으면 더 선명한 붉은색이 됩니다.'},
+{n:'병원체 방어',s:4,p:'항체',d:'몸에 들어온 병원체를 알아보고 달라붙어야 합니다.',l:'병원체에 붙이기',t:'Y자의 두 팔 끝이 특정한 병원체의 표면에 꼭 맞게 달라붙어, 병원체가 세포에 들어가지 못하게 막습니다.'},
+{n:'힘줄과 진피',s:1,p:'콜라젠',d:'세게 당기는 힘을 거의 늘어나지 않고 버텨야 합니다.',l:'무거운 추 매달기',t:'세 가닥이 밧줄처럼 꼬여 당기는 힘에 매우 강합니다. 힘줄, 뼈, 그리고 피부 속 진피에 많아 피부를 탱탱하게 받쳐 줍니다.'}];
+const D=[
+u=>{const L=mx(330,520,ez(u)),x=320-L/2,a=mx(22,9,u);return `<rect x="${x-14}" y="52" width="${L+28}" height="196" rx="60" fill="#f3d9bf"/>`+[92,150,208].map((y,k)=>[0,1,2,3,4].map(i=>Ln(`M${x+L*(i*2+1)/10} ${y+a*.6}V${y+58-a*.6}`,'#d9ab00',5,k===2?'opacity="0"':'')).join('')+Ln(wave(x,x+L,y,a,6),'#b0562c',9)+Ln(wave(x,x+L,y,a,6,3.14),'#e8a36b',9)).join('')+Ln(`M${x-22} 150h-34m13 -13l-13 13l13 13M${x+L+22} 150h34m-13 -13l13 13l-13 13`,'#d6334a',7)+T(320,284,u>.6?'나선이 풀리며 늘어남':'꼬인 상태')},
+u=>{let s='<rect y="252" width="640" height="48" fill="#f4a79a"/>'+T(320,284,'살아 있는 세포층');for(let r=0;r<3;r++)for(let i=-1;i<5;i++){const x=i*140+(r%2?70:0)+4,y=128+r*41;s+=`<rect x="${x}" y="${y}" width="132" height="36" rx="16" fill="#f3cfa6"/>`+Ln(wave(x+14,x+118,y+12,4,4),'#b0562c',4)+Ln(wave(x+14,x+118,y+25,4,4,2),'#b0562c',4)}
+ const y=i=>{const v=cl(u*1.5-i*.12);return v<.6?mx(-20,104,ez(v/.6)):104-Math.sin((v-.6)/.4*1.57)*44},g0=(x,i)=>{const Y=y(i),X=x+(u*1.5-i*.12>.6?(cl(u*1.5-i*.12)-.6)*70:0);return i%2?`<path d="M${X} ${Y-20}q15 20 0 34q-15 -14 0 -34z" fill="#2f9ed8"/>`:`<g><rect x="${X-22}" y="${Y-11}" width="44" height="24" rx="12" fill="#4a9a3c"/>${Ln(`M${X-22} ${Y+1}h-9M${X+22} ${Y+1}h9M${X-8} ${Y-11}v-7M${X+8} ${Y+13}v5`,'#4a9a3c',3)}</g>`};return s+[90,190,300,410,520].map(g0).join('')+(u>.75?T(320,30,'뚫지 못하고 튕겨 나감'):'')},
+u=>{const y=mx(-10,137,sg(u,0,.4)),sp=sg(u,.45,.65)*.35,o=sg(u,.65,1),hx=(x,y)=>{let d='';for(let i=0;i<6;i++)d+=(i?'L':'M')+(x+Math.cos(i*1.047+.52)*24).toFixed(1)+' '+(y+Math.sin(i*1.047+.52)*24).toFixed(1);return `<path d="${d}Z" fill="#f2a52b" stroke="#fff" stroke-width="3"/>`},L=320-23-sp*30-o*170,R=320+23+sp*30+o*170,Y=y-Math.sin(o*1.57)*70-sp*16;return `<g transform="translate(320 190)"><path d="${enz}" fill="#7b5bd6"/></g>`+T(320,246,'효소',26,'#fff')+(sp<.05?Ln(`M${L} ${Y}H${R}`,'#a86800',8):'')+hx(L-42,Y)+hx(L,Y)+hx(R,Y)+hx(R+42,Y)+T(o>.6?320:470,o>.6?40:Math.max(40,Y+8),o>.6?'잘린 조각은 떠나고 효소는 그대로':u<.3?'녹말 조각':'',22,INK,o>.6?'middle':'start')},
+u=>{const p=[[262,100],[378,100],[262,204],[378,204]],st=[[40,40],[600,40],[40,265],[600,265]],k=u>.95;return p.map(([x,y])=>glob(x,y,56,k?'#e23b32':'#9c2b3a')).join('')+p.map(([x,y])=>C(x,y,21,'#ffc9b8')+C(x,y,11,'#7a3b20')).join('')+p.map(([x,y],i)=>{const v=sg(u,i*.18,i*.18+.42),X=mx(st[i][0],x,v),Y=mx(st[i][1],y-2,v);return C(X-10,Y,13,'#2f9ed8')+C(X+10,Y,13,'#2f9ed8')}).join('')+T(320,292,`붙은 산소 분자: ${[0,1,2,3].filter(i=>u>=i*.18+.4).length}개`)},
+u=>{const v=ez(u),vir=Array.from({length:8},(_,i)=>{const a=i*.7854,c=Math.cos(a),s=Math.sin(a);return Ln(`M${320+c*44} ${150+s*44}L${320+c*66} ${150+s*66}`,'#b3264a',7)+C(320+c*70,150+s*70,9,'#f2b632')}).join('')+C(320,150,50,'#d6476b')+T(320,157,'병원체',22,'#fff');return vir+[0,60,120,180,240,300].map((a,i)=>{const r=a,t=r*Math.PI/180,d=mx(300,128,cl(v*1.3-i*.05));return Yab(320+Math.cos(t)*d,150+Math.sin(t)*d*(1-.0),r+90+180+0,.8)}).join('')},
+u=>{const L=mx(150,158,u),k=mx(16,40,u);return '<rect x="200" y="14" width="240" height="18" rx="6" fill="#8d93a8"/>'+`<g transform="translate(320 32) rotate(90)">${[-26,0,26].map(x=>[0,2.1,4.2].map((p,i)=>Ln(wave(0,L,x,10,3,p),['#c94f6d','#e58aa0','#8f2f4a'][i],8)).join('')).join('')}</g>`+`<path d="M${320-k-24} ${36+L}h${2*k+48}l16 ${30+k}h-${2*k+80}z" fill="#3b4460"/>`+T(320,36+L+22+k/2,u>.5?'무거운 추':'추',24,'#fff')+T(436,120,u>.7?'거의 늘어나지 않음':'콜라젠 섬유',22,INK,'start')}];
+let j=0,made={},ok=false;
+const show=()=>{$('demo').innerHTML=D[j]($('run').value/100)};
+const three=(pick=-1)=>{press($('job'),i=>i===j);[...$('job').children].forEach((b,i)=>b.textContent=J[i].n+(made[i]?' ✓':''));press($('shape'),i=>i===pick);const x=J[j],n=Object.keys(made).length;$('need').textContent=x.d;$('work').hidden=!ok;$('dl').textContent=x.l;
+ if(ok){show();msg('m3',`<b>${x.p} 완성!</b> 막대를 움직여 일을 시켜 보세요.<br>${x.t}`+(n===6?'<br><b>여섯 가지를 모두 만들었어요!</b> 재료는 모두 아미노산이지만, 순서와 모양이 달라 하는 일이 다릅니다.':`<br>${n} / 6 완성`),1)}
+ else msg('m3',pick<0?'<b>미션</b> 이 일에 알맞은 모양을 골라 보세요.':`<b>이 일에는 맞지 않습니다.</b> ${[ '길게 꼬인 가닥은 섬유처럼 늘어나며 버티는 일에 알맞습니다.','세 가닥 밧줄은 늘어나지 않고 아주 세게 버티는 일에 알맞습니다.','홈이 있는 덩어리는 특정한 물질을 끼워 반응시키는 일에 알맞습니다.','둥근 덩어리 4개는 물질을 여러 개 싣고 나르는 일에 알맞습니다.','Y자 모양은 두 팔로 특정한 상대를 붙잡는 일에 알맞습니다.'][pick]} 다시 골라 보세요.`)};
+chips($('job'),J.map(x=>x.n),i=>{j=i;ok=!!made[i];$('run').value=0;three(ok?J[i].s:-1)});
+chips($('shape'),SH.map(([n,s])=>`<svg viewBox="0 0 130 80" aria-hidden="true">${s}</svg>${n}`),i=>{ok=i===J[j].s;if(ok)made[j]=1;$('run').value=0;three(i)});
+$('run').oninput=show;three();
+
+/* 문제 */
+const Q=[
+{q:'아미노산 10개가 한 줄로 이어진 폴리펩타이드에 있는 펩타이드 결합의 수는?',o:['9개','10개','11개'],a:0,w:'아미노산 사이마다 결합이 하나씩 생기므로 하나 적은 9개입니다. 빠져나온 물 분자도 9개입니다.'},
+{q:'머리카락의 케라틴과 침 속의 아밀레이스가 서로 다른 일을 하는 까닭은?',o:['케라틴은 아미노산으로 이루어져 있지 않기 때문','아밀레이스에는 펩타이드 결합이 없기 때문','아미노산의 종류와 순서가 달라 입체 구조가 다르기 때문'],a:2,w:'아미노산의 배열 순서가 입체 구조를 정하고, 입체 구조가 기능을 정합니다.'},
+{q:'단백질에 대한 설명으로 옳은 것만을 모두 고른 것은?',b:['ㄱ. 펩타이드 결합이 만들어질 때 물이 빠져나온다.','ㄴ. 단백질의 단위체는 아미노산이다.','ㄷ. 가열하여 변성되면 아미노산의 배열 순서가 바뀐다.'],o:['ㄱ','ㄱ, ㄴ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],a:1,w:'변성되면 입체 구조가 달라져 기능을 잃지만, 아미노산의 배열 순서는 그대로이므로 ㄷ은 틀렸습니다.'}];
+$('quiz').innerHTML=Q.map((x,i)=>`<div style="display:grid;gap:12px"><h3>${x.q}</h3>${x.b?`<p>${x.b.join('<br>')}</p>`:''}<div class="row" id="q${i}"></div><p class="msg" id="r${i}" role="status" hidden></p></div>`).join('');
+Q.forEach((x,i)=>chips($('q'+i),x.o,k=>{press($('q'+i),n=>n===k);const y=k===x.a;$('r'+i).hidden=false;msg('r'+i,y?`<b>맞았어요.</b> ${x.w}`:'<b>다시 생각해 보세요.</b> 위 활동으로 돌아가 확인해 보세요.',y)}));
+}
+</script>
+</body>
+</html>
